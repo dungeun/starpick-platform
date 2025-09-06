@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { logger } from '../../../lib/logger/production-logger';
 // 간단한 Mock 번역 함수 (실제로는 Google Translate API 사용)
 function mockTranslate(text: string, targetLang: string): string {
   // 이모지는 그대로 유지 (ES5 호환 형태)
@@ -108,7 +109,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error("Translation error:", error);
+    logger.error("Translation error:", error);
     return NextResponse.json({ error: "Translation failed" }, { status: 500 });
   }
 }

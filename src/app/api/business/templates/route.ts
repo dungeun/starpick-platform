@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { withAuth } from "@/lib/auth/middleware";
 
+import { logger } from '../../../../lib/logger/production-logger';
 import {
   createErrorResponse,
   createSuccessResponse,
@@ -42,7 +43,7 @@ export async function GET(request: NextRequest) {
     });
 
     // 데이터 파싱 없이 그대로 반환 (클라이언트에서 파싱)
-    console.log("Found templates:", templates.length);
+    logger.info("Found templates:", templates.length);
     return createSuccessResponse({ templates });
   } catch (error) {
     return handleApiError(error, { userId: user?.id });

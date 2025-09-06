@@ -2,6 +2,7 @@ import puppeteer from "puppeteer";
 import puppeteerExtra from "puppeteer-extra";
 import StealthPlugin from "puppeteer-extra-plugin-stealth";
 
+import { logger } from '../logger/production-logger';
 // Stealth 플러그인을 사용해서 봇 감지 회피
 puppeteerExtra.use(StealthPlugin());
 
@@ -103,7 +104,7 @@ export class SocialScraperService {
 
       return null;
     } catch (error) {
-      console.error("Instagram scraping error:", error);
+      logger.error("Instagram scraping error:", error);
       return null;
     }
   }
@@ -169,7 +170,7 @@ export class SocialScraperService {
 
       return null;
     } catch (error) {
-      console.error("YouTube scraping error:", error);
+      logger.error("YouTube scraping error:", error);
       return null;
     }
   }
@@ -229,7 +230,7 @@ export class SocialScraperService {
 
       return null;
     } catch (error) {
-      console.error("TikTok scraping error:", error);
+      logger.error("TikTok scraping error:", error);
       return null;
     }
   }
@@ -294,7 +295,7 @@ export class SocialScraperService {
 
       return null;
     } catch (error) {
-      console.error("Naver Blog scraping error:", error);
+      logger.error("Naver Blog scraping error:", error);
       return null;
     }
   }
@@ -350,7 +351,7 @@ export class SocialScraperService {
               results.instagram = stats;
             })
             .catch((err) => {
-              console.error("Instagram error:", err);
+              logger.error("Instagram error:", err);
               results.instagram = null;
             }),
         );
@@ -363,7 +364,7 @@ export class SocialScraperService {
               results.youtube = stats;
             })
             .catch((err) => {
-              console.error("YouTube error:", err);
+              logger.error("YouTube error:", err);
               results.youtube = null;
             }),
         );
@@ -376,7 +377,7 @@ export class SocialScraperService {
               results.tiktok = stats;
             })
             .catch((err) => {
-              console.error("TikTok error:", err);
+              logger.error("TikTok error:", err);
               results.tiktok = null;
             }),
         );
@@ -389,7 +390,7 @@ export class SocialScraperService {
               results.naverBlog = stats;
             })
             .catch((err) => {
-              console.error("Naver Blog error:", err);
+              logger.error("Naver Blog error:", err);
               results.naverBlog = null;
             }),
         );

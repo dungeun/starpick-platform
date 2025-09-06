@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { logger } from '../../../../lib/logger/production-logger';
 import {
   Search,
   Filter,
@@ -175,13 +176,13 @@ export default function ExploreCampaignsPage() {
           setCampaigns(formattedCampaigns);
           setFilteredCampaigns(formattedCampaigns);
         } else {
-          console.error("Failed to fetch campaigns");
+          logger.error("Failed to fetch campaigns");
           // 실패 시 목 데이터 사용
           setCampaigns(mockCampaigns);
           setFilteredCampaigns(mockCampaigns);
         }
       } catch (error) {
-        console.error("Error fetching campaigns:", error);
+        logger.error("Error fetching campaigns:", error);
         // 에러 시 목 데이터 사용
         setCampaigns(mockCampaigns);
         setFilteredCampaigns(mockCampaigns);

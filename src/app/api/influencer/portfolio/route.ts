@@ -7,10 +7,11 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { authenticateRequest } from "@/lib/auth/middleware";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export async function GET(request: NextRequest) {
   try {
     const authResult = await authenticateRequest(request);
-    const userId = (authResult as any).userId;
+    const userId = (authResult as unknown).userId;
     if (!userId) {
       return NextResponse.json(
         { error: "인증되지 않은 요청입니다." },
@@ -58,8 +59,8 @@ export async function GET(request: NextRequest) {
 
     // 포트폴리오 데이터 형식화
     const portfolios = user.applications
-      .filter((app: any) => app.contents && app.contents.length > 0)
-      .map((app: any) => ({
+      .filter((app: unknown) => app.contents && app.contents.length > 0)
+      .map((app: unknown) => ({
         id: app.id,
         campaignTitle: app.campaign?.title || "Unknown Campaign",
         brand: app.campaign?.business?.name || "Unknown Brand",
@@ -73,7 +74,7 @@ export async function GET(request: NextRequest) {
     // 통계 계산
     const statistics = {
       totalCampaigns: user.applications.filter(
-        (app: any) => app.status === "APPROVED",
+        (app: unknown) => app.status === "APPROVED",
       ).length,
       completedCampaigns: portfolios.length,
       totalEarnings: 0, // 실제 수익 계산 로직 필요
@@ -85,7 +86,7 @@ export async function GET(request: NextRequest) {
       statistics,
     });
   } catch (error) {
-    console.error("Failed to fetch portfolio:", error);
+    logger.error("Failed to fetch portfolio:", error);
     return NextResponse.json(
       { error: "포트폴리오 정보를 불러오는데 실패했습니다." },
       { status: 500 },
@@ -96,7 +97,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const authResult = await authenticateRequest(request);
-    const userId = (authResult as any).userId;
+    const userId = (authResult as unknown).userId;
     if (!userId) {
       return NextResponse.json(
         { error: "인증되지 않은 요청입니다." },
@@ -123,7 +124,7 @@ export async function POST(request: NextRequest) {
       content,
     });
   } catch (error) {
-    console.error("Failed to add portfolio:", error);
+    logger.error("Failed to add portfolio:", error);
     return NextResponse.json(
       { error: "포트폴리오 추가에 실패했습니다." },
       { status: 500 },

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -49,7 +50,7 @@ export async function GET(
       rejectionReason: application.rejectionReason,
     });
   } catch (error) {
-    console.error("지원 상태 확인 오류:", error);
+    logger.error("지원 상태 확인 오류:", error);
     return NextResponse.json(
       { error: "지원 상태 확인에 실패했습니다." },
       { status: 500 },

@@ -5,34 +5,9 @@
 
 import fs from "fs/promises";
 import path from "path";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 import { LanguageCode } from "@/types/global";
-
-export interface JsonCacheData {
-  version: string;
-  lastUpdated: string;
-  type: string;
-  data: any;
-}
-
-export interface StaticUITexts {
-  nav: Record<string, string>;
-  auth: Record<string, string>;
-  buttons: Record<string, string>;
-  status: Record<string, string>;
-  forms: Record<string, string>;
-  errors: Record<string, string>;
-  home: Record<string, any>;
-  categories: Record<string, string>;
-  campaign: Record<string, string>;
-  footer: Record<string, string>;
-}
-
-export interface HomepageData {
-  sections: any[];
-  hero: any;
-  categories: any[];
-}
+import type { JsonCacheData, StaticUITexts, HomepageData } from "@/types/cache";
 
 /**
  * JSON 파일 로드 with 폴백 시스템
@@ -124,7 +99,7 @@ export function transformToUISection(homepageData: HomepageData) {
   if (!homepageData.sections) return [];
 
   return homepageData.sections.map((section) => {
-    let content: any = {};
+    let content: unknown = {};
 
     // 섹션 타입별 컨텐츠 매핑
     switch (section.type) {
@@ -163,7 +138,7 @@ export function transformToUISection(homepageData: HomepageData) {
  */
 export async function updateJsonFile(
   filePath: string,
-  data: any,
+  data: unknown,
 ): Promise<boolean> {
   try {
     const jsonData: JsonCacheData = {
@@ -184,35 +159,13 @@ export async function updateJsonFile(
   }
 }
 
-/**
- * 정적 UI 텍스트 번역 함수
- */
-export function createTranslationFunction(staticTexts: StaticUITexts | null) {
-  return (key: string, fallback?: string): string => {
-    if (!staticTexts) return fallback || key;
-
-    // 키를 점 표기법으로 분리 (예: "nav.home" -> ["nav", "home"])
-    const keyParts = key.split(".");
-    let current: any = staticTexts;
-
-    for (const part of keyParts) {
-      if (current && typeof current === "object" && part in current) {
-        current = current[part];
-      } else {
-        return fallback || key;
-      }
-    }
-
-    return typeof current === "string" ? current : fallback || key;
-  };
-}
 
 /**
  * 언어별 정적 텍스트 프리로드
  */
 export async function preloadStaticTexts() {
   const languages: LanguageCode[] = ["ko", "en", "jp"];
-  const results: Record<LanguageCode, StaticUITexts | null> = {} as any;
+  const results: Record<LanguageCode, StaticUITexts | null> = {} as unknown;
 
   await Promise.all(
     languages.map(async (lang) => {

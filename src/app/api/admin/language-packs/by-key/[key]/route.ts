@@ -9,6 +9,7 @@ import { requireAdminAuth } from "@/lib/admin-auth";
 
 import { translateText } from "@/lib/services/google-translate.service";
 
+import { logger } from '../../../../../../lib/logger/production-logger';
 // GET /api/admin/language-packs/by-key/[key] - 특정 언어팩 조회
 export async function GET(
   request: NextRequest,
@@ -45,7 +46,7 @@ export async function GET(
       isEditable: languagePack.isEditable,
     });
   } catch (error) {
-    console.error("Language pack get error:", error);
+    logger.error("Language pack get error:", error);
     return NextResponse.json(
       { error: "Failed to get language pack" },
       { status: 500 },
@@ -103,7 +104,7 @@ export async function PUT(
         // 한국어 → 일본어 번역
         updateData.jp = await translateText(ko, "ko", "ja");
       } catch (translationError) {
-        console.error("Translation error:", translationError);
+        logger.error("Translation error:", translationError);
         // 번역 실패 시 제공된 값 사용
         if (en) updateData.en = en;
         if (jp) updateData.jp = jp;
@@ -124,7 +125,7 @@ export async function PUT(
       },
     });
 
-    console.log("Language pack updated:", updatedPack);
+    logger.info("Language pack updated:", updatedPack);
 
     return NextResponse.json({
       success: true,
@@ -134,7 +135,7 @@ export async function PUT(
       jp: updatedPack.jp,
     });
   } catch (error) {
-    console.error("Language pack update error:", error);
+    logger.error("Language pack update error:", error);
     return NextResponse.json(
       { error: "Failed to update language pack" },
       { status: 500 },
@@ -182,14 +183,14 @@ export async function DELETE(
       where: { key: actualKey },
     });
 
-    console.log("Language pack deleted:", params.key);
+    logger.info("Language pack deleted:", params.key);
 
     return NextResponse.json({
       success: true,
       message: "Language pack deleted successfully",
     });
   } catch (error) {
-    console.error("Language pack delete error:", error);
+    logger.error("Language pack delete error:", error);
     return NextResponse.json(
       { error: "Failed to delete language pack" },
       { status: 500 },

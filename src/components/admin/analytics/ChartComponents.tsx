@@ -1,7 +1,7 @@
 "use client";
 
-import React, { memo } from "react";
-// Use lightweight recharts imports to reduce bundle size
+import React, { memo, useEffect, Suspense } from "react";
+// Use memory-optimized recharts imports
 import {
   LineChart,
   Line,
@@ -16,6 +16,8 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
+  useChartCleanup,
+  useOptimizedChartData,
 } from "@/lib/charts/recharts-lite";
 
 interface ChartComponentsProps {
@@ -50,48 +52,81 @@ const COLORS = [
 ];
 
 const ChartComponents = memo<ChartComponentsProps>(({ data }) => {
+  const cleanup = useChartCleanup();
+
+  // Optimize data for memory efficiency
+  const optimizedUsersByMonth = useOptimizedChartData(
+    data.userStats.byMonth,
+    6,
+  );
+  const optimizedRevenueByMonth = useOptimizedChartData(
+    data.revenueStats.byMonth,
+    6,
+  );
+  const optimizedCampaignsByMonth = useOptimizedChartData(
+    data.campaignStats.byMonth,
+    6,
+  );
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      cleanup();
+    };
+  }, [cleanup]);
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* User Growth Chart */}
       <div className="bg-white rounded-lg shadow p-6">
         <h2 className="text-lg font-semibold mb-4">사용자 증가 추이</h2>
-        <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={data.userStats.byMonth}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="month" />
-            <YAxis />
-            <Tooltip />
-            <Legend />
-            <Line
-              type="monotone"
-              dataKey="influencers"
-              stroke="#3B82F6"
-              name="인플루언서"
-            />
-            <Line
-              type="monotone"
-              dataKey="businesses"
-              stroke="#10B981"
-              name="비즈니스"
-            />
-          </LineChart>
-        </ResponsiveContainer>
+        <Suspense
+          fallback={<div className="h-64 bg-gray-100 rounded animate-pulse" />}
+        >
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={optimizedUsersByMonth}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="month" />
+              <YAxis />
+              <Tooltip />
+              <Legend />
+              <Line
+                type="monotone"
+                dataKey="influencers"
+                stroke="#3B82F6"
+                name="인플루언서"
+                dot={false} // 메모리 사용량 감소
+              />
+              <Line
+                type="monotone"
+                dataKey="businesses"
+                stroke="#10B981"
+                name="비즈니스"
+                dot={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </Suspense>
       </div>
 
       {/* Revenue Chart */}
       <div className="bg-white rounded-lg shadow p-6">
         <h2 className="text-lg font-semibold mb-4">매출 추이</h2>
-        <ResponsiveContainer width="100%" height={300}>
-          <BarChart data={data.revenueStats.byMonth}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="month" />
-            <YAxis />
-            <Tooltip
-              formatter={(value: number) => `₩${value.toLocaleString()}`}
-            />
-            <Bar dataKey="amount" fill="#3B82F6" name="매출" />
-          </BarChart>
-        </ResponsiveContainer>
+        <Suspense
+          fallback={<div className="h-64 bg-gray-100 rounded animate-pulse" />}
+        >
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={optimizedRevenueByMonth}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="month" />
+              <YAxis />
+              <Tooltip
+                formatter={(value: number) => `₩${value.toLocaleString()}`}
+              />
+              <Bar dataKey="amount" fill="#3B82F6" name="매출" />
+            </BarChart>
+          </ResponsiveContainer>
+        </Suspense>
       </div>
 
       {/* User Type Distribution */}
@@ -104,7 +139,7 @@ const ChartComponents = memo<ChartComponentsProps>(({ data }) => {
               cx="50%"
               cy="50%"
               labelLine={false}
-              label={(entry: any) =>
+              label={(entry: unknown) =>
                 `${entry.name} ${entry.percent ? (entry.percent * 100).toFixed(0) : 0}%`
               }
               outerRadius={80}
@@ -133,7 +168,7 @@ const ChartComponents = memo<ChartComponentsProps>(({ data }) => {
               cx="50%"
               cy="50%"
               labelLine={false}
-              label={(entry: any) =>
+              label={(entry: unknown) =>
                 `${entry.status} ${entry.percent ? (entry.percent * 100).toFixed(0) : 0}%`
               }
               outerRadius={80}
@@ -155,30 +190,36 @@ const ChartComponents = memo<ChartComponentsProps>(({ data }) => {
       {/* Campaign and Revenue Trend */}
       <div className="bg-white rounded-lg shadow p-6 lg:col-span-2">
         <h2 className="text-lg font-semibold mb-4">캠페인 및 매출 추이</h2>
-        <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={data.campaignStats.byMonth}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="month" />
-            <YAxis yAxisId="left" />
-            <YAxis yAxisId="right" orientation="right" />
-            <Tooltip />
-            <Legend />
-            <Line
-              yAxisId="left"
-              type="monotone"
-              dataKey="count"
-              stroke="#3B82F6"
-              name="캠페인 수"
-            />
-            <Line
-              yAxisId="right"
-              type="monotone"
-              dataKey="revenue"
-              stroke="#10B981"
-              name="매출"
-            />
-          </LineChart>
-        </ResponsiveContainer>
+        <Suspense
+          fallback={<div className="h-64 bg-gray-100 rounded animate-pulse" />}
+        >
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={optimizedCampaignsByMonth}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="month" />
+              <YAxis yAxisId="left" />
+              <YAxis yAxisId="right" orientation="right" />
+              <Tooltip />
+              <Legend />
+              <Line
+                yAxisId="left"
+                type="monotone"
+                dataKey="count"
+                stroke="#3B82F6"
+                name="캠페인 수"
+                dot={false}
+              />
+              <Line
+                yAxisId="right"
+                type="monotone"
+                dataKey="revenue"
+                stroke="#10B981"
+                name="매출"
+                dot={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </Suspense>
       </div>
 
       {/* Payment Method Distribution */}

@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { apiGet, apiPut } from "@/lib/api/client";
 import AdminLayout from "@/components/admin/AdminLayout";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface Payment {
   id: string;
   orderId: string;
@@ -106,10 +107,10 @@ export default function AdminPaymentsPage() {
         });
         setStats(data.stats || stats);
       } else {
-        console.error("결제 목록 조회 실패");
+        logger.error("결제 목록 조회 실패");
       }
     } catch (error) {
-      console.error("결제 목록 조회 오류:", error);
+      logger.error("결제 목록 조회 오류:", error);
     } finally {
       setLoading(false);
     }
@@ -131,7 +132,7 @@ export default function AdminPaymentsPage() {
         alert(error.error || "상태 변경에 실패했습니다.");
       }
     } catch (error) {
-      console.error("결제 상태 변경 오류:", error);
+      logger.error("결제 상태 변경 오류:", error);
       alert("상태 변경 중 오류가 발생했습니다.");
     }
   };

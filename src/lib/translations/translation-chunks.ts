@@ -1,3 +1,5 @@
+import { logger } from '../logger/production-logger';
+
 // Translation chunk loader with lazy loading support
 // Splits large translation files into smaller, category-based chunks
 
@@ -78,7 +80,7 @@ export async function loadTranslationChunk(
       return translations;
     })
     .catch((error) => {
-      console.error(`Failed to load translation chunk for ${category}:`, error);
+      logger.error(`Failed to load translation chunk for ${category}:`, error);
       return [];
     });
 

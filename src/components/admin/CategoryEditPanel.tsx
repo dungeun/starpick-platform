@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { adminApi } from "@/lib/admin-api";
 
+import { logger } from '../../lib/logger/production-logger';
 interface MainCategory {
   name: string;
   label: string;
@@ -77,7 +78,7 @@ export default function CategoryEditPanel({
         setSelectedSubCategory(data.campaign.category || "");
       }
     } catch (error) {
-      console.error("Error fetching campaign:", error);
+      logger.error("Error fetching campaign:", error);
     } finally {
       setLoading(false);
     }
@@ -89,7 +90,7 @@ export default function CategoryEditPanel({
 
     try {
       setLoading(true);
-      console.log("Updating category:", {
+      logger.info("Updating category:", {
         campaignId,
         mainCategory: selectedMainCategory,
         category: selectedSubCategory,
@@ -103,30 +104,30 @@ export default function CategoryEditPanel({
         },
       );
 
-      console.log("Response status:", response.status);
+      logger.info("Response status:", response.status);
       const responseData = await response.json();
-      console.log("Response data:", responseData);
+      logger.info("Response data:", responseData);
 
       if (response.ok) {
-        console.log("✅ 카테고리 업데이트 성공!");
+        logger.info("✅ 카테고리 업데이트 성공!");
         onSave?.();
         onClose();
       } else {
-        console.error("❌ Update failed:", responseData);
-        console.error(
+        logger.error("❌ Update failed:", responseData);
+        logger.error(
           "❌ Error details:",
           JSON.stringify(responseData, null, 2),
         );
-        console.error("❌ Response status:", response.status);
-        console.error("❌ Response headers:", [...response.headers.entries()]);
+        logger.error("❌ Response status:", response.status);
+        logger.error("❌ Response headers:", [...response.headers.entries()]);
       }
-    } catch (error: any) {
-      console.error("❌ Network/Parse error:", error);
+    } catch (error: Error | unknown) {
+      logger.error("❌ Network/Parse error:", error);
       if (error.message) {
-        console.error("❌ Error message:", error.message);
+        logger.error("❌ Error message:", error.message);
       }
       if (error.stack) {
-        console.error("❌ Error stack:", error.stack);
+        logger.error("❌ Error stack:", error.stack);
       }
     } finally {
       setLoading(false);
@@ -205,7 +206,7 @@ export default function CategoryEditPanel({
                   </p>
                   <p className="text-sm text-gray-600">
                     <strong>업체:</strong>{" "}
-                    {(campaign as any).businessName || "N/A"}
+                    {(campaign as unknown).businessName || "N/A"}
                   </p>
                 </div>
               )}

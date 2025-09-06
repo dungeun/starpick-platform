@@ -8,6 +8,7 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import bcrypt from "bcryptjs";
 
+import { logger } from '../../../lib/logger/production-logger';
 export async function GET(request: NextRequest) {
   try {
     // 모든 관리자 계정 조회
@@ -57,7 +58,7 @@ export async function GET(request: NextRequest) {
       note: "비밀번호는 보안상 표시되지 않습니다. 기본 비밀번호: admin123!@#",
     });
   } catch (error) {
-    console.error("관리자 계정 확인 오류:", error);
+    logger.error("관리자 계정 확인 오류:", error);
     return NextResponse.json(
       { error: "관리자 계정 확인 중 오류가 발생했습니다." },
       { status: 500 },
@@ -107,7 +108,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("관리자 계정 생성 오류:", error);
+    logger.error("관리자 계정 생성 오류:", error);
     return NextResponse.json(
       { error: "관리자 계정 생성 중 오류가 발생했습니다." },
       { status: 500 },

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 
+import { logger } from '../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Health check error:", error);
+    logger.error("Health check error:", error);
 
     return NextResponse.json(
       {

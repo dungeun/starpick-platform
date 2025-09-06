@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdminAuth } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // 정산 설정 조회
 export async function GET(request: NextRequest) {
   try {
@@ -51,7 +52,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("정산 설정 조회 오류:", error);
+    logger.error("정산 설정 조회 오류:", error);
     return NextResponse.json(
       { error: "정산 설정 조회 중 오류가 발생했습니다." },
       { status: 500 },
@@ -136,7 +137,7 @@ export async function PUT(request: NextRequest) {
       message: "정산 설정이 업데이트되었습니다.",
     });
   } catch (error) {
-    console.error("정산 설정 업데이트 오류:", error);
+    logger.error("정산 설정 업데이트 오류:", error);
     return NextResponse.json(
       { error: "정산 설정 업데이트 중 오류가 발생했습니다." },
       { status: 500 },

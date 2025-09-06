@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: metadata.ogDescription,
       url: metadata.ogUrl,
       siteName: metadata.ogSiteName,
-      type: metadata.ogType as any,
+      type: metadata.ogType as unknown,
       locale: metadata.ogLocale,
       images: [
         {
@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
     // Twitter
     twitter: {
-      card: metadata.twitterCard as any,
+      card: metadata.twitterCard as unknown,
       site: metadata.twitterSite,
       creator: metadata.twitterCreator,
       title: metadata.ogTitle,

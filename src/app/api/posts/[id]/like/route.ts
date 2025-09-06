@@ -7,16 +7,17 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // POST /api/posts/[id]/like - 게시글 좋아요/취소
 export async function POST(
   request: NextRequest,
   { params }: { params: { id: string } },
 ) {
   try {
-    console.log("Like API called for post:", params.id);
+    logger.info("Like API called for post:", params.id);
 
     const token = request.headers.get("Authorization")?.replace("Bearer ", "");
-    console.log("Token exists:", !!token);
+    logger.info("Token exists:", !!token);
 
     if (!token) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -25,9 +26,9 @@ export async function POST(
     let user;
     try {
       user = await verifyJWT(token);
-      console.log("Verified user:", user);
+      logger.info("Verified user:", user);
     } catch (error) {
-      console.error("Token verification error:", error);
+      logger.error("Token verification error:", error as Error);
       return NextResponse.json({ error: "Invalid token" }, { status: 401 });
     }
 
@@ -37,19 +38,19 @@ export async function POST(
     }
 
     // 게시글 존재 확인
-    console.log("Checking post existence...");
+    logger.info("Checking post existence...");
     const post = await prisma.post.findUnique({
       where: { id: params.id, status: "PUBLISHED" },
     });
 
     if (!post) {
-      console.log("Post not found:", params.id);
+      logger.info("Post not found:", params.id);
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
-    console.log("Post found:", post.id);
+    logger.info("Post found:", post.id);
 
     // 기존 좋아요 확인
-    console.log("Checking existing like for user:", userId);
+    logger.info("Checking existing like for user:", userId);
     const existingLike = await prisma.postLike.findUnique({
       where: {
         postId_userId: {
@@ -58,7 +59,7 @@ export async function POST(
         },
       },
     });
-    console.log("Existing like:", !!existingLike);
+    logger.info("Existing like:", !!existingLike);
 
     let liked = false;
     let likeCount = 0;
@@ -90,7 +91,7 @@ export async function POST(
       likeCount,
     });
   } catch (error) {
-    console.error("Error toggling like:", error);
+    logger.error("Error toggling like:", error as Error);
     return NextResponse.json(
       {
         error: "Internal server error",

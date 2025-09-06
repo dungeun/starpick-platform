@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../lib/logger/production-logger';
 // Dynamic route configuration
 export async function GET() {
   try {
@@ -28,7 +29,7 @@ export async function GET() {
       },
     });
   } catch (error) {
-    console.error("Database test error:", error);
+    logger.error("Database test error:", error);
     return NextResponse.json(
       {
         success: false,

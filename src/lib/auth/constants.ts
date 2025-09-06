@@ -1,3 +1,5 @@
+import { logger } from '../logger/production-logger';
+
 /**
  * 인증 관련 상수 및 환경변수 검증
  */
@@ -11,7 +13,7 @@ function getJwtSecret(): string {
       typeof window === "undefined" &&
       process.env.NODE_ENV === "production"
     ) {
-      console.warn("JWT_SECRET is not configured during build time");
+      logger.warn("JWT_SECRET is not configured during build time");
       return "build-time-placeholder";
     }
     throw new Error("JWT_SECRET environment variable is required");
@@ -27,7 +29,7 @@ function getJwtRefreshSecret(): string {
       typeof window === "undefined" &&
       process.env.NODE_ENV === "production"
     ) {
-      console.warn("JWT_REFRESH_SECRET is not configured during build time");
+      logger.warn("JWT_REFRESH_SECRET is not configured during build time");
       return "build-time-placeholder";
     }
     throw new Error("JWT_REFRESH_SECRET environment variable is required");

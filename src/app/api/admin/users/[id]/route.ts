@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // API 라우트를 동적으로 설정 (정적 생성 방지)
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -11,7 +12,7 @@ export const runtime = "nodejs";
 async function authenticate(request: NextRequest) {
   const JWT_SECRET = process.env.JWT_SECRET;
   if (!JWT_SECRET) {
-    console.error("JWT_SECRET is not configured");
+    logger.error("JWT_SECRET is not configured");
     return null;
   }
   const cookieStore = cookies();
@@ -22,7 +23,7 @@ async function authenticate(request: NextRequest) {
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as {
+    const decoded = jwt.verify(token, JWT_SECRET as Error) as {
       id: string;
       email: string;
       type: string;
@@ -124,6 +125,9 @@ export async function GET(
             followerCount: userDetail.profile.followerCount,
             categories: userDetail.profile.categories,
             phone: userDetail.profile.phone,
+            nationality: (userDetail.profile as unknown).nationality,
+            realName: (userDetail.profile as unknown).realName,
+            birthDate: (userDetail.profile as unknown).birthDate,
           }
         : undefined,
       businessProfile: userDetail.businessProfile
@@ -139,7 +143,7 @@ export async function GET(
 
     return NextResponse.json(formattedUser);
   } catch (error) {
-    console.error("사용자 상세 조회 오류:", error);
+    logger.error("사용자 상세 조회 오류:", error as Error);
     return NextResponse.json(
       { error: "사용자 정보를 불러오는데 실패했습니다." },
       { status: 500 },
@@ -173,9 +177,10 @@ export async function PUT(
     }
 
     const body = await request.json();
-    const { name, status, type, phone, verified, statusReason } = body;
+    const { name, status, type, phone, verified, statusReason, nationality } =
+      body;
 
-    console.log("User update request:", { userId: params.id, body });
+    logger.info("User update request:", { metadata: { userId: params.id, body } });
 
     // 사용자 기본 정보 업데이트
     const updateData: Record<string, unknown> = {};
@@ -191,7 +196,7 @@ export async function PUT(
         updateData.status = normalizedStatus;
         updateData.statusUpdatedAt = new Date();
       } else {
-        console.error("Invalid status value:", status);
+        logger.error("Invalid status value:", status as Error);
         return NextResponse.json(
           { error: `잘못된 상태 값입니다: ${status}` },
           { status: 400 },
@@ -204,7 +209,7 @@ export async function PUT(
       if (["ADMIN", "BUSINESS", "INFLUENCER"].includes(normalizedType)) {
         updateData.type = normalizedType;
       } else {
-        console.error("Invalid type value:", type);
+        logger.error("Invalid type value:", type as Error);
         return NextResponse.json(
           { error: `잘못된 사용자 유형입니다: ${type}` },
           { status: 400 },
@@ -232,15 +237,25 @@ export async function PUT(
         },
       });
 
-      // 전화번호가 포함된 경우 프로필 업데이트
-      if (phone !== undefined) {
+      // 프로필 관련 필드 업데이트
+      if (phone !== undefined || nationality !== undefined) {
+        const profileUpdateData: Record<string, unknown> = {};
+
+        if (phone !== undefined) {
+          profileUpdateData.phone = phone;
+        }
+
+        if (nationality !== undefined) {
+          profileUpdateData.nationality = nationality;
+        }
+
         // 프로필이 없으면 생성
         await prisma.profile.upsert({
           where: { userId: params.id },
-          update: { phone },
+          update: profileUpdateData,
           create: {
             userId: params.id,
-            phone,
+            ...profileUpdateData,
           },
         });
       }
@@ -260,9 +275,107 @@ export async function PUT(
       user: updatedUser,
     });
   } catch (error) {
-    console.error("사용자 업데이트 오류:", error);
+    logger.error("사용자 업데이트 오류:", error as Error);
     return NextResponse.json(
       { error: "사용자 정보 업데이트에 실패했습니다." },
+      { status: 500 },
+    );
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+// DELETE - 사용자 삭제
+export async function DELETE(
+  req: Request,
+  { params }: { params: { id: string } },
+) {
+  try {
+    // 관리자 권한 확인
+    const session = await getServerSession();
+    if (!session || session.user.type !== "ADMIN") {
+      return NextResponse.json({ error: "권한이 없습니다." }, { status: 403 });
+    }
+
+    // 자기 자신은 삭제할 수 없음
+    if (session.user.id === params.id) {
+      return NextResponse.json(
+        { error: "자기 자신은 삭제할 수 없습니다." },
+        { status: 400 },
+      );
+    }
+
+    // 사용자 존재 확인
+    const user = await prisma.user.findUnique({
+      where: { id: params.id },
+      include: {
+        profile: true,
+        businessProfile: true,
+        campaigns: true,
+        applications: true,
+      },
+    });
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "사용자를 찾을 수 없습니다." },
+        { status: 404 },
+      );
+    }
+
+    // 연관 데이터가 있는지 확인
+    const hasCampaigns = user.campaigns && user.campaigns.length > 0;
+    const hasApplications = user.applications && user.applications.length > 0;
+
+    if (hasCampaigns || hasApplications) {
+      // Soft delete - 상태를 DELETED로 변경
+      await prisma.user.update({
+        where: { id: params.id },
+        data: {
+          status: "DELETED",
+          deletedAt: new Date(),
+          email: `deleted_${Date.now()}_${user.email}`, // 이메일 중복 방지
+        },
+      });
+
+      logger.info(`User soft deleted: ${params.id}`);
+      return NextResponse.json({
+        message: "사용자가 비활성화되었습니다 (연관 데이터 존재).",
+        softDeleted: true,
+      });
+    } else {
+      // Hard delete - 실제로 삭제
+      await prisma.$transaction(async (prisma) => {
+        // 프로필 삭제
+        if (user.profile) {
+          await prisma.influencerProfile.delete({
+            where: { userId: params.id },
+          });
+        }
+
+        // 비즈니스 프로필 삭제
+        if (user.businessProfile) {
+          await prisma.businessProfile.delete({
+            where: { userId: params.id },
+          });
+        }
+
+        // 사용자 삭제
+        await prisma.user.delete({
+          where: { id: params.id },
+        });
+      });
+
+      logger.info(`User hard deleted: ${params.id}`);
+      return NextResponse.json({
+        message: "사용자가 완전히 삭제되었습니다.",
+        hardDeleted: true,
+      });
+    }
+  } catch (error) {
+    logger.error("사용자 삭제 오류:", error);
+    return NextResponse.json(
+      { error: "사용자 삭제에 실패했습니다." },
       { status: 500 },
     );
   } finally {

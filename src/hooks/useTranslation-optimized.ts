@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
+import { logger } from '../lib/logger/production-logger';
 import {
   loadTranslationChunk,
   getPageTranslations,
@@ -40,7 +41,7 @@ export function useTranslation(categories?: TranslationCategory[]) {
         }
       })
       .catch((error) => {
-        console.error("Failed to load translations:", error);
+        logger.error("Failed to load translations:", error);
         if (!cancelled) {
           setIsLoading(false);
         }

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { Prisma } from "@prisma/client";
-import { logger } from "@/lib/utils/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 // 커스텀 에러 클래스
 export class AppError extends Error {

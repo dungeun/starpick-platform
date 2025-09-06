@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyAdminAuth } from "@/lib/auth-utils";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // GET /api/admin/campaigns/[id] - 캠페인 상세 조회
 export async function GET(
   request: NextRequest,
@@ -59,7 +60,7 @@ export async function GET(
       campaign,
     });
   } catch (error) {
-    console.error("캠페인 조회 오류:", error);
+    logger.error("캠페인 조회 오류:", error as Error);
     return NextResponse.json(
       { error: "캠페인 조회에 실패했습니다." },
       { status: 500 },
@@ -85,10 +86,10 @@ export async function PUT(
     const campaignId = params.id;
     const body = await request.json();
 
-    console.log("=== API 캠페인 업데이트 요청 ===");
-    console.log("캠페인 ID:", campaignId);
-    console.log("요청 body:", body);
-    console.log("businessId:", body.businessId);
+    logger.info("=== API 캠페인 업데이트 요청 ===");
+    logger.info("캠페인 ID:", campaignId);
+    logger.info("요청 body:", body);
+    logger.info("businessId:", body.businessId);
 
     // 캠페인 존재 확인
     const existingCampaign = await prisma.campaign.findUnique({
@@ -106,23 +107,21 @@ export async function PUT(
     const updateData: any = {};
 
     // businessId 변경 처리
-    console.log("기존 businessId:", existingCampaign.businessId);
-    console.log("새로운 businessId:", body.businessId);
-    console.log(
-      "businessId 변경 필요:",
-      body.businessId !== undefined &&
-        body.businessId !== existingCampaign.businessId,
-    );
+    logger.info("기존 businessId:", existingCampaign.businessId);
+    logger.info("새로운 businessId:", body.businessId);
+    logger.info(
+      "businessId 변경 필요:", body.businessId !== undefined &&
+        body.businessId !== existingCampaign.businessId,);
 
     if (
       body.businessId !== undefined &&
       body.businessId !== existingCampaign.businessId
     ) {
-      console.log("업체 변경 감지 - 유효성 검사 시작");
+      logger.info("업체 변경 감지 - 유효성 검사 시작");
 
       // null 또는 빈 문자열인 경우 업체 해제
       if (body.businessId === null || body.businessId === "") {
-        console.log("업체 해제 - businessId를 null로 설정");
+        logger.info("업체 해제 - businessId를 null로 설정");
         updateData.businessId = null;
       } else {
         // 새로운 업체(BUSINESS 타입 사용자) 존재 확인
@@ -132,28 +131,28 @@ export async function PUT(
             type: "BUSINESS",
           },
         });
-        console.log("업체 존재 여부:", !!businessExists);
+        logger.info("업체 존재 여부:", !!businessExists);
 
         if (!businessExists) {
-          console.log("업체를 찾을 수 없음:", body.businessId);
+          logger.info("업체를 찾을 수 없음:", body.businessId);
 
           // 디버깅용: 모든 BUSINESS 타입 사용자 조회
           const allBusinesses = await prisma.user.findMany({
             where: { type: "BUSINESS" },
             select: { id: true, name: true, email: true },
           });
-          console.log("데이터베이스의 모든 BUSINESS 사용자:", allBusinesses);
+          logger.info("데이터베이스의 모든 BUSINESS 사용자:", allBusinesses);
 
           return NextResponse.json(
             { error: `선택한 업체를 찾을 수 없습니다. ID: ${body.businessId}` },
             { status: 404 },
           );
         }
-        console.log("업체 변경 승인 - updateData에 businessId 추가");
+        logger.info("업체 변경 승인 - updateData에 businessId 추가");
         updateData.businessId = body.businessId;
       }
     } else if (body.businessId !== undefined) {
-      console.log("업체 ID가 동일하여 변경하지 않음");
+      logger.info("업체 ID가 동일하여 변경하지 않음");
     }
 
     // 기본 필드들
@@ -223,8 +222,8 @@ export async function PUT(
       updateData.platforms = body.platforms;
     }
 
-    console.log("최종 updateData:", updateData);
-    console.log("데이터베이스 업데이트 실행");
+    logger.info("최종 updateData:", updateData);
+    logger.info("데이터베이스 업데이트 실행");
 
     // 캠페인 업데이트
     const updatedCampaign = await prisma.campaign.update({
@@ -247,10 +246,8 @@ export async function PUT(
       },
     });
 
-    console.log(
-      "업데이트 완료 - 새로운 businessId:",
-      updatedCampaign.businessId,
-    );
+    logger.info(
+      "업데이트 완료 - 새로운 businessId:", updatedCampaign.businessId,);
 
     return NextResponse.json({
       success: true,
@@ -258,7 +255,7 @@ export async function PUT(
       campaign: updatedCampaign,
     });
   } catch (error) {
-    console.error("캠페인 수정 오류:", error);
+    logger.error("캠페인 수정 오류:", error as Error);
     return NextResponse.json(
       { error: "캠페인 수정에 실패했습니다." },
       { status: 500 },
@@ -320,7 +317,7 @@ export async function DELETE(
       message: "캠페인이 성공적으로 삭제되었습니다.",
     });
   } catch (error) {
-    console.error("캠페인 삭제 오류:", error);
+    logger.error("캠페인 삭제 오류:", error as Error);
     return NextResponse.json(
       { error: "캠페인 삭제에 실패했습니다." },
       { status: 500 },

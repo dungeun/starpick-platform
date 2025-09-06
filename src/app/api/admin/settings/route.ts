@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { requireAdminAuth } from "@/lib/admin-auth";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
       "metadata",
     ];
 
-    const settings: Record<string, any> = {};
+    const settings: Record<string, unknown> = {};
 
     // 각 설정 키에 대해 DB 조회
     for (const key of settingKeys) {
@@ -165,7 +166,7 @@ export async function GET(request: NextRequest) {
       settings: mergedSettings,
     });
   } catch (error) {
-    console.error("Get settings API error:", error);
+    logger.error("Get settings API error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -201,7 +202,7 @@ export async function PUT(request: NextRequest) {
       message: "설정이 성공적으로 저장되었습니다.",
     });
   } catch (error) {
-    console.error("Update settings API error:", error);
+    logger.error("Update settings API error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

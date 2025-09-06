@@ -2,16 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 // GET /api/mypage/liked-campaigns - 사용자가 좋아요한 캠페인 목록
 export async function GET(request: NextRequest) {
   try {
-    console.log("Liked campaigns API called");
+    logger.info("Liked campaigns API called");
 
     const token = request.headers.get("Authorization")?.replace("Bearer ", "");
-    console.log("Token exists:", !!token);
+    logger.info("Token exists:", !!token);
 
     if (!token) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -20,14 +21,14 @@ export async function GET(request: NextRequest) {
     let user;
     try {
       user = await verifyJWT(token);
-      console.log("User verified:", user);
+      logger.info("User verified:", user);
     } catch (error) {
-      console.error("Token verification error:", error);
+      logger.error("Token verification error:", error);
       return NextResponse.json({ error: "Invalid token" }, { status: 401 });
     }
 
     const userId = user.userId || user.id;
-    console.log("User ID:", userId);
+    logger.info("User ID:", userId);
 
     if (!user || !userId) {
       return NextResponse.json({ error: "Invalid token" }, { status: 401 });
@@ -64,9 +65,9 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    console.log("Found liked campaigns:", likedCampaigns.length);
+    logger.info("Found liked campaigns:", likedCampaigns.length);
     if (likedCampaigns.length > 0) {
-      console.log("First campaign status:", likedCampaigns[0].campaign.status);
+      logger.info("First campaign status:", likedCampaigns[0].campaign.status);
     }
 
     // 모든 상태의 캠페인 포함 (ACTIVE, APPROVED, PENDING 등)
@@ -100,8 +101,8 @@ export async function GET(request: NextRequest) {
       total: campaigns.length,
     });
   } catch (error) {
-    console.error("Error fetching liked campaigns:", error);
-    console.error(
+    logger.error("Error fetching liked campaigns:", error);
+    logger.error(
       "Error stack:",
       error instanceof Error ? error.stack : "No stack trace",
     );

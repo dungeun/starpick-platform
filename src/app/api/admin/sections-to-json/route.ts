@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // Admin 섹션 데이터를 JSON으로 직접 저장하는 API
 export async function POST(request: NextRequest) {
   try {
@@ -28,7 +29,7 @@ export async function POST(request: NextRequest) {
           type: "category",
           visible: data.visible ?? true,
           data: {
-            categories: data.categories.map((cat: any) => ({
+            categories: data.categories.map((cat: unknown) => ({
               id: cat.id,
               name: {
                 ko: cat.name,
@@ -110,7 +111,7 @@ export async function POST(request: NextRequest) {
       section: sectionId,
     });
   } catch (error) {
-    console.error("Error saving section to JSON:", error);
+    logger.error("Error saving section to JSON:", error);
     return NextResponse.json(
       { error: "Failed to save section to JSON" },
       { status: 500 },
@@ -136,7 +137,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(data.sections || {});
   } catch (error) {
-    console.error("Error reading section from JSON:", error);
+    logger.error("Error reading section from JSON:", error);
     return NextResponse.json(
       { error: "Failed to read section from JSON" },
       { status: 500 },

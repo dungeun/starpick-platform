@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, Save, Globe, Upload } from "lucide-react";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 interface PromoBanner {
   title: string;
   subtitle: string;
@@ -72,10 +73,10 @@ export default function PromoSectionEditPage() {
           visible: true,
         });
       } else {
-        console.error("Failed to load section");
+        logger.error("Failed to load section");
       }
     } catch (error) {
-      console.error("Error loading section:", error);
+      logger.error("Error loading section:", error);
       alert("섹션 데이터를 불러오는데 실패했습니다.");
     } finally {
       setLoading(false);
@@ -101,7 +102,7 @@ export default function PromoSectionEditPage() {
         handleUpdate({ backgroundImage: data.url });
       }
     } catch (error) {
-      console.error("Image upload failed:", error);
+      logger.error("Image upload failed:", error);
       alert("이미지 업로드에 실패했습니다.");
     }
   };
@@ -128,7 +129,7 @@ export default function PromoSectionEditPage() {
         throw new Error("Save failed");
       }
     } catch (error) {
-      console.error("Error saving section:", error);
+      logger.error("Error saving section:", error);
       alert("저장 중 오류가 발생했습니다.");
     } finally {
       setSaving(false);

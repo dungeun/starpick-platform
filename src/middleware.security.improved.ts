@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { logger } from './lib/logger/production-logger';
 // 보안 설정
 const SECURITY_CONFIG = {
   // CSP 설정
@@ -125,7 +126,7 @@ export async function addApiSecurityHeaders(
       response.headers.set("Access-Control-Allow-Credentials", "true");
     } else {
       // 허용되지 않은 origin의 경우 CORS 헤더를 설정하지 않음
-      console.warn(`Blocked CORS request from origin: ${origin}`);
+      logger.warn(`Blocked CORS request from origin: ${origin}`);
     }
   }
 
@@ -372,14 +373,14 @@ export function logSecurityEvent(
   // 프로덕션에서는 보안 로깅 서비스로 전송
   if (process.env.NODE_ENV === "production") {
     // TODO: 보안 로깅 서비스 구현 (예: Sentry, Datadog)
-    console.log("[SECURITY EVENT]", JSON.stringify(event));
+    logger.info("[SECURITY EVENT]", JSON.stringify(event));
   } else {
-    console.log("[SECURITY EVENT]", event);
+    logger.info("[SECURITY EVENT]", event);
   }
 
   // Critical 이벤트는 즉시 알림
   if (severity === "critical") {
     // TODO: 알림 서비스 구현 (예: Slack, Email)
-    console.error("[CRITICAL SECURITY EVENT]", event);
+    logger.error("[CRITICAL SECURITY EVENT]", event);
   }
 }

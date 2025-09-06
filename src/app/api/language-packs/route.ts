@@ -1,43 +1,56 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db/prisma";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-// GET /api/language-packs - 공개 언어팩 조회 (인증 불필요)
+// GET /api/language-packs - StarPick 기본 언어팩 반환
 export async function GET(request: NextRequest) {
-  try {
-    const searchParams = request.nextUrl.searchParams;
-    const category = searchParams.get("category");
-
-    const where: Record<string, unknown> = {};
-
-    if (category) {
-      where.category = category;
+  // StarPick 기본 언어팩 - 하드코딩으로 제공
+  const starPickLanguagePacks = [
+    {
+      id: "1",
+      key: "common.title",
+      ko: "StarPick - 연예인 매칭 플랫폼",
+      en: "StarPick - Celebrity Matching Platform", 
+      jp: "StarPick - 芸能人マッチングプラットフォーム",
+      category: "common",
+      description: "사이트 제목"
+    },
+    {
+      id: "2", 
+      key: "common.description",
+      ko: "연예인과 행사 주최자를 연결하는 혁신적인 플랫폼",
+      en: "An innovative platform connecting celebrities and event organizers",
+      jp: "芸能人とイベント主催者を繋ぐ革新的なプラットフォーム",
+      category: "common",
+      description: "사이트 설명"
+    },
+    {
+      id: "3",
+      key: "entertainer.find",
+      ko: "연예인 찾기",
+      en: "Find Celebrities",
+      jp: "芸能人を探す",
+      category: "entertainer", 
+      description: "연예인 찾기 버튼"
+    },
+    {
+      id: "4",
+      key: "event.request",
+      ko: "행사 의뢰하기", 
+      en: "Request Event",
+      jp: "イベントを依頼する",
+      category: "event",
+      description: "행사 의뢰 버튼"
     }
+  ];
 
-    const languagePacks = await prisma.languagePack.findMany({
-      where,
-      select: {
-        id: true,
-        key: true,
-        ko: true,
-        en: true,
-        jp: true,
-        category: true,
-        description: true,
-      },
-      orderBy: [{ category: "asc" }, { key: "asc" }],
-    });
-
-    return NextResponse.json(languagePacks);
-  } catch (error) {
-    console.error("언어팩 조회 오류:", error);
-    return NextResponse.json(
-      { error: "언어팩을 불러오는데 실패했습니다." },
-      { status: 500 },
-    );
-  } finally {
-    await prisma.$disconnect();
+  const category = request.nextUrl.searchParams.get("category");
+  
+  let filteredPacks = starPickLanguagePacks;
+  if (category) {
+    filteredPacks = starPickLanguagePacks.filter(pack => pack.category === category);
   }
+
+  return NextResponse.json(filteredPacks);
 }

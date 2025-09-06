@@ -8,7 +8,7 @@ import React, {
   useCallback,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { logger } from "@/lib/utils/structured-logger";
+import { logger } from "@/lib/logger/production-logger";
 
 // 정적 번역 파일 import (빌드 타임에 포함)
 import { translations as koTranslations } from "@/locales/static/ko";
@@ -101,9 +101,9 @@ export function OptimizedLanguageProvider({
         queryClient.invalidateQueries({ queryKey: ["translations"] });
       }
 
-      logger.info(`Language changed to ${lang}`, {
+      logger.info(`Language changed to ${lang}`, { metadata: {
         module: "OptimizedLanguageContext",
-      });
+      } });
     },
     [queryClient],
   );
@@ -115,7 +115,7 @@ export function OptimizedLanguageProvider({
       const translations = staticTranslations[currentLanguage];
 
       // TypeScript 타입 체크를 위한 any 캐스팅
-      const translation = (translations as any)[key];
+      const translation = (translations as unknown)[key];
 
       if (translation) {
         return translation;
@@ -123,7 +123,7 @@ export function OptimizedLanguageProvider({
 
       // 번역이 없으면 한국어로 폴백
       if (currentLanguage !== "ko") {
-        const koTranslation = (staticTranslations.ko as any)[key];
+        const koTranslation = (staticTranslations.ko as unknown)[key];
         if (koTranslation) {
           logger.debug(
             `Translation missing for ${key} in ${currentLanguage}, using Korean`,
@@ -140,9 +140,9 @@ export function OptimizedLanguageProvider({
         return fallback;
       }
 
-      logger.warn(`Translation key not found: ${key}`, {
+      logger.warn(`Translation key not found: ${key}`, { metadata: {
         module: "OptimizedLanguageContext",
-      });
+      } });
       return key;
     },
     [currentLanguage],

@@ -1,0 +1,445 @@
+{
+  "metadata": {
+    "version": "2025.8.28.1127",
+    "lastUpdated": "2025-08-28T02:27:12.634Z",
+    "orderedAt": "2025-08-27T22:10:00.000Z",
+    "backupLevel": "starpick"
+  },
+  "sectionOrder": [
+    "hero",
+    "category",
+    "quicklinks",
+    "featured-agencies",
+    "promo",
+    "active-entertainers",
+    "ranking"
+  ],
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "visible": true,
+      "data": {
+        "slides": [
+          {
+            "id": "1",
+            "title": {
+              "ko": "연예인과 행사를1\n연결하는 가장 쉬운 방법",
+              "en": "연예인과 행사를1\n연결하는 가장 쉬운 방법",
+              "jp": "연예인과 행사를1\n연결하는 가장 쉬운 방법"
+            },
+            "subtitle": {
+              "ko": "StarPick과 함께 완벽한 매칭을 경험하세요",
+              "en": "StarPick과 함께 완벽한 매칭을 경험하세요",
+              "jp": "StarPick과 함께 완벽한 매칭을 경험하세요"
+            },
+            "tag": {
+              "ko": "⭐ NEW",
+              "en": "⭐ NEW",
+              "jp": "⭐ NEW"
+            },
+            "link": "/entertainers",
+            "bgColor": "bg-gradient-to-br from-indigo-600 to-purple-600",
+            "backgroundImage": null,
+            "visible": true,
+            "order": 1,
+            "useFullImage": false,
+            "fullImageUrl": "",
+            "fullImageUrlEn": "",
+            "fullImageUrlJp": "",
+            "fullImageWidth": 0,
+            "fullImageHeight": 0
+          },
+          {
+            "id": "2",
+            "title": {
+              "ko": "최대 50% 할인\n첫 이벤트 특별 혜택",
+              "en": "최대 50% 할인\n첫 이벤트 특별 혜택",
+              "jp": "최대 50% 할인\n첫 이벤트 특별 혜택"
+            },
+            "subtitle": {
+              "ko": "지금 등록하고 특별한 혜택을 받아보세요",
+              "en": "지금 등록하고 특별한 혜택을 받아보세요",
+              "jp": "지금 등록하고 특별한 혜택을 받아보세요"
+            },
+            "tag": {
+              "ko": "🎉 EVENT",
+              "en": "🎉 EVENT",
+              "jp": "🎉 EVENT"
+            },
+            "link": "/register",
+            "bgColor": "bg-gradient-to-br from-emerald-500 to-teal-600",
+            "backgroundImage": null,
+            "visible": true,
+            "order": 1,
+            "useFullImage": false,
+            "fullImageUrl": "",
+            "fullImageUrlEn": "",
+            "fullImageUrlJp": "",
+            "fullImageWidth": 0,
+            "fullImageHeight": 0
+          }
+        ]
+      }
+    },
+    "category": {
+      "type": "category",
+      "visible": true,
+      "data": {
+        "categories": [
+          {
+            "id": "1",
+            "name": "전체",
+            "slug": "all",
+            "icon": "⭐",
+            "href": "/entertainers",
+            "order": 1,
+            "visible": true,
+            "badge": null,
+            "badgeColor": null
+          },
+          {
+            "id": "2",
+            "name": "가수",
+            "slug": "singer",
+            "icon": "🎤",
+            "href": "/entertainers/singer",
+            "order": 2,
+            "visible": true,
+            "badge": "HOT",
+            "badgeColor": "red"
+          },
+          {
+            "id": "3",
+            "name": "MC/사회자",
+            "slug": "mc",
+            "icon": "🎙️",
+            "href": "/entertainers/mc",
+            "order": 3,
+            "visible": true,
+            "badge": null,
+            "badgeColor": null
+          },
+          {
+            "id": "4",
+            "name": "개그맨",
+            "slug": "comedian",
+            "icon": "😄",
+            "href": "/entertainers/comedian",
+            "order": 4,
+            "visible": true,
+            "badge": null,
+            "badgeColor": null
+          },
+          {
+            "id": "5",
+            "name": "배우",
+            "slug": "actor",
+            "icon": "🎭",
+            "href": "/entertainers/actor",
+            "order": 5,
+            "visible": true,
+            "badge": "신규",
+            "badgeColor": "blue"
+          },
+          {
+            "id": "6",
+            "name": "모델",
+            "slug": "model",
+            "icon": "👔",
+            "href": "/entertainers/model",
+            "order": 6,
+            "visible": true,
+            "badge": null,
+            "badgeColor": null
+          },
+          {
+            "id": "7",
+            "name": "댄서",
+            "slug": "dancer",
+            "icon": "💃",
+            "href": "/entertainers/dancer",
+            "order": 7,
+            "visible": true,
+            "badge": null,
+            "badgeColor": null
+          },
+          {
+            "id": "8",
+            "name": "마술사",
+            "slug": "magician",
+            "icon": "🎩",
+            "href": "/entertainers/magician",
+            "order": 8,
+            "visible": true,
+            "badge": null,
+            "badgeColor": null
+          },
+          {
+            "id": "9",
+            "name": "밴드",
+            "slug": "band",
+            "icon": "🎸",
+            "href": "/entertainers/band",
+            "order": 9,
+            "visible": true,
+            "badge": null,
+            "badgeColor": null
+          },
+          {
+            "id": "10",
+            "name": "DJ",
+            "slug": "dj",
+            "icon": "🎧",
+            "href": "/entertainers/dj",
+            "order": 10,
+            "visible": true,
+            "badge": null,
+            "badgeColor": null
+          },
+          {
+            "id": "11",
+            "name": "트로트가수",
+            "slug": "trot",
+            "icon": "🎵",
+            "href": "/entertainers/trot",
+            "order": 11,
+            "visible": true,
+            "badge": null,
+            "badgeColor": null
+          },
+          {
+            "id": "12",
+            "name": "인플루언서",
+            "slug": "influencer",
+            "icon": "📱",
+            "href": "/entertainers/influencer",
+            "order": 12,
+            "visible": true,
+            "badge": "인기",
+            "badgeColor": "green"
+          }
+        ]
+      }
+    },
+    "quicklinks": {
+      "type": "quicklinks",
+      "visible": true,
+      "data": {
+        "links": [
+          {
+            "id": "1",
+            "title": "🎁 첫 이벤트 50%",
+            "url": "/pricing",
+            "icon": "🎁",
+            "order": 1,
+            "visible": true
+          },
+          {
+            "id": "2",
+            "title": "📚 매칭 가이드",
+            "url": "/guide",
+            "icon": "📚",
+            "order": 1,
+            "visible": true
+          },
+          {
+            "id": "3",
+            "title": "💬 실시간 상담",
+            "url": "/support",
+            "icon": "💬",
+            "order": 1,
+            "visible": true
+          }
+        ]
+      }
+    },
+    "featured-agencies": {
+      "type": "agencies",
+      "visible": true,
+      "data": {
+        "title": "✨ 추천 기획사",
+        "subtitle": "검증된 전문 기획사를 만나보세요",
+        "limit": 6,
+        "viewMore": "더 많은 기획사 보기"
+      }
+    },
+    "promo": {
+      "type": "promo",
+      "visible": true,
+      "data": {
+        "title": "🌟 지금 시작하세요!",
+        "subtitle": "첫 매칭은 수수료 50% 할인",
+        "icon": "⭐",
+        "image": "/images/promo-banner.jpg",
+        "link": "/register",
+        "backgroundColor": "#FEF3C7",
+        "textColor": "#000000"
+      }
+    },
+    "ranking": {
+      "type": "ranking",
+      "visible": true,
+      "data": {
+        "title": "🏆 이주의 인기 연예인",
+        "subtitle": "가장 인기있는 연예인을 확인해보세요",
+        "sectionName": "인기 랭킹",
+        "campaigns": [
+          {
+            "id": "rank-1",
+            "rank": 1,
+            "title": "신상 뷰티 아이템 체험단",
+            "brand": "Beauty Co.",
+            "category": "beauty",
+            "image": "",
+            "participants": 156,
+            "dueDate": "2025-08-30",
+            "isHot": true
+          },
+          {
+            "id": "rank-2",
+            "rank": 2,
+            "title": "여름 패션 룩북 모델",
+            "brand": "Fashion Brand",
+            "category": "fashion",
+            "image": "",
+            "participants": 142,
+            "dueDate": "2025-08-28",
+            "isHot": false
+          },
+          {
+            "id": "rank-3",
+            "rank": 3,
+            "title": "맛집 리뷰 체험단",
+            "brand": "Food World",
+            "category": "food",
+            "image": "",
+            "participants": 128,
+            "dueDate": "2025-09-05",
+            "isHot": false
+          }
+        ]
+      }
+    },
+    "active-entertainers": {
+      "type": "entertainers",
+      "visible": true,
+      "data": {
+        "title": "⭐ 매칭 가능한 연예인",
+        "subtitle": "지금 바로 매칭 요청할 수 있는 연예인들",
+        "sectionName": "인기 연예인",
+        "limit": 12,
+        "viewMore": "더 많은 연예인 보기",
+        "campaigns": [
+          {
+            "id": "camp-1",
+            "title": "프리미엄 스킨케어 세트 체험",
+            "brand": "Luxury Beauty",
+            "category": "beauty",
+            "image": "",
+            "thumbnail": "",
+            "description": "고급 스킨케어 라인의 신제품을 체험하고 리뷰해주세요",
+            "reward": {
+              "type": "product",
+              "value": "150,000원 상당 제품",
+              "valueEn": "Product worth $120",
+              "valueJp": "15,000円相当の製品"
+            },
+            "participants": 24,
+            "maxParticipants": 50,
+            "dueDate": "2025-09-15",
+            "tags": [
+              "뷰티",
+              "스킨케어",
+              "프리미엄"
+            ],
+            "isHot": true,
+            "isNew": false,
+            "difficulty": "easy"
+          },
+          {
+            "id": "camp-2",
+            "title": "여름 아우터 스타일링 챌린지",
+            "brand": "Fashion Nova",
+            "category": "fashion",
+            "image": "",
+            "thumbnail": "",
+            "description": "트렌디한 여름 아우터로 나만의 스타일링을 완성하세요",
+            "reward": {
+              "type": "cash",
+              "value": "50,000원",
+              "valueEn": "$40",
+              "valueJp": "5,000円"
+            },
+            "participants": 18,
+            "maxParticipants": 30,
+            "dueDate": "2025-08-25",
+            "tags": [
+              "패션",
+              "스타일링",
+              "여름"
+            ],
+            "isHot": false,
+            "isNew": true,
+            "difficulty": "medium"
+          },
+          {
+            "id": "camp-3",
+            "title": "건강한 한식 레시피 리뷰",
+            "brand": "K-Food World",
+            "category": "food",
+            "image": "",
+            "thumbnail": "",
+            "description": "전통 한식의 건강한 레시피를 체험하고 공유해주세요",
+            "reward": {
+              "type": "product",
+              "value": "한식 재료 세트",
+              "valueEn": "Korean ingredient set",
+              "valueJp": "韓国料理材料セット"
+            },
+            "participants": 35,
+            "maxParticipants": 40,
+            "dueDate": "2025-09-01",
+            "tags": [
+              "음식",
+              "한식",
+              "건강"
+            ],
+            "isHot": false,
+            "isNew": false,
+            "difficulty": "hard"
+          },
+          {
+            "id": "camp-4",
+            "title": "스마트 홈 가전 체험단",
+            "brand": "Tech Innovations",
+            "category": "tech",
+            "image": "",
+            "thumbnail": "",
+            "description": "최신 스마트 홈 가전을 체험하고 사용 후기를 작성하세요",
+            "reward": {
+              "type": "cash",
+              "value": "100,000원",
+              "valueEn": "$80",
+              "valueJp": "10,000円"
+            },
+            "participants": 12,
+            "maxParticipants": 25,
+            "dueDate": "2025-09-10",
+            "tags": [
+              "IT",
+              "스마트홈",
+              "가전"
+            ],
+            "isHot": true,
+            "isNew": true,
+            "difficulty": "easy"
+          }
+        ],
+        "filters": {
+          "status": "active",
+          "featured": true
+        }
+      }
+    }
+  }
+}

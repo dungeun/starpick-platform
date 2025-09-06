@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { requireAdminAuth } from "@/lib/admin-auth";
 import { AdminCache } from "@/lib/cache/admin-cache";
-import { logger } from "@/lib/logger/structured-logger";
+import { logger } from "@/lib/logger/production-logger";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -209,8 +209,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(responseData);
   } catch (error) {
     logger.error(
-      "Dashboard API error:",
-      error instanceof Error ? error : new Error(String(error)),
+      "Dashboard API error:", 
+      error instanceof Error ? error : new Error(String(error))
     );
     return NextResponse.json(
       { error: "대시보드 데이터를 불러오는데 실패했습니다." },

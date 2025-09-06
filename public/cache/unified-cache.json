@@ -1,0 +1,2043 @@
+{
+  "campaigns": {
+    "cmel28qoe0001a5c4ui5uxgu5": {
+      "id": "cmel28qoe0001a5c4ui5uxgu5",
+      "translations": {
+        "title": "스킨케어 화장품 ",
+        "description": "스킨케어 화장품 ",
+        "requirements": "화장품 캠페인",
+        "hashtags": "\"#뷰티 \""
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "INSTAGRAM",
+      "budget": 0,
+      "targetFollowers": null,
+      "startDate": "2025-08-25T00:00:00.000Z",
+      "endDate": "2025-08-29T00:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaigns/1755760087841_551848_2f5xsuhnob.jpg",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 1,
+        "views": 0
+      },
+      "createdAt": "2025-08-21T07:08:38.478Z",
+      "updatedAt": "2025-08-21T07:08:45.389Z"
+    },
+    "cmek0iy1l0001v6s3g2rap2xc": {
+      "id": "cmek0iy1l0001v6s3g2rap2xc",
+      "translations": {
+        "title": "디엠 성형외과 체험단 모집 ",
+        "description": "디엠 성형외과 체험단 ",
+        "requirements": "디엠 성형외과 ",
+        "hashtags": "\"#성형 #한국성형 #코성형 \""
+      },
+      "business": {
+        "id": "cmegrgrec0009p27ld4oqna8u",
+        "name": "(주)맛집레스토랑"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "INSTAGRAM",
+      "budget": 0,
+      "targetFollowers": null,
+      "startDate": "2025-08-27T00:00:00.000Z",
+      "endDate": "2025-09-03T00:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaigns/1755696684925_082332_g64dp47kusq.jpg",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 1,
+        "views": 0
+      },
+      "createdAt": "2025-08-20T13:32:49.206Z",
+      "updatedAt": "2025-08-20T13:32:56.007Z"
+    },
+    "cmejoj40a0001fqaosw2xvz79": {
+      "id": "cmejoj40a0001fqaosw2xvz79",
+      "translations": {
+        "title": "[에버조이] 편백 건식 좌훈 족욕기",
+        "description": "우리집 휴식공식, 에버조이",
+        "requirements": "※ 캠페인 신청 전 필독 사항 ※\n* 본 캠페인은 릴스 2건의 콘텐츠를 등록해야하는 캠페인 입니다.\n★ 총 2건의 콘텐츠 각각 제작 후 순차적으로 업로드가 가능하신 분들만 신청해주세요.\n- 기간 내 순차적으로 릴스 2건 모두 업로드 해 주셔야 합니다.\n(같은 날 중복 업로드 불가 / 최소 하루의 텀을 두어 업로드 해 주세요)\n- 릴스 제작 시 최소 30초 이상의 영상 콘텐츠를 제작해 주셔야 합니다.\n- 안내드린 각각의 미션을 모두 준수하여 제작 부탁드립니다.",
+        "hashtags": "\"#협찬 #에버조이 #EVERJOY #건식족욕기 #족욕기추천 #족욕기 #족욕 #건식족욕 #건식족욕기추천 #부모님선물 #풋케어 #발관리 #좌훈\""
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "INSTAGRAM",
+      "budget": 0,
+      "targetFollowers": null,
+      "startDate": "2025-08-22T00:00:00.000Z",
+      "endDate": "2025-08-31T00:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaigns/1755676605516_921827_5sa7yne45gt.jpg",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 1,
+        "views": 0
+      },
+      "createdAt": "2025-08-20T07:57:02.599Z",
+      "updatedAt": "2025-08-20T07:57:08.945Z"
+    },
+    "cmejkr44q000111xbzvq495rt": {
+      "id": "cmejkr44q000111xbzvq495rt",
+      "translations": {
+        "title": "[리얼스피킹] 1개월 무료 수강권",
+        "description": "[리얼스피킹] 1개월 무료 수강권",
+        "requirements": "[리얼스피킹] 1개월 무료 수강권",
+        "hashtags": "[]"
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "NAVERBLOG",
+      "budget": 0,
+      "targetFollowers": null,
+      "startDate": "2025-09-01T00:00:00.000Z",
+      "endDate": "2025-09-30T00:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "/uploads/campaigns/1755670239330_774416_6oco4mfhoca.jpg",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 1,
+        "views": 0
+      },
+      "createdAt": "2025-08-20T06:11:17.419Z",
+      "updatedAt": "2025-08-20T06:11:19.101Z"
+    },
+    "cmejhcc3j00038egm2k5n91zn": {
+      "id": "cmejhcc3j00038egm2k5n91zn",
+      "translations": {
+        "title": "[마르헨제이] 엘린백",
+        "description": "[마르헨제이] 엘린백",
+        "requirements": "★★ 아래의 가이드를 반드시 확인 및 숙지하신 뒤 리뷰 작성 부탁 드립니다!★★\n\n▣가이드 확인\nhttps://vo.la/N2SdhA",
+        "hashtags": "[]"
+      },
+      "business": {
+        "id": "cmegrgp7e0007p27lmrd2r8jz",
+        "name": "패션스타일(주)"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "NAVERBLOG",
+      "budget": 0,
+      "targetFollowers": null,
+      "startDate": "2025-09-01T00:00:00.000Z",
+      "endDate": "2025-09-30T00:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "/uploads/campaign/1755664507976_amhf0s2o.webp",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-20T04:35:49.168Z",
+      "updatedAt": "2025-08-20T04:35:49.623Z"
+    },
+    "cmejg268o0001di8fk6ig0ccq": {
+      "id": "cmejg268o0001di8fk6ig0ccq",
+      "translations": {
+        "title": "[쥬베라] 콰이어트 리셋 클렌징 오일",
+        "description": "[쥬베라] 콰이어트 리셋 클렌징 오일\n",
+        "requirements": "[쥬베라] 콰이어트 리셋 클렌징 오일\n",
+        "hashtags": "[]"
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "INSTAGRAM",
+      "budget": 500000,
+      "targetFollowers": null,
+      "startDate": "2025-09-19T03:00:00.000Z",
+      "endDate": "2025-10-03T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "/uploads/campaign/1755662373558_ugjb9rw8.webp",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-20T03:59:55.401Z",
+      "updatedAt": "2025-08-20T04:19:29.676Z"
+    },
+    "cmejenfdv000a917kd0llytgl": {
+      "id": "cmejenfdv000a917kd0llytgl",
+      "translations": {
+        "title": "[전국] 하이오커피",
+        "description": "[전국] 하이오커피",
+        "requirements": "\t[홀/테이크아웃] 하이오커피 2만원 금액권\n\n★ 신메뉴 3종 혹은 신메뉴 2종+디저트 주문 필수입니다.\n★ 필수 주문 메뉴 미주문 시 환불요청 있을 수 있습니다.\n★ 하이오커피 신메뉴 3종\n1.깨먹는 초코 바닐라 (4,400원)\n2.깨먹는 초코 말차 (4,400원)\n3.깨먹는 초코 트리플 (4,400원)\n\n※ 선정일에 회원님 연락처로 네이버 모바일 금액권 발송될 예정이오니, 네이버 계정 내 연락처와 레뷰 회원정보 내 연락처가 동일한지 꼭 확인 부탁드립니다.\n\n※ 이용권 금액 내에서 신메뉴 3종 혹은 신메뉴 2종+디저트 외 메뉴(음료 및 디저트)도 자유롭게 구매해서 촬영 부탁드립니다.\n※ 남은 금액 환불 불가능합니다. 이용금액 외 추가주문은 결제 부탁드립니다.\n※ 업로드된 사진은 업체 SNS 및 홈페이지에 홍보목적으로 사용될 수 있습니다.",
+        "hashtags": "[]"
+      },
+      "business": {
+        "id": "cmegrgtpc000bp27lhp2ru8e6",
+        "name": "테크스타트업(주)"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "YOUTUBE",
+      "budget": 100000,
+      "targetFollowers": null,
+      "startDate": "2025-09-17T03:00:00.000Z",
+      "endDate": "2025-10-01T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "/uploads/campaign/1755660008485_1ljochhp.webp",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 1,
+        "views": 0
+      },
+      "createdAt": "2025-08-20T03:20:27.811Z",
+      "updatedAt": "2025-08-20T04:19:29.537Z"
+    },
+    "cmejct5eg0001v81jw92pa0z1": {
+      "id": "cmejct5eg0001v81jw92pa0z1",
+      "translations": {
+        "title": "[살림백서] 딥클린 고농축 캡슐세제",
+        "description": "살림백서 딥클린 트리플 캡슐세제 한 알로 세탁 관리!",
+        "requirements": "\t\n\n키워드\n\n\n링크 삽입\n\n\n1000자 이상\n\n\n15장 이상\n\n\n동영상 첨부\n\n※ 브랜드 명 입력 시, 오탈자 없도록 주의해주세요 ※\nO : 살 림 백 서\nX : 생활백서, 살림생활 등\n※ 살림백서 (*브랜드 명) 외 다른 브랜드 명은 리뷰에 기재하지 말아주세요.\n\n★★ 체험 제품은 재판매 금지로 적발 시 민/형사상의 책임이 발생할 수 있습니다 ★★\n\n★ [필수] 제시된 제목 키워드 전체 + 본문 키워드 1개 이상을 이용해 제목을 구성해주세요.\n★ X착한, 안심, 친환경X- 단어 사용 금지\n*포스팅 서론 부분에 살림백서 딥클린 트리플 액션 고농축 캡슐세제는 세탁할 때 뭐하나 빠지는 점, 부족한 점 없이, 아주 스마트한 캡슐 세탁세제라는 점 어필해주세요!\n\n1. 매번 무거운 용기와 번거로운 세제 계량으로 빨래할 때 불편함이 있었는데, 살림백서 딥클린 트리플 액션 고농축 캡슐세제를 만나고 너무나도 쉽고 간편하게 세탁할 수 있다는 점 강조.\nㄴex, 손목에 부담되는 무거운 용기와 이별하고 살림백서 딥클린 트리플 액션 고농축 캡슐 하나만 세탁조에 톡! 쏙! 넣어서 간편하게 세탁해요~\nㄴex, 매번 세제 계량이 어렵다고 느껴졌는데 이제 그럴 걱정이 없어요~\nㄴex, 자취하는 딸 아들에게 사주었더니 쉽고 간편하게 혼자 세탁도 잘 하더라고요~ 등\n\n2. 본인이 캡슐세제 사용하기 전 , 실제 세탁 시에 느꼈던 불편하고 번거로운 세탁 경험을 자세히 설명.\nㄴex, 날리는 가루 타입 세제와 묻히고 흘리기 쉬운 액체세제를 사용해 보니 왜 이제서야 캡슐세제로 정착했는지 알겠어요\nㄴex, 세탁뿐만 아니라 세탁기의 세척하기 번거로운 세제 투입구도 깔끔하게 관리할 수 있어요~ 등\n\n3. 물에 빠르게 잘 녹는 수용성 필름으로 만들어져 세탁 후 잔여물 걱정 없이 깨끗한 세탁이 가능하다는 점 언급.\nㄴex, 캡슐세제를 사용하기 전까지만 해도 이 필름이 잘 녹아서 세탁이 잘 될까? 걱정했는데 물에 너무 빠르고 쉽게 녹아 깨끗하게 세탁이 가능해요 ~등\n\n4. 생활 얼룩 제거에 뛰어난 9중 복합 효소 함유로 섬유 속 깊은 얼룩, 숨은 때까지 말끔하게 제거 가능하다는 점 언급.\nㄴex, 맨날 옷에 음식 흘리는 아이들로 인해 강력한 세정력을 원하는 편인데 숨은 때까지 확실히 제거 가능해요~등\n\n5. 세탁 후에도 기분 좋게 지속되는 싱그러운 라벤더 향이 은은하게 난다는 점 언급.\nㄴex, 작지만 강한 고농축 캡슐세제가 향기까지 은은하고 자연스러워 세탁 후 잔향으로 하루 종일 기분이 상쾌해요~\nㄴex, 세탁 후 옷에서 기분 좋은 향기가 가득해요~ 몰랐는데 캡슐세제 향이 이렇게 좋나요~? 등\n\n6. 피부첩포에 의한 일차자극테스트 완료와 CMIT/MIT 불검출 테스트 완료한 제품이라는 점 설명.\nㄴex, 피부에 닿는 섬유 세탁은 항상 중요하다고 생각하는데 이런 부분까지 신경 써준 제품인 것 같아요~ 등\n\n7. 캡슐이 작지만 강한 세척력을 가진 제품이라 세정력이 아주 좋다는 점 어필.\nㄴex, 이 작은 캡슐 하나가 그렇게 세척을 잘할까? 싶었는데 세탁을 해보고 눈으로 직접 보니 강력한 세정력을 느낄 수 있었어요~ 등\n\n8. 구매링크 URL을 삽입해주세요.\nhttps://mkt.shopping.naver.com/link/684143649a061e3f9cefd4df\n\n[촬영미션]\n1. 제품을 직접 사용하는 사진을 포함하여 사진 총 15장 이상, 영상 1개 이상 필수로 첨부해주세요.\nㄴ 동일한 배경에서 촬영한 비슷한 구도의 이미지는 지양해주세요.\n2. 세탁조에 캡슐세제를 투입하는 모습을 촬영해주세요.\n3. 캡슐세제 위에 빨랫감을 넣는 모습을 촬영해주세요.\n4. 캡슐세제 단독 컷(제품 잘 보이게) , 제품 제형 컷(캡슐세제) 촬영해주세요.\n5. 캡슐세제와 관련있는 장소(ex, 세탁기 근처, 다용도실, 세탁기+캡슐세제 등) 관련 장소 비치 컷 넣어주세요.\n6. 세탁 전, 후를 촬영해주세요.",
+        "hashtags": "\"캡슐세제 추천,올인원 캡슐세제\""
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "NAVERBLOG",
+      "budget": 150000,
+      "targetFollowers": null,
+      "startDate": "2025-09-11T03:00:00.000Z",
+      "endDate": "2025-09-25T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755656617949_2nb2xqj9.png",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-20T02:28:54.466Z",
+      "updatedAt": "2025-08-20T04:19:29.116Z"
+    },
+    "cmeibljyz0001m9ij2fgqotz6": {
+      "id": "cmeibljyz0001m9ij2fgqotz6",
+      "translations": {
+        "title": "[디월트 헤리티지]베이직 루즈핏 데님",
+        "description": "작업 현장에서 일상까지 활용 가능한 디월트 헤리티지 오리지널 데님을 체험해보세요.\n\n",
+        "requirements": "\t\n\n키워드\n\n\n링크 삽입\n\n\n1000자 이상\n\n\n15장 이상\n\n1. 브랜드 소개 언급 해주세요.\n: 디월트 헤리티지는 프리미엄 공구 브랜드 “디월트”로부터 영감을 받아, 일상과 작업 공간 어디에서나 착용할 수 있는 클래식 리파인드\n웨어 브랜드입니다.\n\n2. 아래 키워드를 활용하여, 상품의 대한 장점을 리뷰내 언급해주세요\n- 루즈 스트레이트 핏\n- 면 100%\n- 13oz 사계절용 난스판 데님\n- 포켓 상단 디월트 자수와펜\n- 전면부 켄톤 여밈\n- YKK 지퍼\n- 9mm 육각 리벳 –\n- 후면부 허리 가죽 라벨\n- 스톤 노말 워싱\n- 동양인 표준체형 30-36\"인치 패턴 설계\n\n3. 리뷰 하단에 공식 사이트 및 인스타그램 링크 삽입해주세요.\n인스타그램 : https://www.instagram.com/dewaltheritage.official/\n공식사이트: https://www.dewaltheritage.com/product/list.html?cate_no=26\n\n4.자연스러운 실외광에서 촬영 부탁드립니다.\n\n5. 로고 플레이, 브랜드 로고가 크게 보이는 타 브랜드 제품과 매치 불가하며 타 브랜드 협찬 광고와 개별적으로 업로드 부탁 드립니다.\n\n6.포켓 부분에 자수 와펜과 허리 가죽 라벨이 잘 보이고 스타일링이 돋보이는 사진으로 업로드 해주세요.",
+        "hashtags": "\"디월트 헤리티지,디월트청바지,디월트데님\""
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "NAVERBLOG",
+      "budget": 150000,
+      "targetFollowers": null,
+      "startDate": "2025-09-18T03:00:00.000Z",
+      "endDate": "2025-10-02T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755527363435_v9ygzr0v.jpg",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-19T09:07:15.229Z",
+      "updatedAt": "2025-08-20T04:19:29.606Z"
+    },
+    "cmehv257h0001413qnfinlccs": {
+      "id": "cmehv257h0001413qnfinlccs",
+      "translations": {
+        "title": "[고양]복옥정 서오릉본점",
+        "description": "이순수라상(복서더리전골+복불고기+유린복+냉채+계절8찬+솥밥) 2인 / 약 7만원 상당 + 레뷰포인트 10,000원",
+        "requirements": "\t\n운영시간 : 11:00 ~ 라스트오더 20:30 / 마감 21:00 / B.T의 경우 주말 15시 ~ 17시\n★방문시간 : 평일 영업시간내 예약 후 방문 가능\n\n- 최소 3일 전 체험권 내 연락처로 예약 필수 / 당일 예약 불가\n- 매장 방문 시 체험권을 체험 전 선제시 후 참여 필수",
+        "hashtags": "\"고양시 덕양구 한식 맛집\""
+      },
+      "business": {
+        "id": "cmegrgrec0009p27ld4oqna8u",
+        "name": "(주)맛집레스토랑"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "NAVERBLOG",
+      "budget": 10000,
+      "targetFollowers": null,
+      "startDate": "2025-09-16T03:00:00.000Z",
+      "endDate": "2025-09-30T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755527318233_thnzr9ye.jpg",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-19T01:24:15.794Z",
+      "updatedAt": "2025-08-20T04:19:29.467Z"
+    },
+    "cmehunriw0001dn9vb2yhrdrd": {
+      "id": "cmehunriw0001dn9vb2yhrdrd",
+      "translations": {
+        "title": "[풀무원]2025년형 풀무원김치냉장고",
+        "description": "에너지효율 2등급, 풀무원이 만든 김치냉장고",
+        "requirements": "[콘텐츠 미션 – 총 3건]\n* 실제 체험 후, 포스팅 총 3건 제작 요청 드립니다.\n* 첫리뷰는 가급적 최대한 빠르게 받자마자 올려주세요 !\n\n1. (포스팅1) 제품이 설치된 인테리어 환경 위주의 이미지/영상 + 제품 소구포인트 설명\n\n2. (포스팅2) 본 냉장고로 숙성시킨 김치를 활용한 식사, 식단 위주의 소개 + 제품 소구포인트 연계 설명\n\n3. (포스팅3) 본 냉장고의 다목적 보관모드를 활용해 사용하는 모습 위주의 소개 + 제품 소구포인트 연계 설명 -> 술장고, 간식전용 냉장고, 냉동식품 전용 냉장고 등\n★ 공정위 경제적 이해관계 표기 반드시 엄수 부탁드립니다.\n1. 포스팅 최상단(레뷰 배너 바로 아래) [본 포스팅은 풀무원건강생활로부터 제품 협찬을 받아 작성하였습니다.] 문구 필수 기재\n\n2. 글자 크기를 본문보다 크게 하거나 글자색을 본문과 달리하는 등 쉽게 인식할 수 있도록, 문구 내용 변경 없이 작성해 주세요.\n* 식품 사용 시 가급적 풀무원 제품 사용 권장하며, 타 식품브랜드 제품 사용 시 최대한 로고 보이지 않도록 연출 부탁드립니다.\n\n[ 제품 기본 정보 (**반드시 사용설명서를 참고하여 사용 후 리뷰 부탁드립니다**) ]\n1) 가을이 오기 전 빠르게 준비하는 김장 필수품 (* 8월 14일 이후 출시 예정)\n\n2) 199L 이하 소형 김치냉장고 중 가장 높은 등급인 에너지 소비 효율 2등급 김치냉장고\n- 4등급(‘24년형 모델) 대비 전기세 연간 8천원 절감 가능 (4등급: 약 2.5만원, 2등급: 약 1.7만원)\n\n3) 풀무원 기술원에서 개발한 숙성 알고리즘 탑재\n- 김치 숙성에 중요 요소인 만니톨, Co2, 유산균 생성 관련해 김치 전문가가 설계한 숙성 알고리즘 도입\n- 숙성 초기 5~6일 간 7~10도에서 만니톨, Co2, 유산균 활성화 -> 이후 약 10~15일간 -0.5~1도에서 숙성 상태를 보존, 유지\n- 그 결과 만니톨 1.24 g 생성, Co2 44.4% 증가, 유산균 약 900% 증가\n(* 풀무원 톡톡배추김치 100g 기준, 풀무원 기술원 테스트 결과치로 김치 종류 및 사용 환경에 따라 차이 있음을 반드시 기재)\n\n4) 인버터 컴프레셔 적용\n- 지속 운전하며 미세하게 속도를 조절하여, 정속형 대비 소음이 적고 온도 유지에 유리한 방식\n- 김치 숙성에 중요 요소인 온도 유지에 유리한 방식, 김치맛을 결정하는 핵심 기술\n- 여기에 각 칸마다 냉기 토출구 적용되어, 칸마다 온도 유지에 유리한 쿨링 시스템 도입\n- 단순히 차가운 환경에서 보관하는 것이 아니라, 설계된 온도에 최대한 가깝게 보관될 수 있는 정온 시스템\n\n5) 락앤락 김치 전용 밀폐용기 포함\n- 실제 기술원 연구 개발 시에 사용된 락앤락 김치통 제품 증정 (판매 채널에 따라 제공 수량 차이 있음)\n- 김치 약 3포기 보관 가능한 8L 용량 (배추에 따라 차이 있음)\n\n6) 1대로 4가지 활용 가능\n- 김치모드를 비롯해 냉장, 냉동, 주류 전용 보관모드 탑재\n- 원하는 목적에 따라 모드를 바꾸어 활용 가능 (1가지 모드로 전체 변경, 칸 별 설정 불가능)\n\n7) 감성적인 글라스 도어와 린넨베이지 컬러, 키친테리어를 완성하는 뉴트럴 톤의 세련된 디자인\n\n8) 김치냉장고 전문 서비스 대행사와 협업 (위니아에이드)\n- 30년 이상 김치냉장고를 전문적으로 취급했던 노하우로 설치, A/S 제공\n",
+        "hashtags": "\"풀무원김치냉장고,소형김치냉장고\""
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "NAVERBLOG",
+      "budget": 200000,
+      "targetFollowers": null,
+      "startDate": "2025-09-20T03:00:00.000Z",
+      "endDate": "2025-10-04T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755527410343_jhzn1s4s.jpg",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-19T01:13:04.867Z",
+      "updatedAt": "2025-08-20T04:19:29.747Z"
+    },
+    "cmehasdl10003336ryu5tu0nr": {
+      "id": "cmehasdl10003336ryu5tu0nr",
+      "translations": {
+        "title": "[트레서피] 녹용홍삼캡슐",
+        "description": "쓴맛없이 먹기편한 녹용홍삼 영양제",
+        "requirements": "[제품특징]\n고급 원료 – 발효 녹용홍삼\n뉴질랜드산 녹용, 6년근 홍삼을 발효해 흡수율·체내 이용률 극대화\n▶지구력 증진에 도움을 주는 옥타코사놀 22mg 과 진세노사이드 함유\n한약방 보약과 동일 급의 원료지만 발효 공정을 거쳐 더 탁월\n\n수능·학습 집중력 관리에 적합\n체력·면역력 관리에 도움, 피로 회복 및 컨디션 유지\n합리적인 가격\n녹용 들어간 한약방 보약 한 재(1개월분) 가격: 50~60만원 이상\n같은 금액이면 트레서피 4개월 이상 섭취 가능\n\n간편한 캡슐형(복용법 : 하루 4캡슐)\n쓴맛·냄새 부담 없이 섭취 가능 → 청소년, 수험생, 아이들이 거부감 없이 잘먹음\n▶ 일반한약과의 차별점 언급 > 데워서 먹어야하거나, 먹고나서 입 냄새가 나거나,\n보관과 휴대가 불편하거나, 시간에 맞춰 복용해야하거나\n믿을 수 있는 제조·품질 관리\nGMP 인증, 엄격한 품질관리, 안전한 제조공정\n휴대·보관 용이\n외출·학원·시험장 등 어디서나 간편하게 챙김\n\n-발효 녹용홍삼 복합농축액: 흡수율이 일반 홍삼 대비 높음\n-정제당·합성보존료 無첨가: 장기 섭취에도 부담 없음\n-홍삼의 사포닌+녹용의 면역·회복 시너지\n-캡슐 1정에 고농축 원료 함유 → 하루 권장량만으로도 충분한 영양 공급\n\n**필수 사진 컷:\n제품 패키지+캡슐 근접샷\n손 위에 캡슐 올린 크기 비교\n자녀·수험생 등등 복용하는 사람이 섭취하는 장면\n\n제품 판매 링크를 삽입해주세요.\nhttps://smartstore.naver.com/goscience21/products/6223758038\n\n- 캠페인 미션이 지켜지지 않을 시 수정 요청이 있을 수 있습니다.\n\n# 건강기능식품광고법의 규정에 벗어나는 표현이 있는 경우에는 수정 요청이 있을 수 있습니다.\n- 효능 / 효과를 직접적으로 언급한 경우\n- 제품 성분과 다른 내용을 기재한 경우\n- 타 제품과 비교하는 경우\n- 직접적인 병명이 노출된 경우\n\n\n===================================\n\n※ \"성분에 대한 효능&효과\"가 자칫 \"제품자체가 가지는 효능&효과\"로 오인되지 않도록 작성시 각별히 유의 바랍니다.\n※ 하기 식약처 사이버조사단 보도자료를 참고하여 리뷰 작성에 각별히 유의하시기 바랍니다.\n▶ 자료링크 : https://c11.kr/lzz8",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "NAVERBLOG",
+      "budget": 50000,
+      "targetFollowers": null,
+      "startDate": "2025-09-14T03:00:00.000Z",
+      "endDate": "2025-09-28T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755496612033_shm87v6j.png",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T15:56:47.765Z",
+      "updatedAt": "2025-08-20T04:19:29.327Z"
+    },
+    "cmeha81fl000114abjas5yhlp": {
+      "id": "cmeha81fl000114abjas5yhlp",
+      "translations": {
+        "title": "[닥터써클]의사가 직접 만든 경추베개",
+        "description": "목허리 불편함 증발! 정형외과 전문의가 직접 설계한 경추베개, 지금 1+1구매시 3천원할인",
+        "requirements": "★얼굴노출 필수 캠페인 입니다.(미 노출시 수정요청 및 환불요청 있을 수 있음)\n★신청옵션에 기재해주신 촬영방향성 그대로 작성해주셔야합니다.\n\n===\n\n[세부 가이드]\nhttps://docs.google.com/document/d/1W34TPDTvCK5muFUsXz-rMN4HoJySKF3Tv4uXX7-o2hI/edit?usp=sharing\n\n\n- 캠페인 미션이 지켜지지 않을 시 수정 요청이 있을 수 있습니다.",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "NAVERBLOG",
+      "budget": 300000,
+      "targetFollowers": null,
+      "startDate": "2025-09-28T03:00:00.000Z",
+      "endDate": "2025-10-12T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755527379907_6e3boxz4.jpg",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T15:40:58.889Z",
+      "updatedAt": "2025-08-20T04:19:30.326Z"
+    },
+    "cmeh8oj1z0001aw1x4xo9dsyt": {
+      "id": "cmeh8oj1z0001aw1x4xo9dsyt",
+      "translations": {
+        "title": "[웅진식품] 더 빅토리아 멜론",
+        "description": "더 빅토리아 여름 신제품 달콤한 멜론향 출시!",
+        "requirements": "※ 캠페인 신청 전 필독 사항 ※\n* 본 캠페인은 릴스 캠페인 입니다.\n- 릴스로 콘텐츠 제작 후 업로드가 가능하신 분들만 신청해주세요.\n- 최소 30초 이상의 영상 콘텐츠를 제작해 주셔야 합니다.\n- 영상 촬영 미션을 준수하여 제작 부탁드립니다.\n※릴스가 아닌 피드를 업로드 하실 경우, 재업로드 요청이 진행될 예정입니다",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "INSTAGRAM",
+      "budget": 1000000,
+      "targetFollowers": null,
+      "startDate": "2025-09-13T03:00:00.000Z",
+      "endDate": "2025-09-27T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755496604582_bugq12eu.png",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T14:57:49.173Z",
+      "updatedAt": "2025-08-20T04:19:29.256Z"
+    },
+    "cmeh7y6ab000d5eri663h0081": {
+      "id": "cmeh7y6ab000d5eri663h0081",
+      "translations": {
+        "title": "[레가토] 물광고데기",
+        "description": "물광고데기 원조, 수분유지발열판 고데기로 손상모도 걱정 없이 스타일링하세요",
+        "requirements": "*클립 촬영/편집 미션*\n- 분량: 30초 이상\n- 영상에 자막, 스티커 기능(쇼핑, 블로그) 넣어주세요.\n- 클립 제작 방법(클릭) 을 참고해주세요.\n- 미션 미이행시 수정요청 또는 포인트 미지급이 있을 수 있습니다.\n- 이미지로만 편집된 영상은 정상 참여가 불가합니다.\n- 촬영한 영상을 편집하여 콘텐츠를 제작해 주세요.\n\n[클립미션]\n- 태그 항목에 안내드린 해시태그 작성해주세요.\n\n※ 긴급체험단은 인플루언서 신청부터 결과 발표까지 전 과정이 단기간에 진행되는 캠페인입니다. 이 점 유의해 주시기 바랍니다.\n\n[콘텐츠 미션]\n★얼굴노출 필수! 패키지 노출 X! 스타일링 추가 필수!\n★단순 제품만 나열한 리뷰는 수정요청및 미준수시 환불요청 있을 수 있습니다.\n\n[가이드]\nhttps://docs.google.com/document/d/1liq72FYofL-Of8BGpEHgV-dFmIYeTxMT5rtwKkF3vbw/edit?usp=sharing\n",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "NAVERBLOG",
+      "budget": 5000,
+      "targetFollowers": null,
+      "startDate": "2025-09-24T03:00:00.000Z",
+      "endDate": "2025-10-08T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755531645745_516qsi1t.jpg",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T14:37:19.571Z",
+      "updatedAt": "2025-08-20T04:19:30.037Z"
+    },
+    "cmeh7y1f400075erib4zb6zkn": {
+      "id": "cmeh7y1f400075erib4zb6zkn",
+      "translations": {
+        "title": "[레가토] 물광고데기",
+        "description": "물광고데기 원조, 수분유지발열판 고데기로 손상모도 걱정 없이 스타일링하세요",
+        "requirements": "*클립 촬영/편집 미션*\n- 분량: 30초 이상\n- 영상에 자막, 스티커 기능(쇼핑, 블로그) 넣어주세요.\n- 클립 제작 방법(클릭) 을 참고해주세요.\n- 미션 미이행시 수정요청 또는 포인트 미지급이 있을 수 있습니다.\n- 이미지로만 편집된 영상은 정상 참여가 불가합니다.\n- 촬영한 영상을 편집하여 콘텐츠를 제작해 주세요.\n\n[클립미션]\n- 태그 항목에 안내드린 해시태그 작성해주세요.\n\n※ 긴급체험단은 인플루언서 신청부터 결과 발표까지 전 과정이 단기간에 진행되는 캠페인입니다. 이 점 유의해 주시기 바랍니다.\n\n[콘텐츠 미션]\n★얼굴노출 필수! 패키지 노출 X! 스타일링 추가 필수!\n★단순 제품만 나열한 리뷰는 수정요청및 미준수시 환불요청 있을 수 있습니다.\n\n[가이드]\nhttps://docs.google.com/document/d/1liq72FYofL-Of8BGpEHgV-dFmIYeTxMT5rtwKkF3vbw/edit?usp=sharing\n",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "NAVERBLOG",
+      "budget": 5000,
+      "targetFollowers": null,
+      "startDate": "2025-09-30T03:00:00.000Z",
+      "endDate": "2025-10-14T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755531625684_9hama9ne.jpg",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T14:37:13.083Z",
+      "updatedAt": "2025-08-20T04:19:30.467Z"
+    },
+    "cmeh7x8it00015erinywpyvqz": {
+      "id": "cmeh7x8it00015erinywpyvqz",
+      "translations": {
+        "title": "[레가토] 물광고데기",
+        "description": "물광고데기 원조, 수분유지발열판 고데기로 손상모도 걱정 없이 스타일링하세요",
+        "requirements": "*클립 촬영/편집 미션*\n- 분량: 30초 이상\n- 영상에 자막, 스티커 기능(쇼핑, 블로그) 넣어주세요.\n- 클립 제작 방법(클릭) 을 참고해주세요.\n- 미션 미이행시 수정요청 또는 포인트 미지급이 있을 수 있습니다.\n- 이미지로만 편집된 영상은 정상 참여가 불가합니다.\n- 촬영한 영상을 편집하여 콘텐츠를 제작해 주세요.\n\n[클립미션]\n- 태그 항목에 안내드린 해시태그 작성해주세요.\n\n※ 긴급체험단은 인플루언서 신청부터 결과 발표까지 전 과정이 단기간에 진행되는 캠페인입니다. 이 점 유의해 주시기 바랍니다.\n\n[콘텐츠 미션]\n★얼굴노출 필수! 패키지 노출 X! 스타일링 추가 필수!\n★단순 제품만 나열한 리뷰는 수정요청및 미준수시 환불요청 있을 수 있습니다.\n\n[가이드]\nhttps://docs.google.com/document/d/1liq72FYofL-Of8BGpEHgV-dFmIYeTxMT5rtwKkF3vbw/edit?usp=sharing\n",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "NAVERBLOG",
+      "budget": 5000,
+      "targetFollowers": null,
+      "startDate": "2025-09-09T03:00:00.000Z",
+      "endDate": "2025-09-23T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755496325104_m0whi6xd.jpg",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T14:36:34.694Z",
+      "updatedAt": "2025-08-20T04:19:28.967Z"
+    },
+    "cmegtc3gg0013bcrpn1x2sdfx": {
+      "id": "cmegtc3gg0013bcrpn1x2sdfx",
+      "translations": {
+        "title": "[khiho] 트리벨 플랫 체험단",
+        "description": "[khiho] 트리벨 플랫 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 피드\",\"minFollowers\":500,\"contentType\":\"사진 리뷰\",\"faceExposure\":false,\"installationCheck\":[\"설치장소 건물 형태 (아파트/오피스텔/빌라/주택/사무실 등)\",\"엘리베이터 유무\",\"해피콜유무 및 설치공간 확인\"],\"notes\":[\"체험단 선정 후 해피콜 진행 통해 설치일정 결정 (평일 기준 수도권 평균 3~5일, 그 외 지방은 5~8일 정도 소요)\",\"가정 내 설치 공간이 확보된 경우에만 진행 가능 (제품 사이즈 가로 50 x 높이 139.2 x 폭(깊이) 61.7 cm / 가로, 깊이 기준으로 벽에서 10cm씩 확보 필요)\"]}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 피드",
+      "budget": 65000,
+      "targetFollowers": 500,
+      "startDate": "2025-09-29T03:00:00.000Z",
+      "endDate": "2025-10-13T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755529040610_clc3iztv.jpg",
+      "maxApplicants": 50,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:48:14.848Z",
+      "updatedAt": "2025-08-20T04:19:30.397Z"
+    },
+    "cmegtc24n0011bcrp8y7xwkox": {
+      "id": "cmegtc24n0011bcrp8y7xwkox",
+      "translations": {
+        "title": "[아리얼] 애플사이다 휘핑크림 클렌저 체험단",
+        "description": "[아리얼] 애플사이다 휘핑크림 클렌저 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 피드\",\"minFollowers\":1000,\"contentType\":\"사진 리뷰\",\"faceExposure\":true}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 피드",
+      "budget": 25000,
+      "targetFollowers": 1000,
+      "startDate": "2025-09-05T03:00:00.000Z",
+      "endDate": "2025-09-19T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755496301180_nyrkn1xg.jpg",
+      "maxApplicants": 50,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:48:13.127Z",
+      "updatedAt": "2025-08-20T04:19:28.666Z"
+    },
+    "cmegtc1je000zbcrp419iqpla": {
+      "id": "cmegtc1je000zbcrp419iqpla",
+      "translations": {
+        "title": "[파우] 스킨솔루션 비비 3세대 체험단",
+        "description": "[파우] 스킨솔루션 비비 3세대 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 피드\",\"minFollowers\":1000,\"contentType\":\"사진 리뷰\",\"faceExposure\":true}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 피드",
+      "budget": 35000,
+      "targetFollowers": 1000,
+      "startDate": "2025-08-31T03:00:00.000Z",
+      "endDate": "2025-09-14T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755494047276_of9exy2b.jpg",
+      "maxApplicants": 50,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:48:12.363Z",
+      "updatedAt": "2025-08-20T04:19:28.277Z"
+    },
+    "cmegtc126000xbcrpzrozs86y": {
+      "id": "cmegtc126000xbcrpzrozs86y",
+      "translations": {
+        "title": "[쿡세라] 무연마 스테인리스팬 체험단",
+        "description": "[쿡세라] 무연마 스테인리스팬 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 피드\",\"minFollowers\":500,\"contentType\":\"사진 리뷰\",\"faceExposure\":false}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 피드",
+      "budget": 75000,
+      "targetFollowers": 500,
+      "startDate": "2025-09-10T03:00:00.000Z",
+      "endDate": "2025-09-24T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755494025503_3srelsj0.png",
+      "maxApplicants": 50,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:48:11.743Z",
+      "updatedAt": "2025-08-20T04:19:29.037Z"
+    },
+    "cmegtc02w000vbcrpx078v9pu": {
+      "id": "cmegtc02w000vbcrpx078v9pu",
+      "translations": {
+        "title": "[글램벅스] 듀플렉스 마스카라 3종 체험단",
+        "description": "[글램벅스] 듀플렉스 마스카라 3종 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 피드\",\"minFollowers\":1000,\"contentType\":\"사진 리뷰\",\"faceExposure\":true}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 피드",
+      "budget": 35000,
+      "targetFollowers": 1000,
+      "startDate": "2025-09-27T03:00:00.000Z",
+      "endDate": "2025-10-11T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755495239588_iedc3va5.jpg",
+      "maxApplicants": 50,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:48:10.472Z",
+      "updatedAt": "2025-08-20T04:19:30.256Z"
+    },
+    "cmegtbyqg000tbcrp1ydzutz4": {
+      "id": "cmegtbyqg000tbcrp1ydzutz4",
+      "translations": {
+        "title": "[레터치] 저주파온열찜질마사지 슬림벨트 체험단",
+        "description": "[레터치] 저주파온열찜질마사지 슬림벨트 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 피드\",\"minFollowers\":500,\"contentType\":\"사진 리뷰\",\"faceExposure\":false}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 피드",
+      "budget": 97500,
+      "targetFollowers": 500,
+      "startDate": "2025-08-30T03:00:00.000Z",
+      "endDate": "2025-09-13T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755493428247_45zqtmq4.jpg",
+      "maxApplicants": 20,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:48:08.728Z",
+      "updatedAt": "2025-08-20T04:19:28.201Z"
+    },
+    "cmegtbxtz000rbcrp5a3ywrvu": {
+      "id": "cmegtbxtz000rbcrp5a3ywrvu",
+      "translations": {
+        "title": "[육식미가] 한끼 쪽쪽갈비 간장맛 체험단",
+        "description": "[육식미가] 한끼 쪽쪽갈비 간장맛 체험단 모집",
+        "requirements": "{\"platform\":\"네이버 스마트스토어 + 인스타그램\",\"purchaseRequired\":true,\"minPurchaseAmount\":12000,\"reviewLength\":\"50자 이상\",\"photoRequired\":true}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "네이버 스마트스토어 + 인스타그램",
+      "budget": 15000,
+      "targetFollowers": 500,
+      "startDate": "2025-09-25T03:00:00.000Z",
+      "endDate": "2025-10-09T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755492955647_o14sl6z9.png",
+      "maxApplicants": 100,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:48:07.559Z",
+      "updatedAt": "2025-08-20T04:19:30.107Z"
+    },
+    "cmegtbx83000pbcrpgjbz7ktw": {
+      "id": "cmegtbx83000pbcrpgjbz7ktw",
+      "translations": {
+        "title": "[스터디파이] 비즈니스 인텐시브 패키지 체험단",
+        "description": "[스터디파이] 비즈니스 인텐시브 패키지 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 릴스\",\"minFollowers\":500,\"contentType\":\"영상 리뷰\",\"faceExposure\":false,\"minDuration\":\"30초 이상\"}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 릴스",
+      "budget": 150000,
+      "targetFollowers": 500,
+      "startDate": "2025-09-22T03:00:00.000Z",
+      "endDate": "2025-10-06T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755528699449_7gyown53.jpg",
+      "maxApplicants": 50,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:48:06.771Z",
+      "updatedAt": "2025-08-20T04:19:29.896Z"
+    },
+    "cmegtbwd3000nbcrpb9a0ppt5": {
+      "id": "cmegtbwd3000nbcrpb9a0ppt5",
+      "translations": {
+        "title": "[콰트] 홈필라테스 & 홈트레이닝 체험단",
+        "description": "[콰트] 홈필라테스 & 홈트레이닝 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 피드\",\"minFollowers\":500,\"contentType\":\"사진 리뷰\",\"faceExposure\":false}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 피드",
+      "budget": 95000,
+      "targetFollowers": 500,
+      "startDate": "2025-09-01T03:00:00.000Z",
+      "endDate": "2025-09-15T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755492905164_mkmgnsyc.png",
+      "maxApplicants": 50,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:48:05.247Z",
+      "updatedAt": "2025-08-20T04:19:28.357Z"
+    },
+    "cmegtbul5000lbcrp49q5sy9c": {
+      "id": "cmegtbul5000lbcrp49q5sy9c",
+      "translations": {
+        "title": "[션리] 다시마 콜라겐 퍼밍 마스크팩 체험단",
+        "description": "[션리] 다시마 콜라겐 퍼밍 마스크팩 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 피드 + 스토리\",\"minFollowers\":1000,\"contentType\":\"사진 리뷰\",\"faceExposure\":true,\"beforeAfter\":true}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 피드 + 스토리",
+      "budget": 45000,
+      "targetFollowers": 1000,
+      "startDate": "2025-09-15T03:00:00.000Z",
+      "endDate": "2025-09-29T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755494055115_64zcmbtp.png",
+      "maxApplicants": 50,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:48:03.353Z",
+      "updatedAt": "2025-08-20T04:19:29.396Z"
+    },
+    "cmegtbtu6000jbcrpv9g931y6": {
+      "id": "cmegtbtu6000jbcrpv9g931y6",
+      "translations": {
+        "title": "[비큐셀] 더마스킨필링 해초필링 새살필 체험단",
+        "description": "[비큐셀] 더마스킨필링 해초필링 새살필 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 피드\",\"minFollowers\":1000,\"contentType\":\"사진 리뷰\",\"faceExposure\":true}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 피드",
+      "budget": 30000,
+      "targetFollowers": 1000,
+      "startDate": "2025-09-02T03:00:00.000Z",
+      "endDate": "2025-09-16T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755495211405_fp5ne7mj.jpg",
+      "maxApplicants": 50,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:48:02.382Z",
+      "updatedAt": "2025-08-20T04:19:28.446Z"
+    },
+    "cmegtbt99000hbcrpdyyj1h5k": {
+      "id": "cmegtbt99000hbcrpdyyj1h5k",
+      "translations": {
+        "title": "[마르마르디] 심플레인아쿠아드링크선크림 체험단",
+        "description": "[마르마르디] 심플레인아쿠아드링크선크림 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 피드\",\"minFollowers\":1000,\"contentType\":\"사진 리뷰\",\"faceExposure\":true}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 피드",
+      "budget": 25000,
+      "targetFollowers": 1000,
+      "startDate": "2025-09-23T03:00:00.000Z",
+      "endDate": "2025-10-07T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755531611309_0j2c639r.jpg",
+      "maxApplicants": 50,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:48:01.629Z",
+      "updatedAt": "2025-08-20T04:19:29.966Z"
+    },
+    "cmegtbs6d000fbcrp9zsrev7k": {
+      "id": "cmegtbs6d000fbcrp9zsrev7k",
+      "translations": {
+        "title": "[소유] 맥세이프 고속충전 보조배터리 체험단",
+        "description": "[소유] 맥세이프 고속충전 보조배터리 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 릴스\",\"minFollowers\":500,\"contentType\":\"영상 리뷰\",\"faceExposure\":false,\"minDuration\":\"30초 이상\"}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 릴스",
+      "budget": 115700,
+      "targetFollowers": 500,
+      "startDate": "2025-09-04T03:00:00.000Z",
+      "endDate": "2025-09-18T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755494331922_r0lnnwo3.jpg",
+      "maxApplicants": 20,
+      "stats": {
+        "applications": 1,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:48:00.230Z",
+      "updatedAt": "2025-08-20T04:19:28.587Z"
+    },
+    "cmegtbquy000dbcrp2s9fpjpx": {
+      "id": "cmegtbquy000dbcrp2s9fpjpx",
+      "translations": {
+        "title": "[Suoui] 프리미엄 겔마스크 체험단",
+        "description": "[Suoui] 프리미엄 겔마스크 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 피드 + 스토리\",\"minFollowers\":1000,\"contentType\":\"사진 리뷰\",\"faceExposure\":true,\"beforeAfter\":true}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 피드 + 스토리",
+      "budget": 45000,
+      "targetFollowers": 1000,
+      "startDate": "2025-09-07T03:00:00.000Z",
+      "endDate": "2025-09-21T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755495230361_rcx7091z.png",
+      "maxApplicants": 50,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:47:58.521Z",
+      "updatedAt": "2025-08-20T04:19:28.796Z"
+    },
+    "cmegtbq3k000bbcrpez8je4c1": {
+      "id": "cmegtbq3k000bbcrpez8je4c1",
+      "translations": {
+        "title": "[네스틱] 빙그르르 모듈플레이트달빛세트 체험단",
+        "description": "[네스틱] 빙그르르 모듈플레이트달빛세트 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 피드\",\"minFollowers\":500,\"contentType\":\"사진 리뷰\",\"faceExposure\":false}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 피드",
+      "budget": 85000,
+      "targetFollowers": 500,
+      "startDate": "2025-09-26T03:00:00.000Z",
+      "endDate": "2025-10-10T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755494198834_c2dpaz3b.jpg",
+      "maxApplicants": 50,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:47:57.535Z",
+      "updatedAt": "2025-08-20T04:19:30.186Z"
+    },
+    "cmegtbpg00009bcrp5aejwa2a": {
+      "id": "cmegtbpg00009bcrp5aejwa2a",
+      "translations": {
+        "title": "[카멜마운트] 각도높이조절 모니터스탠드 체험단",
+        "description": "[카멜마운트] 각도높이조절 모니터스탠드 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 피드\",\"minFollowers\":500,\"contentType\":\"사진 리뷰\",\"faceExposure\":false}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 피드",
+      "budget": 71500,
+      "targetFollowers": 500,
+      "startDate": "2025-09-06T03:00:00.000Z",
+      "endDate": "2025-09-20T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755496289798_7rc9tfg4.png",
+      "maxApplicants": 20,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:47:56.689Z",
+      "updatedAt": "2025-08-20T04:19:28.737Z"
+    },
+    "cmegtboir0007bcrpx9svqnnq": {
+      "id": "cmegtboir0007bcrpx9svqnnq",
+      "translations": {
+        "title": "[메디콕] 의사가 설계 개인맞춤형영양제 체험단",
+        "description": "[메디콕] 의사가 설계 개인맞춤형영양제 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 피드\",\"minFollowers\":500,\"contentType\":\"사진 리뷰\",\"faceExposure\":false}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 피드",
+      "budget": 84500,
+      "targetFollowers": 500,
+      "startDate": "2025-09-08T03:00:00.000Z",
+      "endDate": "2025-09-22T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755494073733_z3vkugqz.png",
+      "maxApplicants": 20,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:47:55.492Z",
+      "updatedAt": "2025-08-20T04:19:28.876Z"
+    },
+    "cmegtbn3l0005bcrp220prolb": {
+      "id": "cmegtbn3l0005bcrp220prolb",
+      "translations": {
+        "title": "[TOKEBI] 픽앤고 무선 블렌더 체험단",
+        "description": "[TOKEBI] 픽앤고 무선 블렌더 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 릴스\",\"minFollowers\":500,\"contentType\":\"영상 리뷰\",\"faceExposure\":false,\"minDuration\":\"30초 이상\"}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 릴스",
+      "budget": 156000,
+      "targetFollowers": 500,
+      "startDate": "2025-09-12T03:00:00.000Z",
+      "endDate": "2025-09-26T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755496317795_k66fths4.png",
+      "maxApplicants": 20,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:47:53.649Z",
+      "updatedAt": "2025-08-20T04:19:29.186Z"
+    },
+    "cmegtbm5h0003bcrpypth9gtz": {
+      "id": "cmegtbm5h0003bcrpypth9gtz",
+      "translations": {
+        "title": "[오스템] 이마트 전용 칫솔 2종 체험단",
+        "description": "[오스템] 이마트 전용 칫솔 2종 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 피드\",\"minFollowers\":500,\"contentType\":\"사진 리뷰\",\"faceExposure\":false}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 피드",
+      "budget": 15000,
+      "targetFollowers": 500,
+      "startDate": "2025-09-21T03:00:00.000Z",
+      "endDate": "2025-10-05T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755528684155_gpjcbp91.jpg",
+      "maxApplicants": 50,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:47:52.422Z",
+      "updatedAt": "2025-08-20T04:19:29.816Z"
+    },
+    "cmegtblgu0001bcrpgjnml5af": {
+      "id": "cmegtblgu0001bcrpgjnml5af",
+      "translations": {
+        "title": "[스웰] 프리미엄 텀블러 익스플로러 체험단",
+        "description": "[스웰] 프리미엄 텀블러 익스플로러 체험단 모집",
+        "requirements": "{\"platform\":\"인스타그램 피드\",\"minFollowers\":500,\"contentType\":\"사진 리뷰\",\"faceExposure\":false}",
+        "hashtags": {
+          "ko": "",
+          "en": [],
+          "jp": []
+        }
+      },
+      "business": {
+        "id": "cmegrgle80003p27l61l7qdji",
+        "name": "(주)테스트기업"
+      },
+      "category": {
+        "id": null,
+        "name": "기타",
+        "slug": "other"
+      },
+      "platform": "인스타그램 피드",
+      "budget": 40000,
+      "targetFollowers": 500,
+      "startDate": "2025-09-03T03:00:00.000Z",
+      "endDate": "2025-09-17T03:00:00.000Z",
+      "status": "ACTIVE",
+      "imageUrl": "https://i3otdokfzvapv5df.public.blob.vercel-storage.com/campaign/1755494272438_8cm8sasg.jpg",
+      "maxApplicants": 50,
+      "stats": {
+        "applications": 0,
+        "views": 0
+      },
+      "createdAt": "2025-08-18T07:47:51.534Z",
+      "updatedAt": "2025-08-20T04:19:28.517Z"
+    }
+  },
+  "languagePacks": {
+    "admin.footer.addLink": "링크 추가",
+    "admin.footer.addSection": "섹션 추가",
+    "admin.footer.delete": "삭제",
+    "admin.footer.hidden": "숨김",
+    "admin.footer.linkName": "링크 이름",
+    "admin.footer.noLinks": "링크가 없습니다.",
+    "admin.footer.noSections": "푸터 섹션이 없습니다. 위의 \"섹션 추가\" 버튼을 클릭하여 섹션을 추가하세요.",
+    "admin.footer.sectionTitle": "섹션 제목",
+    "admin.footer.title": "푸터 섹션 설정",
+    "admin.footer.visible": "표시",
+    "admin.header.addMenu": "메뉴 추가",
+    "admin.header.autoTranslate": "메뉴 이름은 자동으로 영어와 일본어로 번역됩니다.",
+    "admin.header.icon": "아이콘",
+    "admin.header.linkUrl": "링크 URL",
+    "admin.header.menuName": "메뉴 이름",
+    "admin.header.title": "헤더 메뉴 설정",
+    "admin.menu.analytics": "통계 분석",
+    "admin.menu.campaigns": "캠페인 관리",
+    "admin.menu.content": "콘텐츠 관리",
+    "admin.menu.dashboard": "대시보드",
+    "admin.menu.language_pack": "언어팩",
+    "admin.menu.payments": "결제 관리",
+    "admin.menu.revenue": "매출 관리",
+    "admin.menu.settlements": "정산 관리",
+    "admin.menu.users": "사용자 관리",
+    "admin.ui.dbConnected": "이 페이지는 데이터베이스와 완전히 연동되어 있습니다. 모든 변경사항이 실시간으로 저장되며, 자동 번역 기능이 포함되어 있습니다.",
+    "admin.ui.description": "헤더, 푸터 및 홈페이지 섹션을 관리합니다.",
+    "admin.ui.tab.footer": "푸터 설정",
+    "admin.ui.tab.header": "헤더 설정",
+    "admin.ui.tab.sectionOrder": "섹션 순서",
+    "admin.ui.tab.sections": "섹션 관리",
+    "admin.ui.title": "UI 설정 관리",
+    "button.cancel": "취소",
+    "button.delete": "삭제",
+    "button.edit": "수정",
+    "button.refresh": "새로고침",
+    "button.save": "저장",
+    "button.search": "검색",
+    "category.badge.hot": "HOT",
+    "category.badge.new": "신규",
+    "category.beauty": "뷰티",
+    "category.culture": "문화",
+    "category.dentistry": "치과",
+    "category.dermatology": "피부과",
+    "category.digital": "디지털",
+    "category.education": "교육",
+    "category.fashion": "패션",
+    "category.fitness": "운동/헬스",
+    "category.food": "맛집",
+    "category.game": "게임",
+    "category.lifestyle": "라이프",
+    "category.ophthalmology": "안과",
+    "category.parenting": "육아",
+    "category.pet": "반려동물",
+    "category.plastic_surgery": "성형외과",
+    "category.restaurant": "맛집",
+    "category.restaurant_review": "맛집 리뷰",
+    "category.tech": "IT/테크",
+    "category.travel": "여행",
+    "footer.company.about": "회사 소개",
+    "footer.company.blog": "블로그",
+    "footer.company.careers": "채용",
+    "footer.company.title": "회사",
+    "footer.copyright": "© 2024 LinkPick. All rights reserved.",
+    "footer.menu.custom__1755615763960": "이용약관",
+    "footer.service.find_campaigns": "캠페인 찾기",
+    "footer.service.find_influencers": "인플루언서 찾기",
+    "footer.service.title": "서비스",
+    "footer.support.contact": "문의하기",
+    "footer.support.help": "도움말",
+    "footer.support.terms": "이용약관",
+    "footer.support.title": "고객지원",
+    "category.campaign": "캠페인",
+    "category.hospital": "병원",
+    "category.review": "구매평",
+    "header.dashboard": "대시보드",
+    "header.login": "로그인",
+    "header.logout": "로그아웃",
+    "header.menu.campaigns": "캠페인",
+    "header.menu.community": "커뮤니티",
+    "header.menu.custom__1755486162949": "커뮤니티",
+    "header.menu.home": "홈",
+    "header.mypage": "마이페이지",
+    "header.no_notifications": "알림이 없습니다",
+    "header.notification": "알림",
+    "header.register": "회원가입",
+    "hero.slide1.subtitle": "리뷰와 함께 성장의 기회를 만나보세요",
+    "hero.slide1.tag": "🎯 NEW",
+    "hero.slide1.title": "인플루언서와 브랜드를\n연결하는 가장 쉬운 방법",
+    "homepage.campaigns.noCampaigns": "진행 중인 캠페인이 없습니다.",
+    "homepage.campaigns.title": "진행 중인 캠페인",
+    "homepage.campaigns.viewAll": "더보기",
+    "header.menu.influencers": "인플루언서",
+    "header.menu.pricing": "요금제",
+    "menu.get_started": "시작하기",
+    "status.loading": "로딩 중...",
+    "status.no_data": "데이터가 없습니다",
+    "translation.description": "캠페인, 게시물, 메뉴의 다국어 번역을 관리합니다.",
+    "translation.tab.api_settings": "API 설정",
+    "translation.tab.campaign": "캠페인",
+    "translation.tab.menu": "메뉴",
+    "translation.tab.post": "게시물",
+    "translation.title": "통합 번역 관리"
+  },
+  "uiSections": {
+    "undefined_category_2": {
+      "id": "cmekgdk440001ee61i8shxd13",
+      "type": "category",
+      "order": 2,
+      "content": {
+        "categories": [
+          {
+            "id": "beauty",
+            "icon": null,
+            "name": "뷰티",
+            "badge": "HOT",
+            "visible": true,
+            "categoryId": "beauty"
+          },
+          {
+            "id": "fashion",
+            "icon": null,
+            "name": "패션",
+            "badge": null,
+            "visible": true,
+            "categoryId": "fashion"
+          },
+          {
+            "id": "food",
+            "icon": null,
+            "name": "맛집",
+            "badge": null,
+            "visible": true,
+            "categoryId": "food"
+          },
+          {
+            "id": "travel",
+            "icon": null,
+            "name": "여행",
+            "badge": null,
+            "visible": true,
+            "categoryId": "travel"
+          },
+          {
+            "id": "tech",
+            "icon": null,
+            "name": "IT/테크",
+            "badge": "신규",
+            "visible": true,
+            "categoryId": "tech"
+          },
+          {
+            "id": "fitness",
+            "icon": null,
+            "name": "운동/헬스",
+            "badge": null,
+            "visible": true,
+            "categoryId": "fitness"
+          },
+          {
+            "id": "lifestyle",
+            "icon": null,
+            "name": "라이프",
+            "badge": null,
+            "visible": true,
+            "categoryId": "lifestyle"
+          },
+          {
+            "id": "pet",
+            "icon": null,
+            "name": "반려동물",
+            "badge": null,
+            "visible": true,
+            "categoryId": "pet"
+          },
+          {
+            "id": "parenting",
+            "icon": null,
+            "name": "육아",
+            "badge": null,
+            "visible": true,
+            "categoryId": "parenting"
+          },
+          {
+            "id": "game",
+            "icon": null,
+            "name": "게임",
+            "badge": null,
+            "visible": true,
+            "categoryId": "game"
+          },
+          {
+            "id": "education",
+            "icon": null,
+            "name": "교육",
+            "badge": null,
+            "visible": true,
+            "categoryId": "education"
+          }
+        ]
+      },
+      "settings": {},
+      "translations": {
+        "en": {
+          "title": "Campaigns by Category",
+          "subtitle": "Find campaigns in your area of interest",
+          "categories": [
+            {
+              "id": "beauty",
+              "icon": null,
+              "name": "Beauty",
+              "badge": "HOT",
+              "visible": true,
+              "categoryId": "beauty"
+            },
+            {
+              "id": "fashion",
+              "icon": null,
+              "name": "Fashion",
+              "badge": null,
+              "visible": true,
+              "categoryId": "fashion"
+            },
+            {
+              "id": "food",
+              "icon": null,
+              "name": "Food",
+              "badge": null,
+              "visible": true,
+              "categoryId": "food"
+            },
+            {
+              "id": "travel",
+              "icon": null,
+              "name": "Travel",
+              "badge": null,
+              "visible": true,
+              "categoryId": "travel"
+            },
+            {
+              "id": "tech",
+              "icon": null,
+              "name": "IT/Tech",
+              "badge": "NEW",
+              "visible": true,
+              "categoryId": "tech"
+            },
+            {
+              "id": "fitness",
+              "icon": null,
+              "name": "Fitness",
+              "badge": null,
+              "visible": true,
+              "categoryId": "fitness"
+            },
+            {
+              "id": "lifestyle",
+              "icon": null,
+              "name": "Lifestyle",
+              "badge": null,
+              "visible": true,
+              "categoryId": "lifestyle"
+            },
+            {
+              "id": "pet",
+              "icon": null,
+              "name": "Pet",
+              "badge": null,
+              "visible": true,
+              "categoryId": "pet"
+            },
+            {
+              "id": "parenting",
+              "icon": null,
+              "name": "Parenting",
+              "badge": null,
+              "visible": true,
+              "categoryId": "parenting"
+            },
+            {
+              "id": "game",
+              "icon": null,
+              "name": "Gaming",
+              "badge": null,
+              "visible": true,
+              "categoryId": "game"
+            },
+            {
+              "id": "education",
+              "icon": null,
+              "name": "Education",
+              "badge": null,
+              "visible": true,
+              "categoryId": "education"
+            }
+          ]
+        },
+        "jp": {
+          "title": "カテゴリー別キャンペーン",
+          "subtitle": "興味のある分野のキャンペーンを見つけてください",
+          "categories": [
+            {
+              "id": "beauty",
+              "icon": null,
+              "name": "ビューティー",
+              "badge": "HOT",
+              "visible": true,
+              "categoryId": "beauty"
+            },
+            {
+              "id": "fashion",
+              "icon": null,
+              "name": "ファッション",
+              "badge": null,
+              "visible": true,
+              "categoryId": "fashion"
+            },
+            {
+              "id": "food",
+              "icon": null,
+              "name": "グルメ",
+              "badge": null,
+              "visible": true,
+              "categoryId": "food"
+            },
+            {
+              "id": "travel",
+              "icon": null,
+              "name": "旅行",
+              "badge": null,
+              "visible": true,
+              "categoryId": "travel"
+            },
+            {
+              "id": "tech",
+              "icon": null,
+              "name": "IT/テック",
+              "badge": "新規",
+              "visible": true,
+              "categoryId": "tech"
+            },
+            {
+              "id": "fitness",
+              "icon": null,
+              "name": "フィットネス",
+              "badge": null,
+              "visible": true,
+              "categoryId": "fitness"
+            },
+            {
+              "id": "lifestyle",
+              "icon": null,
+              "name": "ライフスタイル",
+              "badge": null,
+              "visible": true,
+              "categoryId": "lifestyle"
+            },
+            {
+              "id": "pet",
+              "icon": null,
+              "name": "ペット",
+              "badge": null,
+              "visible": true,
+              "categoryId": "pet"
+            },
+            {
+              "id": "parenting",
+              "icon": null,
+              "name": "育児",
+              "badge": null,
+              "visible": true,
+              "categoryId": "parenting"
+            },
+            {
+              "id": "game",
+              "icon": null,
+              "name": "ゲーム",
+              "badge": null,
+              "visible": true,
+              "categoryId": "game"
+            },
+            {
+              "id": "education",
+              "icon": null,
+              "name": "教育",
+              "badge": null,
+              "visible": true,
+              "categoryId": "education"
+            }
+          ]
+        }
+      }
+    },
+    "undefined_cta_7": {
+      "id": "cmekgdkbm0006ee61flzwn004",
+      "type": "cta",
+      "order": 7,
+      "content": {
+        "buttons": [
+          {
+            "link": "/register?type=business",
+            "text": "브랜드로 시작하기",
+            "style": "primary"
+          },
+          {
+            "link": "/register?type=influencer",
+            "text": "인플루언서로 시작하기",
+            "style": "secondary"
+          }
+        ]
+      },
+      "settings": {},
+      "translations": {
+        "en": {
+          "title": "Start Right Now",
+          "buttons": [
+            {
+              "text": "Start as Brand"
+            },
+            {
+              "text": "Start as Influencer"
+            }
+          ],
+          "subtitle": "5 minutes is enough. You can start right away without complicated procedures."
+        },
+        "jp": {
+          "title": "今すぐ始めましょう",
+          "buttons": [
+            {
+              "text": "ブランドとして開始"
+            },
+            {
+              "text": "インフルエンサーとして開始"
+            }
+          ],
+          "subtitle": "5分で十分です。複雑な手続きなしですぐに始められます。"
+        }
+      }
+    },
+    "undefined_header_1": {
+      "id": "cmekpzb4300001wa1p41bivkd",
+      "type": "header",
+      "order": 1,
+      "content": {
+        "id": "menu-home",
+        "href": "/",
+        "icon": "🏠",
+        "name": "홈",
+        "label": "header.menu.home",
+        "visible": true
+      },
+      "settings": {},
+      "translations": {
+        "en": {
+          "name": "Home"
+        },
+        "jp": {
+          "name": "ホーム"
+        }
+      }
+    },
+    "undefined_header_2": {
+      "id": "cmekpzb7z00021wa1wcdoixda",
+      "type": "header",
+      "order": 2,
+      "content": {
+        "id": "menu-campaigns",
+        "href": "/campaigns",
+        "icon": "📢",
+        "name": "캠페인",
+        "label": "header.menu.campaigns",
+        "visible": true
+      },
+      "settings": {},
+      "translations": {
+        "en": {
+          "name": "Campaigns"
+        },
+        "jp": {
+          "name": "キャンペーン"
+        }
+      }
+    },
+    "undefined_header_3": {
+      "id": "cmekpzbat00041wa1t5lcwnc9",
+      "type": "header",
+      "order": 3,
+      "content": {
+        "id": "menu-community",
+        "href": "/community",
+        "icon": "👥",
+        "name": "커뮤니티",
+        "label": "header.menu.community",
+        "visible": true
+      },
+      "settings": {},
+      "translations": {
+        "en": {
+          "name": "Community"
+        },
+        "jp": {
+          "name": "コミュニティ"
+        }
+      }
+    },
+    "undefined_hero_1": {
+      "id": "cmekgdk270000ee61dfap6ju1",
+      "type": "hero",
+      "order": 1,
+      "content": {
+        "slides": [
+          {
+            "id": "1",
+            "tag": "🎯 NEW",
+            "link": "/campaigns",
+            "title": "인플루언서와 브랜드를\n연결하는 가장 쉬운 방법",
+            "bgColor": "bg-gradient-to-br from-indigo-600 to-purple-600",
+            "subtitle": "리뷰와 함께 성장의 기회를 만나보세요",
+            "backgroundImage": null
+          },
+          {
+            "id": "2",
+            "tag": "💎 EVENT",
+            "link": "/business/pricing",
+            "title": "최대 30% 할인\n첫 캠페인 특별 혜택",
+            "bgColor": "bg-gradient-to-br from-emerald-500 to-teal-600",
+            "subtitle": "지금 시작하고 특별한 혜택을 받아보세요",
+            "backgroundImage": null
+          }
+        ]
+      },
+      "settings": {},
+      "translations": {
+        "en": {
+          "slides": [
+            {
+              "id": "1",
+              "tag": "🎯 NEW",
+              "link": "/campaigns",
+              "title": "The easiest way to connect\ninfluencers and brands",
+              "bgColor": "bg-gradient-to-br from-indigo-600 to-purple-600",
+              "subtitle": "Discover growth opportunities with Revu",
+              "backgroundImage": null
+            },
+            {
+              "id": "2",
+              "tag": "💎 EVENT",
+              "link": "/business/pricing",
+              "title": "Up to 30% off\nSpecial offer for first campaign",
+              "bgColor": "bg-gradient-to-br from-emerald-500 to-teal-600",
+              "subtitle": "Start now and get special benefits",
+              "backgroundImage": null
+            }
+          ]
+        },
+        "jp": {
+          "slides": [
+            {
+              "id": "1",
+              "tag": "🎯 NEW",
+              "link": "/campaigns",
+              "title": "インフルエンサーとブランドを\nつなぐ最も簡単な方法",
+              "bgColor": "bg-gradient-to-br from-indigo-600 to-purple-600",
+              "subtitle": "Revuと一緒に成長の機会を見つけてください",
+              "backgroundImage": null
+            },
+            {
+              "id": "2",
+              "tag": "💎 EVENT",
+              "link": "/business/pricing",
+              "title": "最大30％割引\n初回キャンペーン特別特典",
+              "bgColor": "bg-gradient-to-br from-emerald-500 to-teal-600",
+              "subtitle": "今すぐ始めて特別な特典を受け取りましょう",
+              "backgroundImage": null
+            }
+          ]
+        }
+      }
+    },
+    "undefined_promo_4": {
+      "id": "cmekgdk7g0003ee61qdap7gkn",
+      "type": "promo",
+      "order": 4,
+      "content": {
+        "banner": {
+          "icon": "🎯",
+          "link": "/business/register",
+          "title": "🚀 지금 시작하세요!",
+          "subtitle": "첫 캠페인은 수수료 50% 할인",
+          "backgroundColor": "#FEF3C7",
+          "backgroundImage": null
+        }
+      },
+      "settings": {},
+      "translations": {
+        "en": {
+          "title": "🚀 Start Now!",
+          "banner": {
+            "title": "🚀 Start Now!",
+            "subtitle": "50% off commission for your first campaign"
+          },
+          "subtitle": "50% off commission for your first campaign"
+        },
+        "jp": {
+          "title": "🚀 今すぐ始めましょう！",
+          "banner": {
+            "title": "🚀 今すぐ始めましょう！",
+            "subtitle": "初回キャンペーンは手数料50％割引"
+          },
+          "subtitle": "初回キャンペーンは手数料50％割引"
+        }
+      }
+    },
+    "undefined_quicklinks_3": {
+      "id": "cmekgdk630002ee61r4am4hm5",
+      "type": "quicklinks",
+      "order": 3,
+      "content": {
+        "links": [
+          {
+            "id": "1",
+            "icon": "🎁",
+            "link": "/business/pricing",
+            "title": "🎁 첫 캠페인 30%",
+            "visible": true
+          },
+          {
+            "id": "2",
+            "icon": "📚",
+            "link": "/guide",
+            "title": "📚 캠페인 가이드",
+            "visible": true
+          },
+          {
+            "id": "3",
+            "icon": "💬",
+            "link": "/support",
+            "title": "💬 실시간 상담",
+            "visible": true
+          }
+        ]
+      },
+      "settings": {},
+      "translations": {
+        "en": {
+          "links": [
+            {
+              "id": "1",
+              "icon": "🎁",
+              "link": "/business/pricing",
+              "title": "🎁 30% off first campaign",
+              "visible": true
+            },
+            {
+              "id": "2",
+              "icon": "📚",
+              "link": "/guide",
+              "title": "📚 Campaign Guide",
+              "visible": true
+            },
+            {
+              "id": "3",
+              "icon": "💬",
+              "link": "/support",
+              "title": "💬 Live Chat",
+              "visible": true
+            }
+          ]
+        },
+        "jp": {
+          "links": [
+            {
+              "id": "1",
+              "icon": "🎁",
+              "link": "/business/pricing",
+              "title": "🎁 初回キャンペーン30％オフ",
+              "visible": true
+            },
+            {
+              "id": "2",
+              "icon": "📚",
+              "link": "/guide",
+              "title": "📚 キャンペーンガイド",
+              "visible": true
+            },
+            {
+              "id": "3",
+              "icon": "💬",
+              "link": "/support",
+              "title": "💬 リアルタイム相談",
+              "visible": true
+            }
+          ]
+        }
+      }
+    },
+    "undefined_ranking_5": {
+      "id": "cmekgdk8t0004ee6182lcrnx7",
+      "type": "ranking",
+      "order": 5,
+      "content": {},
+      "settings": {
+        "count": 5,
+        "criteria": "popular",
+        "showBadge": true
+      },
+      "translations": {
+        "en": {
+          "title": "Popular Rankings",
+          "subtitle": "Real-time popular campaigns"
+        },
+        "jp": {
+          "title": "人気ランキング",
+          "subtitle": "リアルタイム人気キャンペーン"
+        }
+      }
+    },
+    "undefined_recommended_6": {
+      "id": "cmekgdka70005ee61qhykdjs2",
+      "type": "recommended",
+      "order": 6,
+      "content": {},
+      "settings": {
+        "count": 4,
+        "algorithm": "personalized"
+      },
+      "translations": {
+        "en": {
+          "title": "Recommended Campaigns",
+          "subtitle": "Personalized recommendations for you"
+        },
+        "jp": {
+          "title": "おすすめキャンペーン",
+          "subtitle": "あなたのための厳選おすすめ"
+        }
+      }
+    }
+  },
+  "metadata": {
+    "generatedAt": "2025-08-27T21:17:06.982Z",
+    "totalCampaigns": 37,
+    "totalLanguagePacks": 103,
+    "totalUISections": 10,
+    "languages": [
+      "ko",
+      "en",
+      "jp"
+    ],
+    "version": "2.0.0"
+  }
+}

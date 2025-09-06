@@ -1,7 +1,7 @@
 export const revalidate = 300; // ISR: 5분마다 재생성
 import { NextRequest, NextResponse } from "next/server";
 import { getCachedSections } from "@/lib/cache/sections";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 // Dynamic route configuration
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
       success: true,
     });
   } catch (error) {
-    logger.error("Error fetching home sections:", error as any);
+    logger.error("Error fetching home sections:", error as unknown);
     return NextResponse.json(
       {
         error: "Failed to fetch sections",

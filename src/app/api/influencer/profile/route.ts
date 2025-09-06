@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest) {
     try {
       user = await verifyJWT(token);
     } catch (jwtError) {
-      console.error("JWT verification error:", jwtError);
+      logger.error("JWT verification error:", jwtError as Error);
       return NextResponse.json({ error: "Invalid token" }, { status: 401 });
     }
 
@@ -40,7 +41,7 @@ export async function GET(request: NextRequest) {
     }
 
     // 프로필 완성 상태 실시간 검증
-    const checkProfileCompleted = (profileData: any) => {
+    const checkProfileCompleted = (profileData: unknown) => {
       if (!profileData) return false;
 
       const isRealNameValid =
@@ -62,7 +63,7 @@ export async function GET(request: NextRequest) {
       const isCompleted =
         isRealNameValid && isBirthYearValid && isGenderValid && isPhoneValid;
 
-      console.log("Profile completion check (GET):", {
+      logger.info("Profile completion check (GET):", {
         realName: {
           valid: isRealNameValid,
           value: profileData.realName,
@@ -130,7 +131,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(responseData);
   } catch (error) {
-    console.error("Error fetching profile:", error);
+    logger.error("Error fetching profile:", error as Error);
     return NextResponse.json(
       {
         error: "Internal server error",
@@ -153,7 +154,7 @@ export async function PUT(request: NextRequest) {
     try {
       user = await verifyJWT(token);
     } catch (jwtError) {
-      console.error("JWT verification error:", jwtError);
+      logger.error("JWT verification error:", jwtError as Error);
       return NextResponse.json({ error: "Invalid token" }, { status: 401 });
     }
 
@@ -205,7 +206,7 @@ export async function PUT(request: NextRequest) {
         data = await request.json();
       }
     } catch (parseError) {
-      console.error("Data parse error:", parseError);
+      logger.error("Data parse error:", parseError as Error);
       return NextResponse.json(
         { error: "Invalid request data" },
         { status: 400 },
@@ -213,7 +214,7 @@ export async function PUT(request: NextRequest) {
     }
 
     // 안전한 데이터 추출 (빈 문자열은 null로 변환)
-    const safeExtract = (value: any) => {
+    const safeExtract = (value: unknown) => {
       if (value === "" || value === undefined || value === null) {
         return null;
       }
@@ -310,7 +311,7 @@ export async function PUT(request: NextRequest) {
           parsedBirthDate = date;
         }
       } catch (e) {
-        console.warn("Invalid birthDate format:", cleanedData.birthDate);
+        logger.warn("Invalid birthDate format:", cleanedData.birthDate);
       }
     }
 
@@ -324,7 +325,7 @@ export async function PUT(request: NextRequest) {
           categoriesString = cleanedData.categories;
         }
       } catch (e) {
-        console.warn("Failed to process categories:", e);
+        logger.warn("Failed to process categories:", e);
       }
     }
 
@@ -339,7 +340,7 @@ export async function PUT(request: NextRequest) {
           processedAddressData = JSON.parse(cleanedData.addressData);
         }
       } catch (e) {
-        console.warn("Failed to process addressData:", e);
+        logger.warn("Failed to process addressData:", e);
         processedAddressData = null;
       }
     }
@@ -407,7 +408,7 @@ export async function PUT(request: NextRequest) {
       const isCompleted =
         isRealNameValid && isBirthYearValid && isGenderValid && isPhoneValid; // && isAddressValid;
 
-      console.log("Profile completion check:", {
+      logger.info("Profile completion check:", {
         realName: {
           valid: isRealNameValid,
           value: currentRealName,
@@ -529,7 +530,7 @@ export async function PUT(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Error updating profile:", error);
+    logger.error("Error updating profile:", error as Error);
 
     // 구체적인 오류 메시지 제공
     if (error instanceof Error) {
@@ -624,7 +625,7 @@ export async function PATCH(request: NextRequest) {
       profile: updatedProfile,
     });
   } catch (error) {
-    console.error("Error updating SNS info:", error);
+    logger.error("Error updating SNS info:", error as Error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

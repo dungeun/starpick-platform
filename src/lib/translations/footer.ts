@@ -2,6 +2,8 @@
 // 생성일: 2025-08-15T19:22:30.945Z
 // 14개 항목
 
+import { serviceConfig } from "@/config/service.config";
+
 export const FOOTER_TRANSLATIONS = [
   {
     id: "cme7f4d100004womvt6vynisp",
@@ -54,14 +56,14 @@ export const FOOTER_TRANSLATIONS = [
   {
     id: "cme7f3r7q0012c33rftfloyxe",
     key: "footer.copyright",
-    ko: "© 2024 LinkPick. All rights reserved.",
-    en: "© 2024 LinkPick. All rights reserved.",
+    ko: serviceConfig.text.copyright,
+    en: serviceConfig.text.copyright,
     category: "footer",
     description: "푸터 - 저작권 표시",
     isEditable: true,
     createdAt: "2025-08-11T17:59:55.526Z",
     updatedAt: "2025-08-15T19:22:13.032Z",
-    jp: "© 2024 LinkPick. All rights reserved.",
+    jp: serviceConfig.text.copyright,
   },
   {
     id: "cmed7synh00064kt7sysb7xqz",

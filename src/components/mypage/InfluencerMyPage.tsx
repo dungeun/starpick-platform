@@ -34,6 +34,7 @@ import BankAccountSettings from "./BankAccountSettings";
 import SNSIntegrationSettings from "./SNSIntegrationSettings";
 import { AddressData } from "@/components/ui/AddressInput";
 
+import { logger } from '../../lib/logger/production-logger';
 interface InfluencerMyPageProps {
   user: User;
   activeTab: string;
@@ -281,7 +282,7 @@ function InfluencerMyPage({
         alert(t("mypage.profile.saveError", "프로필 저장에 실패했습니다."));
       }
     } catch (error) {
-      console.error("프로필 저장 오류:", error);
+      logger.error("프로필 저장 오류:", error);
       alert(
         t("mypage.profile.saveError", "프로필 저장 중 오류가 발생했습니다."),
       );
@@ -332,7 +333,7 @@ function InfluencerMyPage({
         alert("출금 신청에 실패했습니다.");
       }
     } catch (error) {
-      console.error("출금 신청 오류:", error);
+      logger.error("출금 신청 오류:", error);
       alert("출금 신청 중 오류가 발생했습니다.");
     } finally {
       setSubmittingWithdrawal(false);
@@ -368,7 +369,7 @@ function InfluencerMyPage({
         setConnectedPlatforms(updatedPlatforms);
       }
     } catch (error) {
-      console.error("SNS 연결 정보 조회 오류:", error);
+      logger.error("SNS 연결 정보 조회 오류:", error);
     }
   };
 
@@ -412,8 +413,8 @@ function InfluencerMyPage({
         setProfileImage(profileData.profile.profileImage);
       }
 
-      if ((profileData.profile as any)?.bankingInfo) {
-        setBankInfo((profileData.profile as any).bankingInfo);
+      if ((profileData.profile as unknown)?.bankingInfo) {
+        setBankInfo((profileData.profile as unknown).bankingInfo);
       }
     }
 

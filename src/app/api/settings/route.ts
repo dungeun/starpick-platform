@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { logger } from '../../../lib/logger/production-logger';
 // Dynamic route configuration
 export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
@@ -44,7 +45,7 @@ export async function GET(request: NextRequest) {
       settings: publicSettings,
     });
   } catch (error) {
-    console.error("Public settings API error:", error);
+    logger.error("Public settings API error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

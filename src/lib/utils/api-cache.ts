@@ -3,14 +3,14 @@
  */
 
 interface CacheEntry {
-  data: any;
+  data: unknown;
   timestamp: number;
   expiresAt: number;
 }
 
 class APICache {
   private cache: Map<string, CacheEntry> = new Map();
-  private pendingRequests: Map<string, Promise<any>> = new Map();
+  private pendingRequests: Map<string, Promise<unknown>> = new Map();
 
   /**
    * API 호출 캐싱 및 중복 방지
@@ -131,9 +131,11 @@ export async function cachedFetch<T>(
 /**
  * auth/me 전용 캐싱 - 더 긴 TTL
  */
-export async function fetchAuthMe(token: string): Promise<any> {
+export async function fetchAuthMe(token: string): Promise<unknown> {
+  // 토큰의 첫 8자리를 캐시 키에 포함하여 사용자별 캐시 분리
+  const tokenHash = token.substring(0, 8);
   return apiCache.fetch(
-    "auth:me",
+    `auth:me:${tokenHash}`,
     async () => {
       const response = await fetch("/api/auth/me", {
         headers: {
@@ -153,7 +155,7 @@ export async function fetchAuthMe(token: string): Promise<any> {
 /**
  * public/settings 전용 캐싱 - 매우 긴 TTL
  */
-export async function fetchPublicSettings(): Promise<any> {
+export async function fetchPublicSettings(): Promise<unknown> {
   return apiCache.fetch(
     "public:settings",
     async () => {
@@ -165,4 +167,11 @@ export async function fetchPublicSettings(): Promise<any> {
     },
     30 * 60 * 1000,
   ); // 30분 캐싱
+}
+
+/**
+ * 인증 관련 캐시 무효화
+ */
+export function clearAuthCache(): void {
+  apiCache.invalidatePattern("auth:me:.*");
 }

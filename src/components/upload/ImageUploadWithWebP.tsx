@@ -2,6 +2,7 @@
 
 import React, { useState, useCallback } from "react";
 import imageCompression from "browser-image-compression";
+import { logger } from '../../lib/logger/production-logger';
 import {
   Upload,
   X,
@@ -166,7 +167,7 @@ export default function ImageUploadWithWebP({
 
       return processedFiles;
     } catch (error) {
-      console.error("Image processing error:", error);
+      logger.error("Image processing error:", error);
       throw error;
     }
   };
@@ -193,7 +194,7 @@ export default function ImageUploadWithWebP({
 
           // 이미지 파일만 처리
           if (!file.type.startsWith("image/")) {
-            console.warn(`Skipping non-image file: ${file.name}`);
+            logger.warn(`Skipping non-image file: ${file.name}`);
             continue;
           }
 
@@ -216,7 +217,7 @@ export default function ImageUploadWithWebP({
           await onUpload(allProcessedFiles);
         }
       } catch (error) {
-        console.error("File processing failed:", error);
+        logger.error("File processing failed:", error);
         alert("이미지 처리 중 오류가 발생했습니다.");
       } finally {
         setIsProcessing(false);
@@ -238,7 +239,7 @@ export default function ImageUploadWithWebP({
       input.type = "file";
       input.files = e.dataTransfer.files;
 
-      handleFileSelect({ target: input } as any);
+      handleFileSelect({ target: input } as unknown);
     },
     [handleFileSelect],
   );

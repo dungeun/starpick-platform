@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLanguage } from "@/hooks/useLanguage";
 import SNSConnection from "./SNSConnection";
 
+import { logger } from '../../lib/logger/production-logger';
 interface ConnectedPlatform {
   platform: string;
   username: string;
@@ -62,7 +63,7 @@ export default function SNSIntegrationSettings({
         alert(`${platform} 연동 해제에 실패했습니다.`);
       }
     } catch (error) {
-      console.error("SNS 연동 해제 오류:", error);
+      logger.error("SNS 연동 해제 오류:", error);
       alert("연동 해제 중 오류가 발생했습니다.");
     } finally {
       setLoading(false);
@@ -86,7 +87,7 @@ export default function SNSIntegrationSettings({
 
         <SNSConnection
           onFollowersUpdate={(totalFollowers) => {
-            console.log("Total followers updated:", totalFollowers);
+            logger.info("Total followers updated:", totalFollowers);
           }}
         />
 

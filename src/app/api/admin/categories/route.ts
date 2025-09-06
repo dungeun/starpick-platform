@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // Dynamic route configuration
 // GET /api/admin/categories - 모든 카테고리 조회 (계층 구조)
 export async function GET() {
@@ -34,7 +35,7 @@ export async function GET() {
       })),
     });
   } catch (error) {
-    console.error("Error fetching categories:", error);
+    logger.error("Error fetching categories:", error);
     return NextResponse.json(
       { success: false, error: "Failed to fetch categories" },
       { status: 500 },
@@ -107,7 +108,7 @@ export async function POST(request: NextRequest) {
       category,
     });
   } catch (error) {
-    console.error("Error creating category:", error);
+    logger.error("Error creating category:", error);
     return NextResponse.json(
       { success: false, error: "Failed to create category" },
       { status: 500 },

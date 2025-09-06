@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 import prisma from "@/lib/db/prisma";
 
 // Dynamic route configuration
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 // GET: UISection 조회
 export async function GET(request: NextRequest) {

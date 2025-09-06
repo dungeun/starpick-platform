@@ -1,5 +1,5 @@
 import { redis } from "@/lib/cache/redis-client";
-import { logger } from "@/lib/logger/structured-logger";
+import { logger } from "@/lib/logger/production-logger";
 
 export class AdminCache {
   private static readonly CACHE_PREFIX = "admin:";
@@ -35,7 +35,7 @@ export class AdminCache {
   }
 
   static async setDashboardStats(
-    data: any,
+    data: unknown,
     key: string = "dashboard:stats",
   ): Promise<void> {
     try {
@@ -74,7 +74,7 @@ export class AdminCache {
     }
   }
 
-  static async setCampaignList(data: any, params: string): Promise<void> {
+  static async setCampaignList(data: unknown, params: string): Promise<void> {
     try {
       if (!redis) return;
 
@@ -108,7 +108,7 @@ export class AdminCache {
     }
   }
 
-  static async setUserList(data: any, params: string): Promise<void> {
+  static async setUserList(data: unknown, params: string): Promise<void> {
     try {
       if (!redis) return;
 
@@ -140,7 +140,7 @@ export class AdminCache {
     }
   }
 
-  static async setAnalytics(data: any, key: string): Promise<void> {
+  static async setAnalytics(data: unknown, key: string): Promise<void> {
     try {
       if (!redis) return;
 

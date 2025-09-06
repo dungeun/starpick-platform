@@ -54,7 +54,7 @@ export function SortableFooterColumn({
     opacity: isDragging ? 0.5 : 1,
   };
 
-  const handleLinkDragEnd = (event: any) => {
+  const handleLinkDragEnd = (event: Event | unknown) => {
     const { active, over } = event;
 
     if (active.id !== over.id) {

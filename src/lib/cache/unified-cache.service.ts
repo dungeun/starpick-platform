@@ -1,5 +1,5 @@
 import { Redis } from "ioredis";
-import { logger } from "@/lib/logger/structured-logger";
+import { logger } from "@/lib/logger/production-logger";
 
 /**
  * 통일된 캐싱 시스템
@@ -149,58 +149,58 @@ export class UnifiedCache {
   /**
    * 캠페인 관련 캐시 헬퍼
    */
-  static async getCampaignList(filters: any, pagination: any): Promise<any> {
+  static async getCampaignList(filters: unknown, pagination: unknown): Promise<unknown> {
     const key = this.generateCampaignKey(filters, pagination);
     return this.campaigns.get(key);
   }
 
   static async setCampaignList(
-    filters: any,
-    pagination: any,
-    data: any,
+    filters: unknown,
+    pagination: unknown,
+    data: unknown,
   ): Promise<void> {
     const key = this.generateCampaignKey(filters, pagination);
     await this.campaigns.set(key, data);
   }
 
-  static async getCampaignDetail(campaignId: string): Promise<any> {
+  static async getCampaignDetail(campaignId: string): Promise<unknown> {
     return this.campaigns.get(`detail:${campaignId}`);
   }
 
-  static async setCampaignDetail(campaignId: string, data: any): Promise<void> {
+  static async setCampaignDetail(campaignId: string, data: unknown): Promise<void> {
     await this.campaigns.set(`detail:${campaignId}`, data, { ttl: 600 });
   }
 
   /**
    * 관리자 대시보드 캐시
    */
-  static async getAdminDashboard(): Promise<any> {
+  static async getAdminDashboard(): Promise<unknown> {
     return this.admin.get("dashboard");
   }
 
-  static async setAdminDashboard(data: any): Promise<void> {
+  static async setAdminDashboard(data: unknown): Promise<void> {
     await this.admin.set("dashboard", data);
   }
 
   /**
    * 카테고리 통계 캐시
    */
-  static async getCategoryStats(): Promise<any> {
+  static async getCategoryStats(): Promise<unknown> {
     return this.categories.get("stats");
   }
 
-  static async setCategoryStats(data: any): Promise<void> {
+  static async setCategoryStats(data: unknown): Promise<void> {
     await this.categories.set("stats", data);
   }
 
   /**
    * 사용자 프로필 캐시
    */
-  static async getUserProfile(userId: string): Promise<any> {
+  static async getUserProfile(userId: string): Promise<unknown> {
     return this.users.get(`profile:${userId}`);
   }
 
-  static async setUserProfile(userId: string, data: any): Promise<void> {
+  static async setUserProfile(userId: string, data: unknown): Promise<void> {
     await this.users.set(`profile:${userId}`, data);
   }
 
@@ -302,7 +302,7 @@ export class UnifiedCache {
   }
 
   // 헬퍼 메서드들
-  private static generateCampaignKey(filters: any, pagination: any): string {
+  private static generateCampaignKey(filters: unknown, pagination: unknown): string {
     const filterStr = Object.entries(filters)
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([k, v]) => `${k}:${v}`)
@@ -324,7 +324,7 @@ export class UnifiedCache {
 class CacheKeyBuilder {
   private parts: string[] = [];
 
-  add(key: string, value?: any): this {
+  add(key: string, value?: unknown): this {
     if (value !== undefined && value !== null) {
       this.parts.push(`${key}:${value}`);
     } else {
@@ -333,7 +333,7 @@ class CacheKeyBuilder {
     return this;
   }
 
-  filter(filters: Record<string, any>): this {
+  filter(filters: Record<string, unknown>): this {
     const filterParts = Object.entries(filters)
       .filter(([_, v]) => v !== undefined && v !== null)
       .sort(([a], [b]) => a.localeCompare(b))
@@ -360,11 +360,11 @@ export class LegacyCacheAdapter {
   /**
    * ResponseCache 호환
    */
-  static async get(key: string): Promise<any> {
+  static async get(key: string): Promise<unknown> {
     return UnifiedCache.responses.get(key);
   }
 
-  static async set(key: string, data: any, ttl: number = 300): Promise<void> {
+  static async set(key: string, data: unknown, ttl: number = 300): Promise<void> {
     await UnifiedCache.responses.set(key, data, { ttl });
   }
 
@@ -375,14 +375,14 @@ export class LegacyCacheAdapter {
   /**
    * CampaignCache 호환
    */
-  static async getCampaigns(filters: any, pagination: any): Promise<any> {
+  static async getCampaigns(filters: unknown, pagination: unknown): Promise<unknown> {
     return UnifiedCache.getCampaignList(filters, pagination);
   }
 
   static async setCampaigns(
-    filters: any,
-    pagination: any,
-    data: any,
+    filters: unknown,
+    pagination: unknown,
+    data: unknown,
   ): Promise<void> {
     await UnifiedCache.setCampaignList(filters, pagination, data);
   }
@@ -390,11 +390,11 @@ export class LegacyCacheAdapter {
   /**
    * AdminCache 호환
    */
-  static async getAdminStats(): Promise<any> {
+  static async getAdminStats(): Promise<unknown> {
     return UnifiedCache.getAdminDashboard();
   }
 
-  static async setAdminStats(data: any): Promise<void> {
+  static async setAdminStats(data: unknown): Promise<void> {
     await UnifiedCache.setAdminDashboard(data);
   }
 }

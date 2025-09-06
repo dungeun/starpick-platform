@@ -1,3 +1,5 @@
+import { logger } from '../logger/production-logger';
+
 // AI 번역이 필요한 항목들
 // 한글만 있거나 번역이 불완전한 항목들입니다.
 // 각 항목의 'ko' 필드를 참고하여 'en'과 'jp' 필드를 번역해주세요.
@@ -98,7 +100,7 @@ export async function updateTranslations() {
           jp: item.jp,
         },
       });
-      console.log(`Updated: ${item.key}`);
+      logger.info(`Updated: ${item.key}`);
     }
   }
 }

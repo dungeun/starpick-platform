@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { requireAdminAuth } from "@/lib/admin-auth";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -10,23 +11,22 @@ export async function GET(request: NextRequest) {
   try {
     // 개발 환경에서 디버깅을 위한 간단한 체크
     if (process.env.NODE_ENV === "development") {
-      console.log("[Dashboard API] Request received");
-      console.log(
-        "[Dashboard API] Authorization:",
-        request.headers.get("authorization")?.substring(0, 50) + "...",
+      logger.info("[Dashboard API] Request received");
+      logger.info(
+        "[Dashboard API] Authorization:", request.headers.get("authorization")?.substring(0, 50) + "...",
       );
     }
 
     // 공통 인증 함수 사용
     const authResult = await requireAdminAuth(request);
     if (authResult.error) {
-      console.log("[Dashboard API] Auth failed:", authResult.error);
+      logger.info("[Dashboard API] Auth failed:", authResult.error);
       return authResult.error;
     }
     const { user } = authResult;
 
     if (process.env.NODE_ENV === "development") {
-      console.log("[Dashboard API] Authenticated user:", user.email, user.type);
+      logger.info("[Dashboard API] Authenticated user:", user.email, user.type);
     }
 
     // 통계 데이터 조회
@@ -224,7 +224,7 @@ export async function GET(request: NextRequest) {
       systemAlerts,
     });
   } catch (error) {
-    console.error("대시보드 데이터 조회 오류:", error);
+    logger.error("대시보드 데이터 조회 오류:", error as Error);
     return NextResponse.json(
       { error: "대시보드 데이터를 불러오는데 실패했습니다." },
       { status: 500 },

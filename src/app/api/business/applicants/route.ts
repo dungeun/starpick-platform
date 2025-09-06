@@ -2,27 +2,28 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { getServerSession } from "@/lib/auth/session";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // 동적 라우트로 설정 (cookies 사용)
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    console.log("=== /api/business/applicants GET ===");
+    logger.info("=== /api/business/applicants GET ===");
 
     // 세션 확인
     const session = await getServerSession();
-    console.log("Session:", session);
+    logger.info("Session:", session);
 
     if (!session?.user) {
-      console.log("No session found");
+      logger.info("No session found");
       return NextResponse.json(
         { error: "인증이 필요합니다." },
         { status: 401 },
       );
     }
 
-    console.log("User ID:", session.user.id);
-    console.log("User Type:", session.user.type);
+    logger.info("User ID:", session.user.id);
+    logger.info("User Type:", session.user.type);
 
     // 해당 비즈니스의 모든 캠페인 가져오기
     const campaigns = await prisma.campaign.findMany({
@@ -35,21 +36,19 @@ export async function GET(req: NextRequest) {
       },
     });
 
-    console.log("Found campaigns:", campaigns.length);
-    campaigns.forEach((c) => console.log(`  - ${c.title} (${c.id})`));
+    logger.info("Found campaigns:", campaigns.length);
+    campaigns.forEach((c) => logger.info(`  - ${c.title} (${c.id})`));
 
     if (campaigns.length === 0) {
-      console.log("No campaigns found for this business");
+      logger.info("No campaigns found for this business");
       return NextResponse.json({
-        applicants: [],
-        total: 0,
+        applicants: [], total: 0,
       });
     }
 
     // 모든 캠페인의 지원자 조회
-    console.log(
-      "Searching for applications with campaign IDs:",
-      campaigns.map((c) => c.id),
+    logger.info(
+      "Searching for applications with campaign IDs:", campaigns.map((c) => c.id),
     );
 
     const applications = await prisma.campaignApplication.findMany({
@@ -77,9 +76,9 @@ export async function GET(req: NextRequest) {
       },
     });
 
-    console.log("Found applications:", applications.length);
+    logger.info("Found applications:", applications.length);
     applications.forEach((app) => {
-      console.log(
+      logger.info(
         `  - ${app.influencer.name} applied to ${app.campaign.title}`,
       );
     });
@@ -138,7 +137,7 @@ export async function GET(req: NextRequest) {
       total: applicants.length,
     });
   } catch (error) {
-    console.error("Error fetching all applicants:", error);
+    logger.error("Error fetching all applicants:", error as Error);
     return NextResponse.json(
       { error: "지원자 목록을 불러오는데 실패했습니다." },
       { status: 500 },
@@ -146,7 +145,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-function calculateTotalFollowers(profile: any): number {
+function calculateTotalFollowers(profile: unknown): number {
   if (!profile) return 0;
 
   let total = 0;

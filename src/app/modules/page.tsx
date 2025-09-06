@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 
+import { logger } from '../../lib/logger/production-logger';
 export default function ModulesPage() {
   const [modules, setModules] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -18,7 +19,7 @@ export default function ModulesPage() {
         setLoading(false);
       })
       .catch((err) => {
-        console.error("Failed to fetch modules:", err);
+        logger.error("Failed to fetch modules:", err);
         setLoading(false);
       });
   }, []);

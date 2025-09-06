@@ -10,6 +10,7 @@ import {
 } from "@/contexts/AdminLanguageContext";
 import AdminLanguageSelector from "./AdminLanguageSelector";
 
+import { logger } from '../../lib/logger/production-logger';
 interface AdminLayoutProps {
   children: React.ReactNode;
 }
@@ -23,18 +24,18 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
 
   useEffect(() => {
     if (!authLoading) {
-      console.log("AdminLayout - User:", user);
-      console.log("AdminLayout - User Type:", user?.type);
-      console.log("AdminLayout - Is Authenticated:", isAuthenticated);
+      logger.info("AdminLayout - User:", user);
+      logger.info("AdminLayout - User Type:", user?.type);
+      logger.info("AdminLayout - Is Authenticated:", isAuthenticated);
 
       if (
         !isAuthenticated ||
-        (user?.type !== "ADMIN" && (user?.type as any) !== "admin")
+        (user?.type !== "ADMIN" && (user?.type as unknown) !== "admin")
       ) {
-        console.log(
+        logger.info(
           "AdminLayout - 관리자 권한이 없습니다. 로그인 페이지로 이동합니다.",
         );
-        console.log("현재 사용자:", user);
+        logger.info("현재 사용자:", user);
 
         router.push(
           "/login?error=admin_required&message=관리자 권한이 필요합니다",
@@ -105,63 +106,6 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
         ),
       },
       {
-        title: t("admin.menu.payments", "결제 관리"),
-        href: "/admin/payments",
-        icon: (
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
-            />
-          </svg>
-        ),
-      },
-      {
-        title: t("admin.menu.settlements", "정산 관리"),
-        href: "/admin/settlements",
-        icon: (
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
-            />
-          </svg>
-        ),
-      },
-      {
-        title: t("admin.menu.revenue", "매출 관리"),
-        href: "/admin/revenue",
-        icon: (
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
-        ),
-      },
-      {
         title: t("admin.menu.analytics", "통계 분석"),
         href: "/admin/analytics",
         icon: (
@@ -176,44 +120,6 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
               strokeLinejoin="round"
               strokeWidth={2}
               d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-            />
-          </svg>
-        ),
-      },
-      {
-        title: t("admin.menu.content", "콘텐츠 관리"),
-        href: "/admin/content",
-        icon: (
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"
-            />
-          </svg>
-        ),
-      },
-      {
-        title: t("admin.menu.translations", "언어팩"),
-        href: "/admin/translations",
-        icon: (
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"
             />
           </svg>
         ),
@@ -277,25 +183,6 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
               strokeLinejoin="round"
               strokeWidth={2}
               d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"
-            />
-          </svg>
-        ),
-      },
-      {
-        title: t("admin.menu.reports", "신고 관리"),
-        href: "/admin/reports",
-        icon: (
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
             />
           </svg>
         ),

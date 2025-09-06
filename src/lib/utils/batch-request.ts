@@ -4,7 +4,7 @@ interface BatchRequest<T> {
   id: string;
   request: () => Promise<T>;
   resolve: (value: T) => void;
-  reject: (error: any) => void;
+  reject: (error: Error | unknown) => void;
 }
 
 interface BatchOptions {
@@ -93,7 +93,7 @@ class BatchProcessor<T = any> {
   private async executeWithRetry(
     batch: BatchRequest<T>[],
   ): Promise<Map<string, T>> {
-    let lastError: any;
+    let lastError: unknown;
 
     for (let i = 0; i < (this.options.retryCount || 3); i++) {
       try {
@@ -144,7 +144,7 @@ export class ApiBatcher {
             const results = new Map<string, any>();
 
             // 결과 매핑
-            data.campaigns?.forEach((campaign: any) => {
+            data.campaigns?.forEach((campaign: unknown) => {
               results.set(campaign.id, campaign);
             });
 
@@ -183,7 +183,7 @@ export class ApiBatcher {
             const data = await response.json();
             const results = new Map<string, any>();
 
-            data.users?.forEach((user: any) => {
+            data.users?.forEach((user: User | null) => {
               results.set(user.id, user);
             });
 
@@ -261,12 +261,12 @@ export async function parallelRequest<T>(
 }
 
 // 요청 디바운싱
-export function debounceRequest<T extends (...args: any[]) => Promise<any>>(
+export function debounceRequest<T extends (...args: unknown[]) => Promise<unknown>>(
   fn: T,
   delay = 300,
 ): T {
   let timeoutId: NodeJS.Timeout | null = null;
-  let lastPromise: Promise<any> | null = null;
+  let lastPromise: Promise<unknown> | null = null;
 
   return ((...args: Parameters<T>) => {
     if (timeoutId) clearTimeout(timeoutId);
@@ -288,13 +288,13 @@ export function debounceRequest<T extends (...args: any[]) => Promise<any>>(
 }
 
 // 요청 쓰로틀링
-export function throttleRequest<T extends (...args: any[]) => Promise<any>>(
+export function throttleRequest<T extends (...args: unknown[]) => Promise<unknown>>(
   fn: T,
   limit = 1000,
 ): T {
   let inThrottle = false;
   let lastArgs: Parameters<T> | null = null;
-  let lastPromise: Promise<any> | null = null;
+  let lastPromise: Promise<unknown> | null = null;
 
   return ((...args: Parameters<T>) => {
     if (!inThrottle) {
@@ -324,12 +324,12 @@ export async function retryRequest<T>(
     retries?: number;
     delay?: number;
     backoff?: number;
-    onRetry?: (error: any, attempt: number) => void;
+    onRetry?: (error: Error | unknown, attempt: number) => void;
   } = {},
 ): Promise<T> {
   const { retries = 3, delay = 1000, backoff = 2, onRetry } = options;
 
-  let lastError: any;
+  let lastError: unknown;
 
   for (let i = 0; i < retries; i++) {
     try {

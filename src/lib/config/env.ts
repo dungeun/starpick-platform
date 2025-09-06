@@ -1,3 +1,5 @@
+import { logger } from '../logger/production-logger';
+
 /**
  * 중앙화된 환경 변수 관리
  * 모든 환경 변수를 한 곳에서 관리하고 타입 안전성 제공
@@ -137,7 +139,7 @@ class EnvironmentConfig {
     // 빌드 타임에는 경고만, 런타임에 실제 실행될 때 에러
     if (missing.length > 0) {
       if (typeof window === "undefined" && process.env.VERCEL) {
-        console.warn(
+        logger.warn(
           `[Build Time] Missing environment variables: ${missing.join(", ")}`,
         );
       } else if (this.config.NODE_ENV === "production") {

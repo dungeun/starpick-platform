@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -73,7 +74,7 @@ export async function GET(
       template,
     });
   } catch (error) {
-    console.error("Failed to fetch campaign template:", error);
+    logger.error("Failed to fetch campaign template:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

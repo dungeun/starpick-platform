@@ -5,8 +5,9 @@
 
 import { EventEmitter } from "events";
 import { Redis } from "ioredis";
-import { prisma } from "@/lib/prisma";
+// StarPick: Prisma 의존성 제거로 인한 목업 처리
 
+import { logger } from '../logger/production-logger';
 // 이벤트 타입 정의
 export type DomainEvent<T = any> = {
   id: string;
@@ -63,59 +64,34 @@ interface IEventStore {
   getAllEvents(eventType?: string, limit?: number): Promise<DomainEvent[]>;
 }
 
-// PostgreSQL 기반 이벤트 스토어
-class PostgresEventStore implements IEventStore {
+// StarPick 목업 이벤트 스토어
+class MockEventStore implements IEventStore {
+  private events: DomainEvent[] = [];
+
   async append(event: DomainEvent): Promise<void> {
-    await prisma.eventStore.create({
-      data: {
-        eventId: event.id,
-        aggregateId: event.aggregateId,
-        eventType: event.eventType,
-        eventVersion: event.eventVersion,
-        payload: event.payload,
-        metadata: event.metadata,
-        createdAt: event.metadata.timestamp,
-      },
-    });
+    // StarPick: 목업 - 메모리에 저장
+    this.events.push(event);
   }
 
   async getEvents(
     aggregateId: string,
     fromVersion = 0,
   ): Promise<DomainEvent[]> {
-    const events = await prisma.eventStore.findMany({
-      where: {
-        aggregateId,
-        eventVersion: { gte: fromVersion },
-      },
-      orderBy: { eventVersion: "asc" },
-    });
-
-    return events.map((e) => ({
-      id: e.eventId,
-      aggregateId: e.aggregateId,
-      eventType: e.eventType,
-      eventVersion: e.eventVersion,
-      payload: e.payload as any,
-      metadata: e.metadata as any,
-    }));
+    // StarPick: 목업 - 필터링된 이벤트 반환
+    return this.events
+      .filter(e => e.aggregateId === aggregateId && e.eventVersion >= fromVersion)
+      .sort((a, b) => a.eventVersion - b.eventVersion);
   }
 
   async getAllEvents(eventType?: string, limit = 100): Promise<DomainEvent[]> {
-    const events = await prisma.eventStore.findMany({
-      where: eventType ? { eventType } : undefined,
-      orderBy: { createdAt: "desc" },
-      take: limit,
-    });
-
-    return events.map((e) => ({
-      id: e.eventId,
-      aggregateId: e.aggregateId,
-      eventType: e.eventType,
-      eventVersion: e.eventVersion,
-      payload: e.payload as any,
-      metadata: e.metadata as any,
-    }));
+    // StarPick: 목업 - 전체 이벤트 반환 (제한 있음)
+    let filtered = eventType 
+      ? this.events.filter(e => e.eventType === eventType)
+      : this.events;
+    
+    return filtered
+      .sort((a, b) => b.metadata.timestamp.getTime() - a.metadata.timestamp.getTime())
+      .slice(0, limit);
   }
 }
 
@@ -132,7 +108,7 @@ export class EventBus {
     this.emitter = new EventEmitter();
     this.emitter.setMaxListeners(100); // 많은 리스너 허용
     this.handlers = new Map();
-    this.eventStore = new PostgresEventStore();
+    this.eventStore = new MockEventStore();
     this.isDistributed = false;
 
     // Redis가 설정되어 있으면 분산 이벤트 버스 활성화
@@ -172,9 +148,9 @@ export class EventBus {
   ): Promise<void> {
     const event: DomainEvent<T> = {
       id: this.generateEventId(),
-      aggregateId: (payload as any).id || this.generateEventId(),
+      aggregateId: (payload as unknown).id || this.generateEventId(),
       eventType,
-      eventVersion: await this.getNextVersion((payload as any).id || ""),
+      eventVersion: await this.getNextVersion((payload as unknown).id || ""),
       payload,
       metadata: {
         timestamp: new Date(),
@@ -194,7 +170,7 @@ export class EventBus {
       await this.redis.publish("domain-events", JSON.stringify(event));
     }
 
-    console.log(`[EventBus] Published event: ${eventType}`, {
+    logger.info(`[EventBus] Published event: ${eventType}`, {
       eventId: event.id,
       aggregateId: event.aggregateId,
     });
@@ -207,7 +183,7 @@ export class EventBus {
     }
     this.handlers.get(eventType)!.add(handler);
 
-    console.log(`[EventBus] Subscribed to: ${eventType}`);
+    logger.info(`[EventBus] Subscribed to: ${eventType}`);
   }
 
   // 이벤트 구독 해제
@@ -234,7 +210,7 @@ export class EventBus {
       try {
         await handler(event);
       } catch (error) {
-        console.error(
+        logger.error(
           `[EventBus] Handler error for ${event.eventType}:`,
           error,
         );
@@ -275,25 +251,18 @@ export class EventBus {
     }
   }
 
-  // 스냅샷 지원
-  async createSnapshot(aggregateId: string, state: any): Promise<void> {
-    await prisma.snapshot.create({
-      data: {
-        aggregateId,
-        state,
-        version: await this.getNextVersion(aggregateId),
-        createdAt: new Date(),
-      },
-    });
+  // StarPick: 스냅샷 목업 - 메모리 기반
+  private snapshots: Map<string, { state: unknown; version: number }> = new Map();
+
+  async createSnapshot(aggregateId: string, state: unknown): Promise<void> {
+    const version = await this.getNextVersion(aggregateId);
+    this.snapshots.set(aggregateId, { state, version });
   }
 
   // 스냅샷에서 복구
-  async loadFromSnapshot(aggregateId: string): Promise<any> {
-    const snapshot = await prisma.snapshot.findFirst({
-      where: { aggregateId },
-      orderBy: { version: "desc" },
-    });
-
+  async loadFromSnapshot(aggregateId: string): Promise<unknown> {
+    const snapshot = this.snapshots.get(aggregateId);
+    
     if (!snapshot) return null;
 
     // 스냅샷 이후 이벤트 적용
@@ -312,7 +281,7 @@ export class EventBus {
   }
 
   // 이벤트 적용 (도메인별로 오버라이드 필요)
-  private applyEvent(state: any, event: DomainEvent): any {
+  private applyEvent(state: unknown, event: DomainEvent): unknown {
     // 기본 구현 - 실제로는 도메인별로 구현
     return { ...state, ...event.payload };
   }

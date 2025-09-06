@@ -20,12 +20,12 @@ import {
   Clock,
   XCircle,
 } from "lucide-react";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 interface MyPageProps {
-  user: any;
-  initialApplications?: any[];
-  initialLikedCampaigns?: any[];
+  user: User | null;
+  initialApplications?: unknown[];
+  initialLikedCampaigns?: unknown[];
   stats?: {
     totalApplications: number;
     acceptedApplications: number;
@@ -301,7 +301,7 @@ const OptimizedMyPage = memo(
           {/* 신청 내역 탭 */}
           <TabsContent value="applications" className="mt-6">
             <div className="space-y-4">
-              {applications.map((app: any) => (
+              {applications.map((app: unknown) => (
                 <Card key={app.id}>
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between">
@@ -366,7 +366,7 @@ const OptimizedMyPage = memo(
           {/* 관심 캠페인 탭 */}
           <TabsContent value="liked" className="mt-6">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {likedCampaigns.map((campaign: any) => (
+              {likedCampaigns.map((campaign: unknown) => (
                 <Link key={campaign.id} href={`/campaigns/${campaign.id}`}>
                   <Card className="hover:shadow-lg transition-shadow">
                     <div className="relative aspect-square">

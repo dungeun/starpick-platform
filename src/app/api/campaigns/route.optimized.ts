@@ -14,6 +14,7 @@ import { CampaignNormalizedService } from "@/lib/services/campaign-normalized.se
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 
+import { logger } from '../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -133,7 +134,7 @@ export async function GET(request: NextRequest) {
       return NextApiResponseHelper.send(
         {
           status: (code: number) => ({
-            json: (data: any) => ({ status: code, json: data }),
+            json: (data: unknown) => ({ status: code, json: data }),
           }),
         },
         ApiResponseService.validationError(
@@ -160,7 +161,7 @@ export async function GET(request: NextRequest) {
     // 기존 API 호환성을 위한 응답 변환
     if (response.success && response.data) {
       const legacyFormatted = {
-        campaigns: response.data.map((campaign: any, index: number) => ({
+        campaigns: response.data.map((campaign: unknown, index: number) => ({
           id: campaign.id,
           title: campaign.title,
           brand: campaign.business.companyName || campaign.business.name,
@@ -170,7 +171,7 @@ export async function GET(request: NextRequest) {
           deadline: campaign.daysRemaining || 0,
           category: campaign.categories[0]?.slug || "other",
           categoryName: campaign.categories[0]?.name || "Other",
-          platforms: campaign.platforms.map((p: any) =>
+          platforms: campaign.platforms.map((p: unknown) =>
             p.platform.toLowerCase(),
           ),
           required_followers: campaign.targetFollowers,
@@ -181,14 +182,14 @@ export async function GET(request: NextRequest) {
           maxApplicants: campaign.maxApplicants,
           rewardAmount: campaign.rewardAmount,
           imageUrl:
-            campaign.images.find((img: any) => img.type === "THUMBNAIL")?.url ||
-            campaign.images.find((img: any) => img.type === "HEADER")?.url ||
-            campaign.images.find((img: any) => img.type === "MAIN")?.url ||
+            campaign.images.find((img: unknown) => img.type === "THUMBNAIL")?.url ||
+            campaign.images.find((img: unknown) => img.type === "HEADER")?.url ||
+            campaign.images.find((img: unknown) => img.type === "MAIN")?.url ||
             "/images/campaigns/default.jpg",
           image_url:
-            campaign.images.find((img: any) => img.type === "THUMBNAIL")?.url ||
-            campaign.images.find((img: any) => img.type === "HEADER")?.url ||
-            campaign.images.find((img: any) => img.type === "MAIN")?.url ||
+            campaign.images.find((img: unknown) => img.type === "THUMBNAIL")?.url ||
+            campaign.images.find((img: unknown) => img.type === "HEADER")?.url ||
+            campaign.images.find((img: unknown) => img.type === "MAIN")?.url ||
             "/images/campaigns/default.jpg",
           tags: campaign.hashtags,
           status: campaign.status.toLowerCase(),
@@ -215,7 +216,7 @@ export async function GET(request: NextRequest) {
       headers: { "Content-Type": "application/json" },
     });
   } catch (error) {
-    console.error("Campaigns GET error:", error);
+    logger.error("Campaigns GET error:", error);
     const errorResponse = ApiResponseService.internalError();
     return new Response(JSON.stringify(errorResponse), {
       status: 500,
@@ -336,7 +337,7 @@ export async function POST(request: NextRequest) {
       headers: { "Content-Type": "application/json" },
     });
   } catch (error) {
-    console.error("Campaigns POST error:", error);
+    logger.error("Campaigns POST error:", error);
     const errorResponse = ApiResponseService.internalError();
     return new Response(JSON.stringify(errorResponse), {
       status: 500,

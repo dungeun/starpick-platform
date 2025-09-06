@@ -187,14 +187,14 @@ export class SecurityUtils {
     maxDepth: number = 10,
   ): {
     isValid: boolean;
-    parsed?: any;
+    parsed?: unknown;
     error?: string;
   } {
     try {
       const parsed = JSON.parse(input);
 
       // Check depth
-      const checkDepth = (obj: any, depth: number = 0): boolean => {
+      const checkDepth = (obj: unknown, depth: number = 0): boolean => {
         if (depth > maxDepth) return false;
         if (typeof obj === "object" && obj !== null) {
           return Object.values(obj).every((value) =>
@@ -216,7 +216,7 @@ export class SecurityUtils {
 }
 
 // Security middleware for API routes
-export function securityMiddleware(req: any, res: any, next: any) {
+export function securityMiddleware(req: Request, res: Response, next: unknown) {
   // Add security headers
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");

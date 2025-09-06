@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // API 라우트를 동적으로 설정 (정적 생성 방지)
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -194,7 +195,7 @@ export async function GET(request: NextRequest) {
       recentApplications,
     });
   } catch (error) {
-    console.error("비즈니스 통계 조회 오류:", error);
+    logger.error("비즈니스 통계 조회 오류:", error);
     return NextResponse.json(
       { error: "통계를 불러오는데 실패했습니다." },
       { status: 500 },

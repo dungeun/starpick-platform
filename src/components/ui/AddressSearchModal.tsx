@@ -3,10 +3,11 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 
+import { logger } from '../../lib/logger/production-logger';
 interface AddressSearchModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onComplete: (data: any) => void;
+  onComplete: (data: unknown) => void;
 }
 
 export default function AddressSearchModal({
@@ -22,23 +23,23 @@ export default function AddressSearchModal({
 
     // 모달이 열릴 때 우편번호 서비스 초기화
     const initPostcode = () => {
-      if (!(window as any).daum || !(window as any).daum.Postcode) {
-        console.error("카카오 우편번호 API가 로드되지 않았습니다.");
+      if (!(window as unknown).daum || !(window as unknown).daum.Postcode) {
+        logger.error("카카오 우편번호 API가 로드되지 않았습니다.");
         return;
       }
 
       if (postcodeRef.current && !postcodeInstanceRef.current) {
-        postcodeInstanceRef.current = new (window as any).daum.Postcode({
-          oncomplete: function (data: any) {
+        postcodeInstanceRef.current = new (window as unknown).daum.Postcode({
+          oncomplete: function (data: unknown) {
             onComplete(data);
             onClose();
           },
-          onclose: function (state: any) {
+          onclose: function (state: unknown) {
             if (state === "FORCE_CLOSE") {
               onClose();
             }
           },
-          onresize: function (size: any) {
+          onresize: function (size: unknown) {
             // 모달 내에서 크기 조정 시 처리
           },
           width: "100%",
@@ -60,7 +61,7 @@ export default function AddressSearchModal({
         try {
           postcodeInstanceRef.current = null;
         } catch (e) {
-          console.warn("우편번호 서비스 정리 중 오류:", e);
+          logger.warn("우편번호 서비스 정리 중 오류:", e);
         }
       }
     };

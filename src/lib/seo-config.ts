@@ -1,5 +1,4 @@
-import { prisma } from "@/lib/db/prisma";
-
+import { serviceConfig } from "@/config/service.config";
 export interface SeoConfig {
   title: string;
   description: string;
@@ -28,72 +27,40 @@ export interface MetadataConfig {
 }
 
 const defaultSeo: SeoConfig = {
-  title: "LinkPick - 인플루언서 마케팅 플랫폼",
-  description: "브랜드와 인플루언서를 연결하는 혁신적인 마케팅 플랫폼입니다.",
-  keywords: "인플루언서, 마케팅, 브랜드, 광고, 소셜미디어",
-  author: "LinkPick",
+  title: serviceConfig.text.title,
+  description: serviceConfig.text.description,
+  keywords: serviceConfig.text.keywords,
+  author: serviceConfig.text.shortTitle,
   robots: "index, follow",
-  canonical: "https://linkpick.com",
+  canonical: `https://${serviceConfig.service.domain}`,
 };
 
 const defaultMetadata: MetadataConfig = {
   favicon: "/favicon.svg",
   appleTouchIcon: "/apple-touch-icon.png",
-  ogImage: "/og-image.svg",
-  ogTitle: "LinkPick - 인플루언서 마케팅 플랫폼",
-  ogDescription: "브랜드와 인플루언서를 연결하는 혁신적인 마케팅 플랫폼입니다.",
-  ogUrl: "https://linkpick.com",
-  ogSiteName: "LinkPick",
+  ogImage: "/og-image.png",
+  ogTitle: serviceConfig.text.title,
+  ogDescription: serviceConfig.text.description,
+  ogUrl: `https://${serviceConfig.service.domain}`,
+  ogSiteName: serviceConfig.text.shortTitle,
   ogType: "website",
   ogLocale: "ko_KR",
   twitterCard: "summary_large_image",
-  twitterSite: "@linkpick",
-  twitterCreator: "@linkpick",
-  twitterImage: "/og-image.svg",
+  twitterSite: "@starpick_kr",
+  twitterCreator: "@starpick_kr",
+  twitterImage: "/og-image.png",
   themeColor: "#3B82F6",
   msapplicationTileColor: "#3B82F6",
 };
 
 export async function getSeoConfig(): Promise<SeoConfig> {
-  try {
-    const config = await prisma.siteConfig.findUnique({
-      where: { key: "seo" },
-    });
-
-    if (config) {
-      try {
-        return { ...defaultSeo, ...JSON.parse(config.value) };
-      } catch (e) {
-        return defaultSeo;
-      }
-    }
-
-    return defaultSeo;
-  } catch (error) {
-    console.error("Error fetching SEO config:", error);
-    return defaultSeo;
-  }
+  // StarPick은 serviceConfig에서 SEO 정보를 가져옵니다
+  return defaultSeo;
 }
 
 export async function getMetadataConfig(): Promise<MetadataConfig> {
-  try {
-    const config = await prisma.siteConfig.findUnique({
-      where: { key: "metadata" },
-    });
-
-    if (config) {
-      try {
-        return { ...defaultMetadata, ...JSON.parse(config.value) };
-      } catch (e) {
-        return defaultMetadata;
-      }
-    }
-
-    return defaultMetadata;
-  } catch (error) {
-    console.error("Error fetching metadata config:", error);
-    return defaultMetadata;
-  }
+  // StarPick은 serviceConfig에서 메타데이터 정보를 가져옵니다
+  return defaultMetadata;
 }
 
 export async function getFullSeoConfig() {

@@ -6,6 +6,7 @@ import { getSeoConfig } from "@/lib/seo-config";
 import { prisma } from "@/lib/db/prisma";
 import type { Metadata } from "next";
 
+import { logger } from '../lib/logger/production-logger';
 // 검색엔진 수준 최적화: 정적 생성 + ISR (10분마다 갱신)
 export const revalidate = 600;
 
@@ -28,12 +29,12 @@ export default async function PageBackupCampaigns() {
   const preloadedData = await preloadHomePageData();
 
   // 백업 호환성을 위해 source 프로퍼티 추가
-  const metadata = preloadedData.metadata as any;
+  const metadata = preloadedData.metadata as unknown;
   if (!metadata.source) {
     metadata.source = metadata.cached ? "cache" : "database";
   }
 
-  console.log(
+  logger.info(
     `Page loaded in ${Date.now() - startTime}ms, cached: ${preloadedData.metadata.cached}`,
   );
 
@@ -45,7 +46,7 @@ export default async function PageBackupCampaigns() {
       initialLanguagePacks={preloadedData.languagePacks}
       initialCampaigns={preloadedData.campaigns}
       initialCategoryStats={preloadedData.categoryStats}
-      preloadMetadata={preloadedData.metadata as any}
+      preloadMetadata={preloadedData.metadata as unknown}
     />
   );
 }
@@ -106,7 +107,7 @@ export async function generateMetadata(): Promise<Metadata> {
       },
     };
   } catch (error) {
-    console.error("Error generating metadata:", error);
+    logger.error("Error generating metadata:", error);
 
     // 폴백 메타데이터
     return {

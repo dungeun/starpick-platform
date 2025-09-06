@@ -1,8 +1,13 @@
+import { logger } from '../../../../../lib/logger/production-logger';
 import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/db/prisma";
+import {
+  CampaignDataMapper,
+  RawCampaignFromDB,
+} from "@/types/campaign-unified";
 
 // Dynamic route configuration
 export const dynamic = "force-dynamic";
-import { prisma } from "@/lib/db/prisma";
 
 // Dynamic route configuration
 // GET /api/categories/[slug]/campaigns - 카테고리별 캠페인 목록 조회
@@ -73,12 +78,42 @@ export async function GET(
     const [campaigns, totalCount] = await Promise.all([
       prisma.campaign.findMany({
         where: whereConditions,
-        include: {
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          budget: true,
+          startDate: true,
+          endDate: true,
+          maxApplicants: true,
+          thumbnailImageUrl: true,
+          imageUrl: true,
+          platform: true,
+          targetFollowers: true,
+          status: true,
+          viewCount: true,
+          createdAt: true,
+          updatedAt: true,
+          requirements: true,
           business: {
-            select: { name: true },
+            select: {
+              id: true,
+              name: true,
+              businessProfile: {
+                select: {
+                  companyName: true,
+                  businessCategory: true,
+                },
+              },
+            },
+          },
+          _count: {
+            select: {
+              applications: true,
+            },
           },
           categories: {
-            include: {
+            select: {
               category: {
                 select: { name: true, icon: true },
               },
@@ -92,11 +127,51 @@ export async function GET(
       prisma.campaign.count({ where: whereConditions }),
     ]);
 
+    // UnifiedCampaign으로 변환
+    const formattedCampaigns = campaigns.map((campaign) => {
+      const unified = CampaignDataMapper.fromRawDB({
+        id: campaign.id,
+        title: campaign.title,
+        description: campaign.description || "",
+        budget: campaign.budget || 0,
+        startDate: campaign.startDate.toISOString(),
+        endDate: campaign.endDate.toISOString(),
+        applicationDeadline: campaign.endDate.toISOString(),
+        maxApplicants: campaign.maxApplicants || 100,
+        thumbnailImageUrl: campaign.thumbnailImageUrl || campaign.imageUrl,
+        category:
+          campaign.business?.businessProfile?.businessCategory || "기타",
+        platforms: [campaign.platform?.toLowerCase() || "unknown"],
+        requiredFollowers: campaign.targetFollowers || 0,
+        status: campaign.status,
+        viewCount: campaign.viewCount || 0,
+        createdAt: campaign.createdAt.toISOString(),
+        updatedAt: campaign.updatedAt.toISOString(),
+        business: {
+          id: campaign.business?.id || "",
+          name: campaign.business?.name || "",
+          businessProfile: campaign.business?.businessProfile,
+        },
+        _count: {
+          applications: campaign._count.applications,
+        },
+        tags: [],
+        requirements: campaign.requirements,
+        location: "전국",
+      } as RawCampaignFromDB);
+
+      // 카테고리 정보 추가
+      return {
+        ...unified,
+        categories: campaign.categories,
+      };
+    });
+
     const totalPages = Math.ceil(totalCount / limit);
 
     return NextResponse.json({
       success: true,
-      campaigns,
+      campaigns: formattedCampaigns,
       pagination: {
         page,
         limit,
@@ -107,7 +182,7 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error("Error fetching category campaigns:", error);
+    logger.error("Error fetching category campaigns:", error);
     return NextResponse.json(
       { success: false, error: "Failed to fetch campaigns" },
       { status: 500 },

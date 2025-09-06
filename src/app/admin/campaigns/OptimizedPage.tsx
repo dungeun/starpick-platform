@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import debounce from "lodash/debounce";
 
+import { logger } from '../../../lib/logger/production-logger';
 // Dynamic imports for modals and panels - lazy loaded
 const CampaignDetailPanel = dynamic(
   () => import("@/components/admin/CampaignDetailPanel"),
@@ -152,7 +153,7 @@ export default function OptimizedCampaignsPage() {
           setTotalCount(data.pagination.total);
         }
       } catch (error) {
-        console.error("Failed to fetch campaigns:", error);
+        logger.error("Failed to fetch campaigns:", error);
         toast({
           title: "오류",
           description: "캠페인 목록을 불러오는데 실패했습니다.",

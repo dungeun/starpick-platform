@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect, useRef, useCallback, useMemo, memo } from "react";
-// JSON-first: 무한 스크롤 대신 간단한 페이지네이션
+import { useState, useEffect, useCallback, useMemo, memo } from "react";
 import { useRouter } from "next/navigation";
 import { AuthService, User } from "@/lib/auth";
-// JSON-first: UI Config Store 대신 정적 JSON 사용
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -13,7 +11,7 @@ import { logger } from "@/lib/logger";
 import {
   StaticUITexts,
   createTranslationFunction,
-} from "@/lib/cache/json-loader";
+} from "@/types/cache";
 import dynamic from "next/dynamic";
 // Lucide 픽토그램 아이콘 import
 import {
@@ -83,10 +81,19 @@ const ActiveCampaignsSection = dynamic(
   },
 );
 
+const FeaturedAgenciesSection = dynamic(
+  () => import("@/components/home/FeaturedAgenciesSection"),
+  {
+    loading: () => (
+      <div className="h-64 bg-gray-100 rounded-xl animate-pulse" />
+    ),
+    ssr: false,
+  },
+);
+
 import { CriticalCSS } from "@/components/CriticalCSS";
 import Image from "next/image";
 import CampaignCard from "@/components/CampaignCard";
-// JSON-first: Web Worker와 Performance Monitoring 불필요
 
 import {
   BaseCampaign,
@@ -119,7 +126,7 @@ interface Campaign
 }
 
 interface HomePageProps {
-  initialSections: any[]; // JSON-first 섹션 데이터
+  initialSections: any[];
   initialLanguage?: LanguageCode;
   initialLanguagePacks?: Record<string, any>;
   initialCampaigns?: any[];
@@ -146,15 +153,7 @@ function HomePage({
   const [searchTerm, setSearchTerm] = useState("");
   const [currentSlide, setCurrentSlide] = useState(0);
 
-  // JSON-first 섹션 데이터 (이미 언어별로 번역됨)
   const [sections] = useState(() => initialSections || []);
-
-  // 캠페인 관련 상태는 필요시 별도 구현
-  const [loading, setLoading] = useState(false);
-
-  // JSON-first: 더이상 복잡한 처리가 필요없음
-
-  // JSON-first: Web Worker 처리 불필요
 
   // 언어팩 사용
   const { t: contextT, currentLanguage } = useLanguage();
@@ -166,19 +165,9 @@ function HomePage({
     return staticUITexts;
   };
 
-  // 통합 번역 함수 - JSON 정적 텍스트 우선, 동적 컨텐츠는 contextT 사용
+  // 한국어 번역 함수
   const t = (key: string, fallback?: string): string => {
-    const currentLang = currentLanguage || initialLanguage;
-    // 언어 코드 변환: 'ja' -> 'jp'
-    const normalizedLang: LanguageCode =
-      (currentLang as string) === "ja"
-        ? "jp"
-        : (currentLang as string) === "jp"
-          ? "jp"
-          : (currentLang as string) === "en"
-            ? "en"
-            : "ko";
-    const staticTexts = getStaticTexts(normalizedLang);
+    const staticTexts = getStaticTexts("ko");
 
     // 정적 UI 텍스트에서 먼저 찾기
     if (staticTexts) {
@@ -205,27 +194,10 @@ function HomePage({
       return textObj;
     }
 
-    // 현재 언어 확인
-    const currentLang = currentLanguage || initialLanguage || "ko";
-    const normalizedLang: LanguageCode =
-      (currentLang as string) === "ja"
-        ? "jp"
-        : (currentLang as string) === "jp"
-          ? "jp"
-          : (currentLang as string) === "en"
-            ? "en"
-            : "ko";
-
-    // 현재 선택된 언어로 먼저 시도
-    if (textObj[normalizedLang]) {
-      return textObj[normalizedLang];
-    }
-
-    // 없으면 한국어 → 영어 → 일본어 순으로 폴백
-    return textObj.ko || textObj.en || textObj.jp || fallback || "";
+    // 한국어만 사용
+    return textObj.ko || fallback || "";
   };
 
-  // JSON-first: 모든 데이터가 이미 준비됨, UI Config Store 불필요
 
   // Lucide 아이콘 맵핑
   const lucideIcons = useMemo(
@@ -331,12 +303,6 @@ function HomePage({
     [lucideIcons, defaultCategoryIcons],
   );
 
-  // JSON-first: 캠페인 로딩 관련 상태 제거 (필요시 별도 구현)
-  // const [campaigns, setCampaigns] = useState<Campaign[]>([])
-  // const [cursor, setCursor] = useState<string | null>(null)
-  // const [hasMore, setHasMore] = useState(true)
-
-  // Sections are now preloaded with language data - no need for loadSections function
 
   useEffect(() => {
     // 로그인 상태 확인
@@ -371,7 +337,6 @@ function HomePage({
     [searchTerm, router],
   );
 
-  // JSON-first: 섹션 데이터가 이미 언어별로 번역되어 제공됨
 
   return (
     <>
@@ -379,7 +344,7 @@ function HomePage({
       <Header />
       <div className="min-h-screen bg-white main-content">
         <main className="container mx-auto px-6 py-8">
-          {/* JSON-first 섹션 렌더링 (이미 언어별로 번역된 데이터) */}
+          {/* 섹션 렌더링 */}
           {sections.length > 0 ? (
             sections.map((section) => {
               switch (section.type) {
@@ -887,9 +852,10 @@ function HomePage({
                       <h2 className="text-2xl font-bold mb-6">
                         {getLocalizedText(section.data?.title)}
                       </h2>
-                      <div className="text-center py-8 text-gray-500">
-                        추천 섹션 (임시)
-                      </div>
+                      <RecommendedSection
+                        key={section.id}
+                        data={section.data}
+                      />
                     </div>
                   );
                 case "activeCampaigns":
@@ -902,15 +868,19 @@ function HomePage({
                     />
                   ) : null;
 
+                case "agencies":
+                case "featured-agencies":
+                  return section.data ? (
+                    <FeaturedAgenciesSection
+                      key={section.id}
+                      data={section.data}
+                    />
+                  ) : null;
+
                 default:
                   return null;
               }
             })
-          ) : // 폴백 UI - JSON 데이터가 없을 때
-          loading ? (
-            <div className="text-center py-16">
-              <p className="text-gray-500">콘텐츠를 불러오는 중입니다...</p>
-            </div>
           ) : (
             <div className="text-center py-16">
               <p className="text-gray-500">표시할 콘텐츠가 없습니다.</p>

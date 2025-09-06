@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/hooks/useAuth";
 
+import { logger } from '../../lib/logger/production-logger';
 interface Template {
   id: string;
   name: string;
@@ -51,7 +52,7 @@ export default function TemplatesPage() {
         setTemplates(data.templates || []);
       }
     } catch (error) {
-      console.error("템플릿 불러오기 오류:", error);
+      logger.error("템플릿 불러오기 오류:", error);
     } finally {
       setLoading(false);
     }
@@ -94,7 +95,7 @@ export default function TemplatesPage() {
         alert(error.error || "작업에 실패했습니다.");
       }
     } catch (error) {
-      console.error("템플릿 저장 오류:", error);
+      logger.error("템플릿 저장 오류:", error);
       alert("템플릿 저장 중 오류가 발생했습니다.");
     }
   };
@@ -129,7 +130,7 @@ export default function TemplatesPage() {
         alert(error.error || "삭제에 실패했습니다.");
       }
     } catch (error) {
-      console.error("템플릿 삭제 오류:", error);
+      logger.error("템플릿 삭제 오류:", error);
       alert("템플릿 삭제 중 오류가 발생했습니다.");
     }
   };

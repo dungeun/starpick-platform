@@ -5,6 +5,7 @@
 
 import { UnifiedCache } from "../cache/unified-cache.service";
 
+import { logger } from '../logger/production-logger';
 export interface InvalidationEvent {
   type: "create" | "update" | "delete";
   entity:
@@ -19,7 +20,7 @@ export interface InvalidationEvent {
     type: string;
     id: string;
   }[];
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export class CacheInvalidationService {
@@ -27,7 +28,7 @@ export class CacheInvalidationService {
    * 메인 무효화 메소드
    */
   static async invalidate(event: InvalidationEvent) {
-    console.log("Cache invalidation:", event);
+    logger.info("Cache invalidation:", event);
 
     try {
       switch (event.entity) {
@@ -50,7 +51,7 @@ export class CacheInvalidationService {
           await this.invalidateCategoryCache(event);
           break;
         default:
-          console.warn(
+          logger.warn(
             "Unknown entity type for cache invalidation:",
             event.entity,
           );
@@ -61,13 +62,13 @@ export class CacheInvalidationService {
         for (const related of event.relatedEntities) {
           await this.invalidate({
             type: event.type,
-            entity: related.type as any,
+            entity: related.type as unknown,
             entityId: related.id,
           });
         }
       }
     } catch (error) {
-      console.error("Cache invalidation failed:", error, event);
+      logger.error("Cache invalidation failed:", error, event);
       // 캐시 무효화 실패는 시스템 동작을 막지 않음
     }
   }
@@ -108,7 +109,7 @@ export class CacheInvalidationService {
       await UnifiedCache.campaigns.invalidatePattern("hashtag_search:*");
     }
 
-    console.log(`Campaign cache invalidated: ${type} ${entityId}`);
+    logger.info(`Campaign cache invalidated: ${type} ${entityId}`);
   }
 
   /**
@@ -138,7 +139,7 @@ export class CacheInvalidationService {
       await UnifiedCache.campaigns.invalidatePattern(`business:${entityId}:*`);
     }
 
-    console.log(`User cache invalidated: ${type} ${entityId}`);
+    logger.info(`User cache invalidated: ${type} ${entityId}`);
   }
 
   /**
@@ -169,7 +170,7 @@ export class CacheInvalidationService {
     // 4. 관리자 통계 캐시 무효화
     await UnifiedCache.admin.flush();
 
-    console.log(`Application cache invalidated: ${type} ${entityId}`);
+    logger.info(`Application cache invalidated: ${type} ${entityId}`);
   }
 
   /**
@@ -191,7 +192,7 @@ export class CacheInvalidationService {
       });
     }
 
-    console.log(`Content cache invalidated: ${type} ${entityId}`);
+    logger.info(`Content cache invalidated: ${type} ${entityId}`);
   }
 
   /**
@@ -222,7 +223,7 @@ export class CacheInvalidationService {
     // 4. 관리자 통계 캐시 무효화
     await UnifiedCache.admin.flush();
 
-    console.log(`Payment cache invalidated: ${type} ${entityId}`);
+    logger.info(`Payment cache invalidated: ${type} ${entityId}`);
   }
 
   /**
@@ -240,7 +241,7 @@ export class CacheInvalidationService {
     // 3. 관리자 통계 캐시 무효화
     await UnifiedCache.admin.flush();
 
-    console.log(`Category cache invalidated: ${type} ${entityId}`);
+    logger.info(`Category cache invalidated: ${type} ${entityId}`);
   }
 
   /**
@@ -272,7 +273,7 @@ export class CacheInvalidationService {
       // 매핑이 없으면 전체 무효화
       return this.invalidate({
         type: "update",
-        entity: entity as any,
+        entity: entity as unknown,
         entityId,
       });
     }
@@ -313,7 +314,7 @@ export class CacheInvalidationService {
           cacheNamespace = UnifiedCache.responses;
           break;
         default:
-          console.warn(`Unknown cache namespace: ${namespace}`);
+          logger.warn(`Unknown cache namespace: ${namespace}`);
           continue;
       }
 
@@ -324,7 +325,7 @@ export class CacheInvalidationService {
       }
     }
 
-    console.log(
+    logger.info(
       `Smart cache invalidation: ${entity}:${entityId} fields:${changedFields.join(",")} caches:${Array.from(cachesToInvalidate).join(",")}`,
     );
   }
@@ -333,7 +334,7 @@ export class CacheInvalidationService {
    * 전체 캐시 무효화 (비상시 사용)
    */
   static async invalidateAll() {
-    console.log("Invalidating all caches");
+    logger.info("Invalidating all caches");
 
     await Promise.all([
       UnifiedCache.campaigns.flush(),
@@ -345,7 +346,7 @@ export class CacheInvalidationService {
       UnifiedCache.admin.flush(),
     ]);
 
-    console.log("All caches invalidated");
+    logger.info("All caches invalidated");
   }
 
   /**
@@ -361,7 +362,7 @@ export class CacheInvalidationService {
       | "payment"
       | "category",
     entityId: string,
-    metadata?: Record<string, any>,
+    metadata?: Record<string, unknown>,
   ): InvalidationEvent {
     return {
       type,
@@ -375,7 +376,7 @@ export class CacheInvalidationService {
    * 배치 무효화 - 여러 이벤트를 한 번에 처리
    */
   static async batchInvalidate(events: InvalidationEvent[]) {
-    console.log(`Batch cache invalidation: ${events.length} events`);
+    logger.info(`Batch cache invalidation: ${events.length} events`);
 
     // 중복 제거를 위한 Set 사용
     const uniqueInvalidations = new Set<string>();
@@ -388,7 +389,7 @@ export class CacheInvalidationService {
       }
     }
 
-    console.log(
+    logger.info(
       `Batch cache invalidation completed: ${uniqueInvalidations.size} unique invalidations`,
     );
   }

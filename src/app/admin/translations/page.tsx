@@ -13,6 +13,7 @@ import {
 import { adminApi } from "@/lib/admin-api";
 import AdminLayout from "@/components/admin/AdminLayout";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface TranslationType {
   id: string;
   type: "campaign" | "post" | "menu";
@@ -123,7 +124,7 @@ export default function TranslationManagementPage() {
         }
       }
     } catch (error) {
-      console.error("번역 데이터 로드 실패:", error);
+      logger.error("번역 데이터 로드 실패:", error);
     } finally {
       setLoading(false);
     }
@@ -144,7 +145,7 @@ export default function TranslationManagementPage() {
         setApiStatus("unavailable");
       }
     } catch (error) {
-      console.error("API 상태 확인 실패:", error);
+      logger.error("API 상태 확인 실패:", error);
       setApiStatus("unavailable");
     }
   };
@@ -170,7 +171,7 @@ export default function TranslationManagementPage() {
         setTranslations(allTranslations);
       } else {
         const filtered = allTranslations.filter(
-          (item: any) => item.category === selectedCategory,
+          (item: unknown) => item.category === selectedCategory,
         );
         setTranslations(filtered);
       }
@@ -199,7 +200,7 @@ export default function TranslationManagementPage() {
         });
       }
     } catch (error) {
-      console.error("API 설정 불러오기 실패:", error);
+      logger.error("API 설정 불러오기 실패:", error);
     }
   };
 
@@ -237,12 +238,12 @@ export default function TranslationManagementPage() {
         setApiStatus("unavailable");
       }
     } catch (error) {
-      console.error("API 키 테스트 오류:", error);
+      logger.error("API 키 테스트 오류:", error);
 
       let errorMessage = "네트워크 오류로 API 키 테스트에 실패했습니다.";
 
       if (error instanceof Error) {
-        console.error("상세 오류:", {
+        logger.error("상세 오류:", {
           message: error.message,
           stack: error.stack,
           name: error.name,
@@ -296,7 +297,7 @@ export default function TranslationManagementPage() {
         alert("설정 저장 실패: " + (errorData.error || "알 수 없는 오류"));
       }
     } catch (error) {
-      console.error("설정 저장 오류:", error);
+      logger.error("설정 저장 오류:", error);
       alert("네트워크 오류로 설정 저장에 실패했습니다.");
     } finally {
       setSaving(false);
@@ -354,7 +355,7 @@ export default function TranslationManagementPage() {
         alert(errorData.error || "번역 요청에 실패했습니다.");
       }
     } catch (error) {
-      console.error("자동 번역 실패:", error);
+      logger.error("자동 번역 실패:", error);
       alert("네트워크 오류로 번역에 실패했습니다.");
     } finally {
       setAutoTranslating(null);
@@ -388,7 +389,7 @@ export default function TranslationManagementPage() {
         loadTranslations();
       }
     } catch (error) {
-      console.error("번역 저장 실패:", error);
+      logger.error("번역 저장 실패:", error);
     }
   };
 
@@ -443,7 +444,7 @@ export default function TranslationManagementPage() {
         alert(errorData.error || "일괄 번역 요청에 실패했습니다.");
       }
     } catch (error) {
-      console.error("일괄 번역 실패:", error);
+      logger.error("일괄 번역 실패:", error);
       alert("네트워크 오류로 일괄 번역에 실패했습니다.");
     } finally {
       setLoading(false);

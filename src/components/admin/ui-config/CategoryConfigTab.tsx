@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useLanguage } from "@/hooks/useLanguage";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface Category {
   id: string;
   name: string;
@@ -171,7 +172,7 @@ function MainCategoryItem({
         onReload();
       }
     } catch (error) {
-      console.error("Error adding subcategory:", error);
+      logger.error("Error adding subcategory:", error);
     }
   };
 
@@ -191,7 +192,7 @@ function MainCategoryItem({
         onReload();
       }
     } catch (error) {
-      console.error("Error updating subcategory:", error);
+      logger.error("Error updating subcategory:", error);
     }
   };
 
@@ -212,7 +213,7 @@ function MainCategoryItem({
         alert(error.error || "삭제 실패");
       }
     } catch (error) {
-      console.error("Error deleting subcategory:", error);
+      logger.error("Error deleting subcategory:", error);
     }
   };
 
@@ -228,7 +229,7 @@ function MainCategoryItem({
         onReload();
       }
     } catch (error) {
-      console.error("Error toggling active:", error);
+      logger.error("Error toggling active:", error);
     }
   };
 
@@ -382,7 +383,7 @@ export function CategoryConfigTab() {
         setCategories(mainCategories);
       }
     } catch (error) {
-      console.error("Error fetching categories:", error);
+      logger.error("Error fetching categories:", error);
     } finally {
       setLoading(false);
     }

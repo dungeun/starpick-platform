@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { AuthService } from "@/lib/auth";
 
+import { logger } from '../../lib/logger/production-logger';
 interface Post {
   id: string;
   title: string;
@@ -176,7 +177,7 @@ export default function CommunityPage() {
         setTotalPages(data.pagination.totalPages);
       }
     } catch (error) {
-      console.error("Error fetching posts:", error);
+      logger.error("Error fetching posts:", error);
     } finally {
       setLoading(false);
     }
@@ -191,7 +192,7 @@ export default function CommunityPage() {
         setPopularPosts(data.posts);
       }
     } catch (error) {
-      console.error("Error fetching popular posts:", error);
+      logger.error("Error fetching popular posts:", error);
     }
   };
 

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { logger } from '../../../lib/logger/production-logger';
 import {
   User,
   Camera,
@@ -183,7 +184,7 @@ export default function ProfileEditPage() {
       // 성공 메시지 표시
       alert("프로필이 성공적으로 업데이트되었습니다.");
     } catch (error) {
-      console.error("프로필 저장 실패:", error);
+      logger.error("프로필 저장 실패:", error);
     } finally {
       setSaving(false);
     }

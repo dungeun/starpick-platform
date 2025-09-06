@@ -1,3 +1,5 @@
+import { logger } from './logger/production-logger';
+
 /**
  * 관리자 페이지 전용 API 클라이언트
  * Authorization 헤더가 자동으로 포함되는 fetch 래퍼
@@ -33,9 +35,9 @@ export async function adminFetch(
 ): Promise<Response> {
   const token = getAuthToken();
 
-  console.log("[adminFetch] Token found:", !!token);
+  logger.info("[adminFetch] Token found:", !!token);
   if (token) {
-    console.log("[adminFetch] Token prefix:", token.substring(0, 20) + "...");
+    logger.info("[adminFetch] Token prefix:", token.substring(0, 20) + "...");
   }
 
   const headers = new Headers(options.headers);

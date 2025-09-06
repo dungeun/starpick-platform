@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { authService } from "@/lib/auth/services";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 import {
   headerManager,
   MenuUpdateData,

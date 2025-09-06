@@ -14,14 +14,14 @@ export interface StandardApiResponse<T = any> {
 export interface ApiError {
   code: string;
   message: string;
-  details?: any;
+  details?: unknown;
   field?: string; // 특정 필드 에러인 경우
 }
 
 export interface ResponseMeta {
   pagination?: PaginationMeta;
   total?: number;
-  filters?: Record<string, any>;
+  filters?: Record<string, unknown>;
   sort?: SortMeta;
   cache?: CacheMeta;
 }
@@ -158,7 +158,7 @@ export class ApiResponseService {
   static error(
     code: string,
     message: string,
-    details?: any,
+    details?: unknown,
     field?: string,
   ): StandardApiResponse {
     return {
@@ -181,7 +181,7 @@ export class ApiResponseService {
     page: number,
     limit: number,
     total: number,
-    filters?: Record<string, any>,
+    filters?: Record<string, unknown>,
     sort?: SortMeta,
   ): StandardApiResponse<T[]> {
     const totalPages = Math.ceil(total / limit);
@@ -225,7 +225,7 @@ export class ApiResponseService {
   /**
    * 캠페인 데이터를 표준 형식으로 변환
    */
-  static transformCampaign(campaign: any): StandardCampaignResponse {
+  static transformCampaign(campaign: unknown): StandardCampaignResponse {
     return {
       id: campaign.id,
       title: campaign.title,
@@ -239,14 +239,14 @@ export class ApiResponseService {
       applicationEndDate: campaign.applicationEndDate?.toISOString(),
       maxApplicants: campaign.maxApplicants,
 
-      hashtags: campaign.campaignHashtags?.map((h: any) => h.hashtag) || [],
+      hashtags: campaign.campaignHashtags?.map((h: unknown) => h.hashtag) || [],
       platforms:
-        campaign.campaignPlatforms?.map((p: any) => ({
+        campaign.campaignPlatforms?.map((p: unknown) => ({
           platform: p.platform,
           isPrimary: p.isPrimary,
         })) || [],
       images:
-        campaign.campaignImages?.map((img: any) => ({
+        campaign.campaignImages?.map((img: unknown) => ({
           url: img.imageUrl,
           type: img.type,
           order: img.order,
@@ -254,7 +254,7 @@ export class ApiResponseService {
           caption: img.caption,
         })) || [],
       keywords:
-        campaign.campaignKeywords?.map((k: any) => ({
+        campaign.campaignKeywords?.map((k: unknown) => ({
           keyword: k.keyword,
           weight: k.weight,
         })) || [],
@@ -268,7 +268,7 @@ export class ApiResponseService {
       },
 
       categories:
-        campaign.categories?.map((cat: any) => ({
+        campaign.categories?.map((cat: unknown) => ({
           id: cat.category?.id || cat.categoryId,
           name: cat.category?.name || "",
           slug: cat.category?.slug || "",
@@ -293,7 +293,7 @@ export class ApiResponseService {
   /**
    * 사용자 데이터를 표준 형식으로 변환
    */
-  static transformUser(user: any): StandardUserResponse {
+  static transformUser(user: User | null): StandardUserResponse {
     return {
       id: user.id,
       name: user.name,
@@ -312,7 +312,7 @@ export class ApiResponseService {
   /**
    * 사용자 프로필 변환
    */
-  private static transformUserProfile(user: any) {
+  private static transformUserProfile(user: User | null) {
     if (user.type === "INFLUENCER" && user.profile) {
       return {
         bio: user.profile.bio,
@@ -359,7 +359,7 @@ export class ApiResponseService {
   /**
    * 사용자 검증 상태 확인
    */
-  private static getUserVerificationStatus(user: any): boolean {
+  private static getUserVerificationStatus(user: User | null): boolean {
     if (user.type === "INFLUENCER") {
       return user.profile?.isVerified || false;
     }
@@ -372,7 +372,7 @@ export class ApiResponseService {
   /**
    * 캠페인 상태 계산
    */
-  private static computeCampaignStatus(campaign: any): string {
+  private static computeCampaignStatus(campaign: unknown): string {
     const now = new Date();
     const endDate = new Date(campaign.endDate);
     const startDate = new Date(campaign.startDate);
@@ -431,7 +431,7 @@ export class NextApiResponseHelper {
   /**
    * Next.js Response 객체에 표준 응답 전송
    */
-  static send(res: any, response: StandardApiResponse, statusCode?: number) {
+  static send(res: Response, response: StandardApiResponse, statusCode?: number) {
     const status =
       statusCode ||
       (response.success ? 200 : this.getErrorStatusCode(response.error?.code));

@@ -10,6 +10,7 @@ import { prisma } from "@/lib/db/prisma";
 
 import { settlementService } from "@/lib/services/settlement.service";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // 내 정산 목록 조회
 export async function GET(request: NextRequest) {
   try {
@@ -91,7 +92,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("정산 목록 조회 오류:", error);
+    logger.error("정산 목록 조회 오류:", error);
     return NextResponse.json(
       { error: "정산 목록 조회 중 오류가 발생했습니다." },
       { status: 500 },
@@ -146,7 +147,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("정산 요청 오류:", error);
+    logger.error("정산 요청 오류:", error);
     return NextResponse.json(
       { error: "정산 요청 중 오류가 발생했습니다." },
       { status: 500 },

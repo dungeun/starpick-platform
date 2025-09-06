@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import { useAuth } from "@/hooks/useAuth";
 
+import { logger } from '../lib/logger/production-logger';
 interface ProfileData {
   id: string;
   name: string;
@@ -97,13 +98,13 @@ export function UserDataProvider({ children }: { children: React.ReactNode }) {
                 return;
               }
             } catch (e) {
-              console.warn("Failed to parse cached profile:", e);
+              logger.warn("Failed to parse cached profile:", e);
             }
           }
         }
       } catch (e) {
         // 파싱 오류 시 계속 진행
-        console.warn("Failed to parse lastProfileFetch:", e);
+        logger.warn("Failed to parse lastProfileFetch:", e);
       }
     }
 
@@ -162,14 +163,14 @@ export function UserDataProvider({ children }: { children: React.ReactNode }) {
         try {
           localStorage.setItem("cachedProfile", JSON.stringify(data));
         } catch (e) {
-          console.warn("Failed to cache profile data:", e);
+          logger.warn("Failed to cache profile data:", e);
         }
       } else {
         const errorText = await response.text();
         throw new Error(`HTTP ${response.status}: ${errorText}`);
       }
     } catch (err) {
-      console.error("Error fetching profile:", err);
+      logger.error("Error fetching profile:", err as Error);
       const errorMessage =
         err instanceof Error ? err.message : "Failed to fetch profile";
       setError(errorMessage);
@@ -186,10 +187,10 @@ export function UserDataProvider({ children }: { children: React.ReactNode }) {
             cachedData.id === user.id
           ) {
             setProfileData(cachedData);
-            console.info("Using cached profile data due to fetch error");
+            logger.info("Using cached profile data due to fetch error");
           }
         } catch (e) {
-          console.warn("Failed to parse cached profile data:", e);
+          logger.warn("Failed to parse cached profile data:", e);
         }
       }
     } finally {

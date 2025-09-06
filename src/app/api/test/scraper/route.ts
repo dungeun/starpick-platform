@@ -58,7 +58,7 @@ export async function GET(req: NextRequest) {
       });
     }
   } catch (error) {
-    console.error("Scraper test error:", error);
+    // console.error("Scraper test error:", error);
     return NextResponse.json(
       {
         error: "Scraping failed",
@@ -130,7 +130,7 @@ export async function POST(req: NextRequest) {
       message: `Scraped ${summary.platforms.filter((p) => p.success).length} out of ${summary.platforms.length} platforms`,
     });
   } catch (error) {
-    console.error("Batch scraper test error:", error);
+    // console.error("Batch scraper test error:", error);
     return NextResponse.json(
       {
         error: "Batch scraping failed",

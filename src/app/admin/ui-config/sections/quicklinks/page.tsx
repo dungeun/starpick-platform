@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { logger } from '../../../../../lib/logger/production-logger';
 import {
   ArrowLeft,
   Plus,
@@ -51,7 +52,7 @@ export default function QuickLinksSectionEditPage() {
           // JSON 데이터를 Admin 형식으로 변환
           if (quicklinksSection.data?.links) {
             const convertedLinks = quicklinksSection.data.links.map(
-              (link: any) => ({
+              (link: unknown) => ({
                 id: link.id,
                 title: link.title?.ko || link.title || "",
                 titleEn: link.title?.en || "",
@@ -67,10 +68,10 @@ export default function QuickLinksSectionEditPage() {
           setSectionVisible(quicklinksSection.visible !== false);
         }
       } else {
-        console.error("Failed to load section");
+        logger.error("Failed to load section");
       }
     } catch (error) {
-      console.error("Error loading section:", error);
+      logger.error("Error loading section:", error);
       alert("섹션 데이터를 불러오는데 실패했습니다.");
     } finally {
       setLoading(false);
@@ -154,7 +155,7 @@ export default function QuickLinksSectionEditPage() {
       setQuickLinks(translatedLinks);
       alert("번역이 완료되었습니다.");
     } catch (error) {
-      console.error("Translation error:", error);
+      logger.error("Translation error:", error);
       alert("번역 중 오류가 발생했습니다.");
     } finally {
       setTranslating(false);
@@ -212,7 +213,7 @@ export default function QuickLinksSectionEditPage() {
         throw new Error("Save failed");
       }
     } catch (error) {
-      console.error("Error saving section:", error);
+      logger.error("Error saving section:", error);
       alert("저장 중 오류가 발생했습니다.");
     } finally {
       setSaving(false);

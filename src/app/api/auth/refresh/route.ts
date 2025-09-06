@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 import { authService } from "@/lib/auth/services";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // Dynamic route configuration
 export async function POST(request: NextRequest) {
   try {
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest) {
 
     return response;
   } catch (error) {
-    console.error("Token refresh error:", error);
+    logger.error("Token refresh error:", error);
     return NextResponse.json(
       {
         error: error instanceof Error ? error.message : "Token refresh failed",

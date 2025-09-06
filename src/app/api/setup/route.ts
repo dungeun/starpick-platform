@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import bcrypt from "bcryptjs";
 
+import { logger } from '../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -13,7 +14,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    console.log("🌱 Starting production database setup...");
+    logger.info("🌱 Starting production database setup...");
 
     // Create admin user
     const adminPassword = await bcrypt.hash("admin123!@#", 10);
@@ -27,7 +28,7 @@ export async function GET(request: NextRequest) {
         type: "ADMIN",
       },
     });
-    console.log("✅ Admin user created:", admin.email);
+    logger.info("✅ Admin user created:", admin.email);
 
     // Create test business user
     const businessPassword = await bcrypt.hash("business123", 10);
@@ -179,7 +180,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error("❌ Error setting up database:", error);
+    logger.error("❌ Error setting up database:", error as Error);
     return NextResponse.json(
       { error: "Failed to setup database", details: error },
       { status: 500 },

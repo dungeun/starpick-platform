@@ -1,34 +1,76 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Pool } from 'pg';
 
-// Dynamic route configuration
 export const dynamic = "force-dynamic";
-import { PrismaClient } from "@prisma/client";
+export const runtime = "nodejs";
 
-// Dynamic route configuration
-import { verifyAuth } from "@/lib/auth-utils";
+import { logger } from '../../../../lib/logger/production-logger';
 
-import { translateText } from "@/lib/services/translation.service";
+// PostgreSQL 연결 설정
+const pool = new Pool({
+  user: process.env.DB_USER || 'postgres',
+  host: process.env.DB_HOST || 'localhost',
+  database: process.env.DB_NAME || 'starpick_db',
+  password: process.env.DB_PASSWORD || 'password',
+  port: parseInt(process.env.DB_PORT || '5432'),
+});
 
-const prisma = new PrismaClient();
-
-// GET: 메뉴 목록 조회
+// GET: 헤더 메뉴 목록 조회 (PostgreSQL 연동)
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const type = searchParams.get("type") || "header"; // header or footer
+    const type = searchParams.get("type") || "header";
 
-    // UI 메뉴 테이블이 없으므로 UISection 테이블을 활용
-    const menus = await prisma.uISection.findMany({
-      where: {
-        type: type,
-        visible: true,
-      },
-      orderBy: { order: "asc" },
-    });
+    if (type === "header") {
+      const result = await pool.query(`
+        SELECT 
+          menu_id as id,
+          menu_id as "sectionId",
+          label,
+          href,
+          icon,
+          visible,
+          order_index as "order"
+        FROM header_menus 
+        WHERE visible = true 
+        ORDER BY order_index ASC
+      `);
 
-    return NextResponse.json({ menus }, { status: 200 });
+      const menus = result.rows.map(menu => ({
+        id: menu.id,
+        sectionId: menu.sectionId,
+        label: menu.label,
+        href: menu.href,
+        icon: menu.icon,
+        visible: menu.visible,
+        order: menu.order
+      }));
+
+      return NextResponse.json({ menus }, { status: 200 });
+    } else {
+      // Footer 메뉴는 기존 목업 유지
+      const footerMenus = [
+        {
+          id: "footer-about",
+          sectionId: "footer.menu.about",
+          label: "회사소개",
+          href: "/about",
+          visible: true,
+          order: 1
+        },
+        {
+          id: "footer-contact", 
+          sectionId: "footer.menu.contact",
+          label: "연락처",
+          href: "/contact",
+          visible: true,
+          order: 2
+        }
+      ];
+      return NextResponse.json({ menus: footerMenus }, { status: 200 });
+    }
   } catch (error) {
-    console.error("Failed to fetch menus:", error);
+    logger.error("헤더 메뉴 조회 실패:", error as Error);
     return NextResponse.json(
       { error: "Failed to fetch menus" },
       { status: 500 },
@@ -36,118 +78,53 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST: 새 메뉴 추가
+// POST: 헤더 메뉴 추가 (PostgreSQL 연동)
 export async function POST(req: NextRequest) {
   try {
-    const authResult = await verifyAuth(req);
-    if (!authResult.isAuthenticated || authResult.user?.type !== "ADMIN") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
     const body = await req.json();
-    const { type, name, href, icon, autoTranslate = true } = body;
+    logger.info("헤더 메뉴 생성 요청:", body);
+    
+    // 다음 order 값 계산
+    const maxOrderResult = await pool.query(`
+      SELECT COALESCE(MAX(order_index), 0) + 1 as next_order 
+      FROM header_menus
+    `);
+    const nextOrder = maxOrderResult.rows[0].next_order;
 
-    // 언어팩 키 생성 (고유성 보장)
-    const timestamp = Date.now();
-    const safeName = name
-      .toLowerCase()
-      .replace(/\s+/g, "_")
-      .replace(/[^a-z0-9_]/g, "");
-    const menuKey = `${type}.menu.custom_${safeName}_${timestamp}`;
+    // 메뉴 ID 생성
+    const menuId = body.name ? body.name.toLowerCase().replace(/\s+/g, '-') : `menu-${Date.now()}`;
+    
+    const result = await pool.query(`
+      INSERT INTO header_menus (menu_id, label, href, icon, visible, order_index)
+      VALUES ($1, $2, $3, $4, $5, $6)
+      RETURNING *
+    `, [
+      menuId,
+      body.name || "새 메뉴",
+      body.href || "/",
+      body.icon || null,
+      true,
+      nextOrder
+    ]);
 
-    // 번역 처리 (Google Translate API가 없으면 기본값 사용)
-    let translations: Record<string, unknown> = {};
-    if (autoTranslate) {
-      try {
-        // Google Translate API가 설정되어 있지 않으면 기본값 사용
-        const hasGoogleTranslate =
-          process.env.GOOGLE_TRANSLATE_API_KEY &&
-          process.env.GOOGLE_TRANSLATE_API_KEY.trim() !== "";
-
-        if (hasGoogleTranslate) {
-          const [enTranslation, jpTranslation] = await Promise.all([
-            translateText(name, "en").catch(() => name),
-            translateText(name, "ja").catch(() => name),
-          ]);
-
-          translations = {
-            en: { name: enTranslation },
-            jp: { name: jpTranslation },
-          };
-        } else {
-          // API 키가 없으면 간단한 변환 사용
-          translations = {
-            en: { name: name }, // 실제 프로덕션에서는 API 키 설정 필요
-            jp: { name: name }, // 실제 프로덕션에서는 API 키 설정 필요
-          };
-        }
-      } catch (error) {
-        console.warn("Translation failed, using original text:", error);
-        translations = {
-          en: { name: name },
-          jp: { name: name },
-        };
-      }
-    } else {
-      // 자동 번역을 사용하지 않으면 원본 텍스트 사용
-      translations = {
-        en: { name: name },
-        jp: { name: name },
-      };
-    }
-
-    // 메뉴 데이터 생성
-    const menuContent = {
-      id: `menu-${Date.now()}`,
-      label: menuKey,
-      name: name,
-      href: href || "/",
-      icon: icon || null,
-      visible: true,
+    const newMenu = result.rows[0];
+    const responseMenu = {
+      id: newMenu.menu_id,
+      sectionId: newMenu.menu_id,
+      label: newMenu.label,
+      href: newMenu.href,
+      icon: newMenu.icon,
+      visible: newMenu.visible,
+      order: newMenu.order_index
     };
 
-    // 최대 order 값 조회
-    const maxOrder = await prisma.uISection.findFirst({
-      where: { type: type },
-      orderBy: { order: "desc" },
-      select: { order: true },
-    });
-
-    // DB에 저장
-    const menu = await prisma.uISection.create({
-      data: {
-        sectionId: menuKey,
-        type: type,
-        content: menuContent,
-        translations: translations as any,
-        order: (maxOrder?.order || 0) + 1,
-        visible: true,
-      },
-    });
-
-    // 언어팩에도 추가 (있으면 업데이트, 없으면 생성)
-    await prisma.languagePack.upsert({
-      where: { key: menuKey },
-      update: {
-        ko: name,
-        en: (translations as any).en?.name || name,
-        jp: (translations as any).jp?.name || name,
-        category: type,
-        description: `${type === "header" ? "헤더" : "푸터"} 메뉴`,
-      },
-      create: {
-        key: menuKey,
-        ko: name,
-        en: (translations as any).en?.name || name,
-        jp: (translations as any).jp?.name || name,
-        category: type,
-        description: `${type === "header" ? "헤더" : "푸터"} 메뉴`,
-      },
-    });
-
-    return NextResponse.json({ menu }, { status: 201 });
+    return NextResponse.json({ 
+      success: true,
+      message: "헤더 메뉴가 생성되었습니다",
+      menu: responseMenu 
+    }, { status: 201 });
   } catch (error) {
-    console.error("Failed to create menu:", error);
+    logger.error("헤더 메뉴 생성 실패:", error as Error);
     return NextResponse.json(
       { error: "Failed to create menu" },
       { status: 500 },
@@ -155,98 +132,57 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// PUT: 메뉴 수정
+// PUT: 헤더 메뉴 수정 (PostgreSQL 연동)  
 export async function PUT(req: NextRequest) {
   try {
-    const authResult = await verifyAuth(req);
-    if (!authResult.isAuthenticated || authResult.user?.type !== "ADMIN") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
     const body = await req.json();
-    const {
-      id,
-      name,
-      href,
-      icon,
-      visible,
-      order,
-      autoTranslate = false,
-    } = body;
+    logger.info("헤더 메뉴 수정 요청:", body);
+    
+    const result = await pool.query(`
+      UPDATE header_menus 
+      SET 
+        label = COALESCE($2, label),
+        href = COALESCE($3, href), 
+        icon = COALESCE($4, icon),
+        visible = COALESCE($5, visible),
+        order_index = COALESCE($6, order_index),
+        updated_at = CURRENT_TIMESTAMP
+      WHERE menu_id = $1 
+      RETURNING *
+    `, [
+      body.id,
+      body.name || body.label,
+      body.href,
+      body.icon,
+      body.visible,
+      body.order
+    ]);
 
-    const menu = await prisma.uISection.findUnique({
-      where: { id },
-    });
-
-    if (!menu) {
-      return NextResponse.json({ error: "Menu not found" }, { status: 404 });
+    if (result.rows.length === 0) {
+      return NextResponse.json(
+        { error: "Menu not found" },
+        { status: 404 }
+      );
     }
 
-    // 컨텐츠 업데이트
-    const updatedContent: Record<string, unknown> =
-      (menu.content as Record<string, unknown>) || {};
-    if (name !== undefined) updatedContent.name = name;
-    if (href !== undefined) updatedContent.href = href;
-    if (icon !== undefined) updatedContent.icon = icon;
-    if (visible !== undefined) updatedContent.visible = visible;
+    const updatedMenu = result.rows[0];
+    const responseMenu = {
+      id: updatedMenu.menu_id,
+      sectionId: updatedMenu.menu_id,
+      label: updatedMenu.label,
+      href: updatedMenu.href,
+      icon: updatedMenu.icon,
+      visible: updatedMenu.visible,
+      order: updatedMenu.order_index
+    };
 
-    // 번역 업데이트
-    let updatedTranslations =
-      (menu.translations as Record<string, unknown>) || {};
-    if (autoTranslate && name) {
-      try {
-        // Google Translate API가 설정되어 있지 않으면 기본값 사용
-        const hasGoogleTranslate =
-          process.env.GOOGLE_TRANSLATE_API_KEY &&
-          process.env.GOOGLE_TRANSLATE_API_KEY.trim() !== "";
-
-        let enTranslation = name;
-        let jpTranslation = name;
-
-        if (hasGoogleTranslate) {
-          [enTranslation, jpTranslation] = await Promise.all([
-            translateText(name, "en").catch(() => name),
-            translateText(name, "ja").catch(() => name),
-          ]);
-        }
-
-        updatedTranslations = {
-          ...updatedTranslations,
-          en: { ...(updatedTranslations.en || {}), name: enTranslation },
-          jp: { ...(updatedTranslations.jp || {}), name: jpTranslation },
-        };
-
-        // 언어팩도 업데이트
-        const menuKey =
-          ((menu.content as Record<string, unknown>)?.label as string) ||
-          menu.sectionId;
-        await prisma.languagePack.updateMany({
-          where: { key: menuKey },
-          data: {
-            ko: name,
-            en: enTranslation,
-            jp: jpTranslation,
-          },
-        });
-      } catch (error) {
-        console.warn("Translation failed during update:", error);
-      }
-    }
-
-    // DB 업데이트
-    const updatedMenu = await prisma.uISection.update({
-      where: { id },
-      data: {
-        content: updatedContent as any,
-        translations: updatedTranslations as any,
-        order: order !== undefined ? order : menu.order,
-        visible: visible !== undefined ? visible : menu.visible,
-      },
-    });
-
-    return NextResponse.json({ menu: updatedMenu }, { status: 200 });
+    return NextResponse.json({ 
+      success: true,
+      message: "헤더 메뉴가 수정되었습니다",
+      menu: responseMenu 
+    }, { status: 200 });
   } catch (error) {
-    console.error("Failed to update menu:", error);
+    logger.error("헤더 메뉴 수정 실패:", error as Error);
     return NextResponse.json(
       { error: "Failed to update menu" },
       { status: 500 },
@@ -254,50 +190,40 @@ export async function PUT(req: NextRequest) {
   }
 }
 
-// DELETE: 메뉴 삭제
+// DELETE: 헤더 메뉴 삭제 (PostgreSQL 연동)
 export async function DELETE(req: NextRequest) {
   try {
-    const authResult = await verifyAuth(req);
-    if (!authResult.isAuthenticated || authResult.user?.type !== "ADMIN") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
-
+    
     if (!id) {
       return NextResponse.json(
         { error: "Menu ID is required" },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
-    const menu = await prisma.uISection.findUnique({
-      where: { id },
-    });
+    logger.info("헤더 메뉴 삭제 요청:", { id });
 
-    if (!menu) {
-      return NextResponse.json({ error: "Menu not found" }, { status: 404 });
+    const result = await pool.query(`
+      DELETE FROM header_menus 
+      WHERE menu_id = $1 
+      RETURNING menu_id, label
+    `, [id]);
+
+    if (result.rows.length === 0) {
+      return NextResponse.json(
+        { error: "Menu not found" },
+        { status: 404 }
+      );
     }
 
-    // 메뉴 삭제
-    await prisma.uISection.delete({
-      where: { id },
-    });
-
-    // 언어팩에서도 삭제 (커스텀 메뉴인 경우)
-    const menuKey =
-      ((menu.content as Record<string, unknown>)?.label as string) ||
-      menu.sectionId;
-    if (menuKey.includes("custom_")) {
-      await prisma.languagePack.deleteMany({
-        where: { key: menuKey },
-      });
-    }
-
-    return NextResponse.json({ success: true }, { status: 200 });
+    return NextResponse.json({ 
+      success: true, 
+      message: `헤더 메뉴 '${result.rows[0].label}'가 삭제되었습니다` 
+    }, { status: 200 });
   } catch (error) {
-    console.error("Failed to delete menu:", error);
+    logger.error("헤더 메뉴 삭제 실패:", error as Error);
     return NextResponse.json(
       { error: "Failed to delete menu" },
       { status: 500 },

@@ -2,6 +2,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
+import { logger } from '../../../../lib/logger/production-logger';
 import {
   detectLanguage,
   getTranslatedCampaignData,
@@ -47,7 +48,7 @@ export async function GET(
 
     return NextResponse.json(translatedCampaign);
   } catch (error) {
-    console.error("캠페인 조회 오류:", error);
+    logger.error("캠페인 조회 오류:", error);
     return NextResponse.json(
       { error: "캠페인 조회 중 오류가 발생했습니다." },
       { status: 500 },

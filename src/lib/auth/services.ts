@@ -1,9 +1,9 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { User } from "@/lib/auth";
-import { prisma } from "@/lib/db/prisma";
+import { DatabaseClient } from "@/lib/db/postgres";
 import { getJWTSecret, getRefreshSecret } from "@/lib/auth/constants";
-import { logger } from "@/lib/utils/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 export interface LoginCredentials {
   email: string;
@@ -14,14 +14,11 @@ export interface RegisterData {
   email: string;
   password: string;
   name: string;
-  type: "business" | "influencer";
+  type: "CLIENT" | "ENTERTAINER";
   phone?: string;
   address?: string;
   companyName?: string;
   businessNumber?: string;
-  businessFileUrl?: string | null;
-  businessFileName?: string | null;
-  businessFileSize?: number | null;
 }
 
 class AuthServiceClass {
@@ -31,14 +28,8 @@ class AuthServiceClass {
     const { email, password } = credentials;
 
     try {
-      // Find user in database
-      const user = await prisma.user.findUnique({
-        where: { email },
-        include: {
-          profile: true,
-          businessProfile: true,
-        },
-      });
+      // Find user in database using PostgreSQL
+      const user = await DatabaseClient.findOne("users", { email });
 
       if (!user) {
         throw new Error("Invalid credentials");
@@ -52,27 +43,27 @@ class AuthServiceClass {
       }
 
       // Update last login
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { lastLogin: new Date() },
-      });
-
-      const token = jwt.sign(
-        { userId: user.id, email: user.email, type: user.type },
-        getJWTSecret(),
-        { expiresIn: "1h" },
+      await DatabaseClient.query(
+        'UPDATE users SET updated_at = $1 WHERE id = $2',
+        [new Date(), user.id]
       );
 
-      const refreshToken = jwt.sign({ userId: user.id }, getRefreshSecret(), {
-        expiresIn: "7d",
+      const token = jwt.sign(
+        { userId: user.id.toString(), email: user.email, type: user.type },
+        getJWTSecret(),
+        { expiresIn: "7d" },
+      );
+
+      const refreshToken = jwt.sign({ userId: user.id.toString() }, getRefreshSecret(), {
+        expiresIn: "30d",
       });
 
       return {
         user: {
-          id: user.id,
+          id: user.id.toString(),
           email: user.email,
           name: user.name,
-          type: user.type as "BUSINESS" | "INFLUENCER" | "ADMIN",
+          type: user.type as "CLIENT" | "ENTERTAINER" | "ADMIN",
         },
         token,
         refreshToken,
@@ -92,19 +83,13 @@ class AuthServiceClass {
       name,
       type,
       phone,
-      address,
       companyName,
       businessNumber,
-      businessFileUrl,
-      businessFileName,
-      businessFileSize,
     } = data;
 
     try {
       // Check if user already exists
-      const existingUser = await prisma.user.findUnique({
-        where: { email },
-      });
+      const existingUser = await DatabaseClient.findOne("users", { email });
 
       if (existingUser) {
         throw new Error("이미 등록된 이메일입니다.");
@@ -113,60 +98,47 @@ class AuthServiceClass {
       // Hash password
       const hashedPassword = await bcrypt.hash(password, 10);
 
-      // Create user with profile
-      const user = await prisma.user.create({
-        data: {
-          email,
-          password: hashedPassword,
-          name,
-          type: type.toUpperCase() as "BUSINESS" | "INFLUENCER",
-          profile:
-            type === "influencer"
-              ? {
-                  create: {
-                    phone,
-                    address,
-                  },
-                }
-              : undefined,
-          businessProfile:
-            type === "business"
-              ? {
-                  create: {
-                    companyName: companyName || name,
-                    businessNumber: businessNumber || "",
-                    representativeName: name,
-                    businessAddress: address || "",
-                    businessCategory: "",
-                    businessRegistration: businessFileUrl,
-                    businessFileName: businessFileName,
-                    businessFileSize: businessFileSize,
-                  },
-                }
-              : undefined,
-        },
-        include: {
-          profile: true,
-          businessProfile: true,
-        },
-      });
+      // Create user with PostgreSQL
+      const userResult = await DatabaseClient.query(
+        `INSERT INTO users (email, password, name, type, phone, created_at, updated_at) 
+         VALUES ($1, $2, $3, $4, $5, NOW(), NOW()) 
+         RETURNING id, email, name, type, phone`,
+        [email, hashedPassword, name, type, phone]
+      );
+      
+      const user = userResult.rows[0];
+
+      // Create profile based on user type
+      if (type === "ENTERTAINER") {
+        await DatabaseClient.query(
+          `INSERT INTO entertainer_profiles (user_id, category, created_at, updated_at) 
+           VALUES ($1, 'SINGER', NOW(), NOW())`,
+          [user.id]
+        );
+      } else if (type === "CLIENT") {
+        await DatabaseClient.query(
+          `INSERT INTO client_profiles (user_id, company_name, business_number, created_at, updated_at) 
+           VALUES ($1, $2, $3, NOW(), NOW())`,
+          [user.id, companyName || name, businessNumber || '']
+        );
+      }
 
       const token = jwt.sign(
-        { userId: user.id, email: user.email, type: user.type },
+        { userId: user.id.toString(), email: user.email, type: user.type },
         getJWTSecret(),
-        { expiresIn: "1h" },
+        { expiresIn: "7d" },
       );
 
-      const refreshToken = jwt.sign({ userId: user.id }, getRefreshSecret(), {
-        expiresIn: "7d",
+      const refreshToken = jwt.sign({ userId: user.id.toString() }, getRefreshSecret(), {
+        expiresIn: "30d",
       });
 
       return {
         user: {
-          id: user.id,
+          id: user.id.toString(),
           email: user.email,
           name: user.name,
-          type: user.type as "BUSINESS" | "INFLUENCER",
+          type: user.type as "CLIENT" | "ENTERTAINER",
         },
         token,
         refreshToken,
@@ -186,13 +158,13 @@ class AuthServiceClass {
       };
 
       const newToken = jwt.sign({ userId: decoded.userId }, getJWTSecret(), {
-        expiresIn: "1h",
+        expiresIn: "7d",
       });
 
       const newRefreshToken = jwt.sign(
         { userId: decoded.userId },
         getRefreshSecret(),
-        { expiresIn: "7d" },
+        { expiresIn: "30d" },
       );
 
       return { token: newToken, refreshToken: newRefreshToken };
@@ -215,31 +187,28 @@ class AuthServiceClass {
     }
   }
 
-  async getUser(userId: string): Promise<User | null> {
-    // Mock user retrieval - in real app, this would fetch from database
-    return {
-      id: userId,
-      email: "user@example.com",
-      name: "Mock User",
-      type: "BUSINESS",
-    };
-  }
-
-  async logout(sessionId: string): Promise<void> {
-    // Mock logout - in real app, this would clear session from database/redis
-    logger.log("Logging out session:", sessionId);
-  }
-
   async validateToken(
     token: string,
-  ): Promise<{ userId: string; email: string; type: string } | null> {
+  ): Promise<{ userId: string; email: string; type: string; id?: string } | null> {
     try {
-      const decoded = jwt.verify(token, getJWTSecret()) as {
-        userId: string;
-        email: string;
-        type: string;
-      };
-      return decoded;
+      const decoded = jwt.verify(token, getJWTSecret()) as unknown;
+      
+      // Handle both token formats (some have userId, some have id)
+      if (decoded && typeof decoded === 'object') {
+        const tokenData = decoded as Record<string, unknown>;
+        const userId = (tokenData.userId || tokenData.id) as string;
+        
+        if (userId) {
+          return {
+            userId,
+            id: userId, // Include both for compatibility
+            email: tokenData.email as string,
+            type: tokenData.type as string,
+          };
+        }
+      }
+      
+      return null;
     } catch (error) {
       return null;
     }
@@ -247,20 +216,21 @@ class AuthServiceClass {
 
   async getUserById(userId: string): Promise<User | null> {
     try {
-      const user = await prisma.user.findUnique({
-        where: { id: userId },
-        include: {
-          profile: true,
-        },
-      });
+      const numericId = parseInt(userId, 10);
+      if (isNaN(numericId)) {
+        logger.error("Invalid user ID:", userId);
+        return null;
+      }
+      
+      const user = await DatabaseClient.findOne("users", { id: numericId });
 
       if (!user) return null;
 
       return {
-        id: user.id,
+        id: user.id.toString(), // ID를 문자열로 반환
         email: user.email,
         name: user.name,
-        type: user.type as "BUSINESS" | "INFLUENCER" | "ADMIN",
+        type: user.type as "CLIENT" | "ENTERTAINER" | "ADMIN",
       };
     } catch (error) {
       logger.error("Error fetching user:", error);
@@ -268,20 +238,34 @@ class AuthServiceClass {
     }
   }
 
+  async logout(sessionId: string): Promise<void> {
+    logger.info("Logging out session:", sessionId);
+  }
+
   async refreshSession(
     refreshToken: string,
   ): Promise<{ accessToken: string; refreshToken: string; user: User }> {
-    const result = await this.refreshToken(refreshToken);
-    return {
-      accessToken: result.token,
-      refreshToken: result.refreshToken,
-      user: {
-        id: "1",
-        email: "user@example.com",
-        name: "User",
-        type: "BUSINESS",
-      },
-    };
+    try {
+      const decoded = jwt.verify(refreshToken, getRefreshSecret()) as {
+        userId: string;
+      };
+
+      const user = await this.getUserById(decoded.userId);
+      
+      if (!user) {
+        throw new Error("User not found");
+      }
+
+      const result = await this.refreshToken(refreshToken);
+      
+      return {
+        accessToken: result.token,
+        refreshToken: result.refreshToken,
+        user,
+      };
+    } catch (error) {
+      throw new Error("Session refresh failed");
+    }
   }
 }
 

@@ -3,7 +3,7 @@ import { useToast } from "@/hooks/use-toast";
 
 interface OptimisticUpdateOptions<T> {
   onSuccess?: (data: T) => void;
-  onError?: (error: any, previousData: T) => void;
+  onError?: (error: Error | unknown, previousData: T) => void;
   rollbackDelay?: number;
   showToast?: boolean;
 }
@@ -11,7 +11,7 @@ interface OptimisticUpdateOptions<T> {
 interface OptimisticState<T> {
   data: T;
   isUpdating: boolean;
-  error: any | null;
+  error: Error | unknown | null;
   version: number;
 }
 
@@ -204,7 +204,7 @@ export function useOptimisticApplication(
   );
 
   const applyToCampaign = useCallback(
-    async (campaignId: string, applicationData: any) => {
+    async (campaignId: string, applicationData: unknown) => {
       return optimisticUpdate(
         { hasApplied: true, applicationStatus: "PENDING" },
         async () => {

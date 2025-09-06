@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db/prisma";
+import { database } from "@/lib/db/index-new";
 import { requireAdminAuth } from "@/lib/admin-auth";
 import { translationService } from "@/lib/services/translation.service";
 import { AdminCache } from "@/lib/cache/admin-cache";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -68,53 +69,32 @@ export async function GET(request: NextRequest) {
 
     // 최적화된 캠페인 조회 - 데이터베이스 레벨에서 필터링 및 페이지네이션
     const [campaigns, total] = await Promise.all([
-      prisma.campaign.findMany({
+      database.campaign.findMany({
         where,
-        skip,
-        take: limit,
-        select: {
-          id: true,
-          title: true,
-          description: true,
-          platform: true,
-          budget: true,
-          targetFollowers: true,
-          startDate: true,
-          endDate: true,
-          status: true,
-          createdAt: true,
-          imageUrl: true,
-          hashtags: true,
-          requirements: true,
-          isPaid: true,
-          platformFeeRate: true,
-          mainCategory: true,
-          category: true,
-          business: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-              businessProfile: {
-                select: {
-                  companyName: true,
-                },
-              },
-            },
-          },
-          _count: {
-            select: {
-              applications: true,
-            },
-          },
-          applications: {
-            where: { status: "APPROVED" },
-            select: { id: true },
-          },
-        },
+        offset: skip,
+        limit,
         orderBy: { createdAt: "desc" },
+        select: [
+          "id",
+          "title",
+          "description",
+          "platforms",
+          "budget",
+          "targetFollowers",
+          "startDate",
+          "endDate",
+          "status",
+          "createdAt",
+          "imageUrl",
+          "hashtags",
+          "requirements",
+          "isPromoted",
+          "feeRate",
+          "categoryId",
+          "businessId",
+        ],
       }),
-      prisma.campaign.count({ where }),
+      database.campaign.count({ where }),
     ]);
 
     // 응답 데이터 포맷
@@ -166,13 +146,11 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("캠페인 목록 조회 오류:", error);
+    logger.error("캠페인 목록 조회 오류:", error);
     return NextResponse.json(
       { error: "캠페인 목록을 불러오는데 실패했습니다." },
       { status: 500 },
     );
-  } finally {
-    await prisma.$disconnect();
   }
 }
 
@@ -233,7 +211,7 @@ export async function POST(request: NextRequest) {
           hashtags,
         });
       } catch (error) {
-        console.error("Translation failed:", error);
+        logger.error("Translation failed:", error);
         // 번역 실패 시에도 캠페인 생성은 계속 진행
       }
     }
@@ -244,33 +222,34 @@ export async function POST(request: NextRequest) {
       : hashtags || null;
 
     // 캠페인 생성
-    const campaign = await prisma.campaign.create({
+    const campaign = await database.campaign.create({
       data: {
         businessId,
         title,
         description,
-        platform: platform || "general",
+        platforms: [platform || "INSTAGRAM"],
         budget: budget || 0,
         targetFollowers: targetFollowers || 0,
         requirements,
-        hashtags: hashtagsString,
+        hashtags: Array.isArray(hashtags)
+          ? hashtags
+          : hashtags
+            ? [hashtags]
+            : [],
+        keywords: Array.isArray(hashtags)
+          ? hashtags
+          : hashtags
+            ? [hashtags]
+            : [],
         startDate: new Date(startDate),
         endDate: new Date(endDate),
+        applicationDeadline: new Date(endDate),
         status: status.toUpperCase(),
         imageUrl,
-        // 번역된 데이터를 JSON 필드에 저장
-        ...(Object.keys(translatedData).length > 0 && {
-          translations: translatedData,
-        }),
-      },
-      include: {
-        business: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
+        feeRate: 0.1,
+        isPromoted: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
       },
     });
 
@@ -284,12 +263,10 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("캠페인 생성 오류:", error);
+    logger.error("캠페인 생성 오류:", error);
     return NextResponse.json(
       { error: "캠페인 생성에 실패했습니다." },
       { status: 500 },
     );
-  } finally {
-    await prisma.$disconnect();
   }
 }

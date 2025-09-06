@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { apiGet } from "@/lib/api/client";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface RevenueData {
   totalRevenue: number;
   totalExpenses: number;
@@ -73,7 +74,7 @@ export default function AdminRevenuePage() {
       setMonthlyRevenue(data.monthlyRevenue || []);
       setCategoryRevenue(data.categoryRevenue || []);
     } catch (error) {
-      console.error("매출 데이터 조회 오류:", error);
+      logger.error("매출 데이터 조회 오류:", error);
       setError(
         error instanceof Error
           ? error.message
@@ -156,7 +157,7 @@ export default function AdminRevenuePage() {
           <div className="flex items-center space-x-4">
             <select
               value={period}
-              onChange={(e) => setPeriod(e.target.value as any)}
+              onChange={(e) => setPeriod(e.target.value as unknown)}
               className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <option value="daily">일별</option>

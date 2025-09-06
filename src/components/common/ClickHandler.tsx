@@ -3,6 +3,7 @@
 import { useState, useCallback, memo } from "react";
 import { useDebouncedCallback } from "@/hooks/useDebounce";
 
+import { logger } from '../../lib/logger/production-logger';
 interface ClickHandlerProps {
   onClick: () => void | Promise<void>;
   disabled?: boolean;
@@ -49,7 +50,7 @@ function ClickHandler({
       setIsLoading(true);
       await onClick();
     } catch (error) {
-      console.error("Click handler error:", error);
+      logger.error("Click handler error:", error);
     } finally {
       setIsLoading(false);
     }

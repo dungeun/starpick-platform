@@ -74,7 +74,7 @@ export const OptimizedCampaignRow = memo<OptimizedCampaignRowProps>(
         </td>
         <td className="px-4 py-3 text-gray-600">{campaign.businessName}</td>
         <td className="px-4 py-3">
-          <Badge variant={statusColor as any}>{campaign.status}</Badge>
+          <Badge variant={statusColor as unknown}>{campaign.status}</Badge>
         </td>
         <td className="px-4 py-3">{formatCurrency(campaign.budget)}</td>
         <td className="px-4 py-3 text-sm text-gray-600">

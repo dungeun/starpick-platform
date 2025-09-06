@@ -21,6 +21,7 @@ import { ValidationHelper, fileUploadSchema } from "@/lib/utils/validation";
 
 import { PerformanceTimer } from "@/lib/utils/performance";
 
+import { logger } from '../../../lib/logger/production-logger';
 // 허용된 파일 타입 상수
 const ALLOWED_FILE_TYPES = [
   "profile",
@@ -51,7 +52,7 @@ export async function POST(request: NextRequest) {
     try {
       formData = await request.formData();
     } catch (formDataError) {
-      console.error("FormData parsing error:", formDataError);
+      logger.error("FormData parsing error:", formDataError);
       return createErrorResponse(
         createApiError.validation("폼 데이터를 읽을 수 없습니다."),
       );
@@ -65,7 +66,7 @@ export async function POST(request: NextRequest) {
       fileInfo = { name: file.name, size: file.size };
     }
 
-    console.log("Upload request received:", {
+    logger.info("Upload request received:", {
       userId: user?.id,
       type,
       fileInfo,
@@ -151,7 +152,7 @@ export async function POST(request: NextRequest) {
     }
 
     // 파일 업로드 - 성능 측정 포함
-    console.log("Attempting file upload with service...", {
+    logger.info("Attempting file upload with service...", {
       fileName: file.name,
       fileSize: file.size,
       type: type,
@@ -174,7 +175,7 @@ export async function POST(request: NextRequest) {
       { fileType: type, fileName: file.name, fileSize: file.size },
     );
 
-    console.log("Upload service completed successfully:", {
+    logger.info("Upload service completed successfully:", {
       url: uploadedFile.url,
       filename: uploadedFile.filename,
       size: uploadedFile.size,
@@ -189,7 +190,7 @@ export async function POST(request: NextRequest) {
       201,
     );
   } catch (error) {
-    console.error("Upload error details:", {
+    logger.error("Upload error details:", {
       error: error instanceof Error ? error.message : String(error),
       stack: error instanceof Error ? error.stack : undefined,
       userId: user?.id,

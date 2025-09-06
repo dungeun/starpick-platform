@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { logger, performance } from "@/lib/utils/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 interface CacheOptions {
   key: string;
@@ -96,7 +96,7 @@ export function useCachedData<T>(
   // 데이터 가져오기
   const fetchData = useCallback(
     async (forceRefresh = false) => {
-      const perfMeasure = performance.measure(`Cache fetch: ${key}`);
+      const startTime = performance.now();
 
       if (!forceRefresh) {
         const cached = getFromCache();
@@ -104,7 +104,10 @@ export function useCachedData<T>(
           logger.debug(`Cache HIT: ${key}`);
           setData(cached.data);
           setIsLoading(false);
-          perfMeasure.end();
+          const duration = performance.now() - startTime;
+          if (duration > 100) {
+            logger.debug(`Cache fetch: ${key} took ${duration.toFixed(2)}ms`);
+          }
           return;
         } else if (cached && cached.isStale) {
           // Stale while revalidate: 즉시 캐시된 데이터 보여주고 백그라운드에서 업데이트
@@ -130,7 +133,10 @@ export function useCachedData<T>(
         );
       } finally {
         setIsLoading(false);
-        perfMeasure.end();
+        const duration = performance.now() - startTime;
+        if (duration > 100) {
+          logger.debug(`Cache fetch: ${key} took ${duration.toFixed(2)}ms`);
+        }
       }
     },
     [fetcher, getFromCache, saveToCache, data, key],

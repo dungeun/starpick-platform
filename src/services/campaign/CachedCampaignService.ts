@@ -12,6 +12,7 @@ import {
 } from "@/lib/cache/MultiLayerCache";
 import { campaignService } from "./CampaignService";
 
+import { logger } from '../../lib/logger/production-logger';
 export class CachedCampaignService {
   private static instance: CachedCampaignService;
 
@@ -36,13 +37,21 @@ export class CachedCampaignService {
   }
 
   // 캠페인 목록 조회 (캐시 적용)
-  async listCampaigns(filters: any = {}, pagination: any = {}) {
-    const cacheKey = MultiLayerCache.createKey("campaigns", filters, pagination);
-    
-    return cache.get(cacheKey, () => campaignService.listCampaigns(filters, pagination), {
-      ttl: 300,
-      layer: "all"
-    });
+  async listCampaigns(filters: unknown = {}, pagination: unknown = {}) {
+    const cacheKey = MultiLayerCache.createKey(
+      "campaigns",
+      filters,
+      pagination,
+    );
+
+    return cache.get(
+      cacheKey,
+      () => campaignService.listCampaigns(filters, pagination),
+      {
+        ttl: 300,
+        layer: "all",
+      },
+    );
   }
 
   // 인기 캠페인 조회 (자주 접근되는 데이터)
@@ -130,7 +139,7 @@ export class CachedCampaignService {
   // === Write Operations (캐시 무효화 포함) ===
 
   // 캠페인 생성 (관련 캐시 무효화)
-  async createCampaign(data: any): Promise<Campaign> {
+  async createCampaign(data: unknown): Promise<Campaign> {
     const campaign = await campaignService.createCampaign(data);
 
     // 관련 캐시 무효화
@@ -146,7 +155,7 @@ export class CachedCampaignService {
   // 캠페인 업데이트 (특정 캐시 무효화)
   async updateCampaign(
     id: string,
-    data: any,
+    data: unknown,
     userId: string,
   ): Promise<Campaign> {
     const campaign = await campaignService.updateCampaign(id, data, userId);
@@ -177,7 +186,7 @@ export class CachedCampaignService {
 
   // 캐시 예열 (서버 시작 시 호출)
   async warmCache(): Promise<void> {
-    console.log("[CachedCampaignService] Warming cache...");
+    logger.info("[CachedCampaignService] Warming cache...");
 
     const warmingTasks = [
       // 인기 캠페인 예열
@@ -208,7 +217,7 @@ export class CachedCampaignService {
 
     await cache.warm(warmingTasks);
 
-    console.log("[CachedCampaignService] Cache warming completed");
+    logger.info("[CachedCampaignService] Cache warming completed");
   }
 
   // 캐시 통계 조회

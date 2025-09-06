@@ -6,6 +6,7 @@ import AdminLayout from "@/components/admin/AdminLayout";
 import { adminApi } from "@/lib/admin-api";
 import { debounce } from "lodash";
 
+import { logger } from '../../../lib/logger/production-logger';
 // Lazy load heavy components
 const CampaignDetailPanel = dynamic(
   () => import("@/components/admin/CampaignDetailPanel"),
@@ -273,14 +274,14 @@ export default function OptimizedAdminCampaignsPage() {
           },
         });
       } else {
-        console.error("Failed to fetch campaigns:", response.status);
+        logger.error("Failed to fetch campaigns:", response.status);
         dispatch({
           type: "SET_CAMPAIGNS",
           payload: { campaigns: [], totalPages: 1, totalCount: 0 },
         });
       }
     } catch (error) {
-      console.error("캠페인 데이터 로드 실패:", error);
+      logger.error("캠페인 데이터 로드 실패:", error);
       dispatch({ type: "SET_LOADING", payload: false });
     }
   }, [
@@ -337,7 +338,7 @@ export default function OptimizedAdminCampaignsPage() {
           fetchCampaigns();
         }
       } catch (error) {
-        console.error("상태 변경 중 오류:", error);
+        logger.error("상태 변경 중 오류:", error);
         alert("상태 변경 중 오류가 발생했습니다.");
         fetchCampaigns();
       }
@@ -367,7 +368,7 @@ export default function OptimizedAdminCampaignsPage() {
         alert("캠페인 삭제에 실패했습니다.");
       }
     } catch (error) {
-      console.error("캠페인 삭제 실패:", error);
+      logger.error("캠페인 삭제 실패:", error);
       alert("캠페인 삭제 중 오류가 발생했습니다.");
     }
   }, []);

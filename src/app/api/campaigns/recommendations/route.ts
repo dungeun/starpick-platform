@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
+import { logger } from '../../../../lib/logger/production-logger';
+import {
+  CampaignDataMapper,
+  RawCampaignFromDB,
+} from "@/types/campaign-unified";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -33,12 +38,32 @@ export async function GET(request: NextRequest) {
         select: {
           id: true,
           title: true,
+          description: true,
           imageUrl: true,
           thumbnailImageUrl: true,
           budget: true,
-          maxApplicants: true,
+          startDate: true,
           endDate: true,
+          maxApplicants: true,
+          platform: true,
+          targetFollowers: true,
+          status: true,
           viewCount: true,
+          createdAt: true,
+          updatedAt: true,
+          requirements: true,
+          business: {
+            select: {
+              id: true,
+              name: true,
+              businessProfile: {
+                select: {
+                  companyName: true,
+                  businessCategory: true,
+                },
+              },
+            },
+          },
           _count: {
             select: {
               applications: true,
@@ -61,12 +86,32 @@ export async function GET(request: NextRequest) {
         select: {
           id: true,
           title: true,
+          description: true,
           imageUrl: true,
           thumbnailImageUrl: true,
           budget: true,
-          maxApplicants: true,
+          startDate: true,
           endDate: true,
+          maxApplicants: true,
+          platform: true,
+          targetFollowers: true,
+          status: true,
           viewCount: true,
+          createdAt: true,
+          updatedAt: true,
+          requirements: true,
+          business: {
+            select: {
+              id: true,
+              name: true,
+              businessProfile: {
+                select: {
+                  companyName: true,
+                  businessCategory: true,
+                },
+              },
+            },
+          },
           _count: {
             select: {
               applications: true,
@@ -77,25 +122,46 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // 응답 포맷팅
-    const formattedRecommendations = recommendations.map((campaign) => ({
-      id: campaign.id,
-      title: campaign.title,
-      brand: "Unknown", // TODO: Add brand field to Campaign model
-      imageUrl: campaign.thumbnailImageUrl || campaign.imageUrl,
-      budget: campaign.budget,
-      maxApplicants: campaign.maxApplicants,
-      endDate: campaign.endDate,
-      mainCategory: null, // TODO: Add category fields to Campaign model
-      subCategories: [],
-      viewCount: campaign.viewCount,
-      applicationCount: campaign._count.applications,
-      likeCount: campaign._count.campaignLikes,
-      daysLeft: Math.ceil(
-        (new Date(campaign.endDate).getTime() - Date.now()) /
-          (1000 * 60 * 60 * 24),
-      ),
-    }));
+    // UnifiedCampaign으로 변환
+    const formattedRecommendations = recommendations.map((campaign) => {
+      const unified = CampaignDataMapper.fromRawDB({
+        id: campaign.id,
+        title: campaign.title,
+        description: campaign.description || "",
+        budget: campaign.budget || 0,
+        startDate: campaign.startDate.toISOString(),
+        endDate: campaign.endDate.toISOString(),
+        applicationDeadline: campaign.endDate.toISOString(),
+        maxApplicants: campaign.maxApplicants || 100,
+        thumbnailImageUrl: campaign.thumbnailImageUrl || campaign.imageUrl,
+        category:
+          campaign.business?.businessProfile?.businessCategory || "기타",
+        platforms: [campaign.platform?.toLowerCase() || "unknown"],
+        requiredFollowers: campaign.targetFollowers || 0,
+        status: campaign.status,
+        viewCount: campaign.viewCount || 0,
+        createdAt: campaign.createdAt.toISOString(),
+        updatedAt: campaign.updatedAt.toISOString(),
+        business: {
+          id: campaign.business?.id || "",
+          name: campaign.business?.name || "",
+          businessProfile: campaign.business?.businessProfile,
+        },
+        _count: {
+          applications: campaign._count.applications,
+        },
+        tags: [],
+        requirements: campaign.requirements,
+        location: "전국",
+      } as RawCampaignFromDB);
+
+      // 추천 리스트용 추가 필드
+      return {
+        ...unified,
+        likeCount: campaign._count.campaignLikes,
+        applicationCount: campaign._count.applications,
+      };
+    });
 
     return NextResponse.json({
       success: true,
@@ -103,7 +169,7 @@ export async function GET(request: NextRequest) {
       total: formattedRecommendations.length,
     });
   } catch (error) {
-    console.error("Failed to get recommendations:", error);
+    logger.error("Failed to get recommendations:", error);
     return NextResponse.json(
       {
         success: false,

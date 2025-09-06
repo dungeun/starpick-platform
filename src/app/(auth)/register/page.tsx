@@ -4,7 +4,8 @@ import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
-
+import { serviceConfig } from "@/config/service.config";
+import { logger } from "@/lib/logger/production-logger";
 const DaumPostcode = dynamic(() => import("@/components/DaumPostcode"), {
   ssr: false,
 });
@@ -161,7 +162,7 @@ function RegisterForm() {
         router.push("/mypage");
       }
     } catch (err) {
-      console.error("Registration error:", err);
+      logger.error("Registration error:", err as Error);
       setError(
         err instanceof Error
           ? err.message
@@ -179,12 +180,12 @@ function RegisterForm() {
           <div className="text-center mb-8">
             <Link href="/" className="inline-block">
               <h1 className="text-5xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-4">
-                LinkPick
+{serviceConfig.text.shortTitle}
               </h1>
             </Link>
             <h2 className="text-2xl text-gray-800 mb-2">환영합니다!</h2>
             <p className="text-gray-600">
-              어떤 목적으로 LinkPick을 사용하시나요?
+              어떤 목적으로 {serviceConfig.text.shortTitle}을 사용하시나요?
             </p>
           </div>
 
@@ -265,7 +266,7 @@ function RegisterForm() {
           <div className="text-center mb-8">
             <Link href="/" className="inline-block">
               <h1 className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-2">
-                LinkPick
+{serviceConfig.text.shortTitle}
               </h1>
             </Link>
             <h2 className="text-xl text-gray-600">

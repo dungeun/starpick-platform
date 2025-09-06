@@ -7,10 +7,11 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { authenticateRequest } from "@/lib/auth/middleware";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export async function GET(request: NextRequest) {
   try {
     const authResult = await authenticateRequest(request);
-    const userId = (authResult as any).userId;
+    const userId = (authResult as unknown).userId;
     if (!userId) {
       return NextResponse.json(
         { error: "인증되지 않은 요청입니다." },
@@ -56,8 +57,8 @@ export async function GET(request: NextRequest) {
 
     // 수익 내역 형식화
     const earnings = user.payments
-      .filter((payment: any) => payment.status === "COMPLETED")
-      .map((payment: any) => ({
+      .filter((payment: unknown) => payment.status === "COMPLETED")
+      .map((payment: unknown) => ({
         id: payment.id,
         campaignTitle: payment.campaign?.title || "Unknown Campaign",
         brand: payment.campaign?.business?.name || "Unknown Brand",
@@ -70,20 +71,20 @@ export async function GET(request: NextRequest) {
     // 통계 계산
     const statistics = {
       totalEarnings: user.payments
-        .filter((p: any) => p.status === "COMPLETED")
-        .reduce((sum: number, p: any) => sum + p.amount, 0),
+        .filter((p: unknown) => p.status === "COMPLETED")
+        .reduce((sum: number, p: unknown) => sum + p.amount, 0),
       pendingSettlement: user.payments
         .filter(
-          (p: any) =>
+          (p: unknown) =>
             p.status === "COMPLETED" &&
             (!p.settlement_status || p.settlement_status === "PENDING"),
         )
-        .reduce((sum: number, p: any) => sum + p.amount, 0),
+        .reduce((sum: number, p: unknown) => sum + p.amount, 0),
       settledAmount: user.settlements
-        .filter((s: any) => s.status === "COMPLETED")
-        .reduce((sum: number, s: any) => sum + s.totalAmount, 0),
+        .filter((s: unknown) => s.status === "COMPLETED")
+        .reduce((sum: number, s: unknown) => sum + s.totalAmount, 0),
       thisMonthEarnings: user.payments
-        .filter((p: any) => {
+        .filter((p: unknown) => {
           const paymentDate = new Date(p.createdAt);
           const now = new Date();
           return (
@@ -92,7 +93,7 @@ export async function GET(request: NextRequest) {
             p.status === "COMPLETED"
           );
         })
-        .reduce((sum: number, p: any) => sum + p.amount, 0),
+        .reduce((sum: number, p: unknown) => sum + p.amount, 0),
     };
 
     // 계좌 정보
@@ -110,7 +111,7 @@ export async function GET(request: NextRequest) {
         : null,
     });
   } catch (error) {
-    console.error("Failed to fetch earnings:", error);
+    logger.error("Failed to fetch earnings:", error);
     return NextResponse.json(
       { error: "수익 정보를 불러오는데 실패했습니다." },
       { status: 500 },
@@ -121,7 +122,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const authResult = await authenticateRequest(request);
-    const userId = (authResult as any).userId;
+    const userId = (authResult as unknown).userId;
     if (!userId) {
       return NextResponse.json(
         { error: "인증되지 않은 요청입니다." },
@@ -157,7 +158,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Failed to update bank account:", error);
+    logger.error("Failed to update bank account:", error);
     return NextResponse.json(
       { error: "계좌 정보 업데이트에 실패했습니다." },
       { status: 500 },

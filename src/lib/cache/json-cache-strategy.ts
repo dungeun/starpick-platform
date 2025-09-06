@@ -8,7 +8,7 @@
 import fs from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/db/prisma";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 // 캐시 디렉토리 설정
 const CACHE_DIR = path.join(process.cwd(), "public/cache");
@@ -177,7 +177,7 @@ export const cacheMetadata = ${JSON.stringify(metadata, null, 2)};`,
    * 개별 캠페인 캐시 생성
    */
   private async generateIndividualCampaignCache(
-    campaigns: any[],
+    campaigns: unknown[],
   ): Promise<void> {
     const campaignDir = path.join(CACHE_DIR, "campaigns");
     await fs.mkdir(campaignDir, { recursive: true });
@@ -197,7 +197,7 @@ export const cacheMetadata = ${JSON.stringify(metadata, null, 2)};`,
   /**
    * 캠페인 데이터 변환
    */
-  private transformCampaign(campaign: any): any {
+  private transformCampaign(campaign: unknown): unknown {
     return {
       id: campaign.id,
       title: campaign.title,
@@ -221,7 +221,7 @@ export const cacheMetadata = ${JSON.stringify(metadata, null, 2)};`,
         category: campaign.business.businessProfile?.businessCategory,
       },
       category:
-        campaign.categories.find((c: any) => c.isPrimary)?.category || null,
+        campaign.categories.find((c: unknown) => c.isPrimary)?.category || null,
       stats: {
         applications: campaign._count.applications,
       },
@@ -231,11 +231,11 @@ export const cacheMetadata = ${JSON.stringify(metadata, null, 2)};`,
   /**
    * 카테고리별 그룹화
    */
-  private groupByCategory(campaigns: any[]): Record<string, any[]> {
+  private groupByCategory(campaigns: unknown[]): Record<string, any[]> {
     const grouped: Record<string, any[]> = {};
 
     campaigns.forEach((campaign) => {
-      const primaryCategory = campaign.categories.find((c: any) => c.isPrimary);
+      const primaryCategory = campaign.categories.find((c: unknown) => c.isPrimary);
       if (primaryCategory) {
         const categoryName = primaryCategory.category.name;
         if (!grouped[categoryName]) {
@@ -251,7 +251,7 @@ export const cacheMetadata = ${JSON.stringify(metadata, null, 2)};`,
   /**
    * 플랫폼별 그룹화
    */
-  private groupByPlatform(campaigns: any[]): Record<string, any[]> {
+  private groupByPlatform(campaigns: unknown[]): Record<string, any[]> {
     const grouped: Record<string, any[]> = {};
 
     campaigns.forEach((campaign) => {

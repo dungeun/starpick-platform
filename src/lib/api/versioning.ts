@@ -5,6 +5,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 
+import { logger } from '../logger/production-logger';
 export type ApiVersion = "v1" | "v2";
 
 export interface VersionedResponse<T = any> {
@@ -193,7 +194,7 @@ export class ApiVersionManager {
 // 버전별 핸들러 타입
 export type VersionHandler<T = any> = (
   request: NextRequest,
-  params?: any,
+  params?: unknown,
 ) => Promise<T>;
 
 // 버전별 핸들러 매핑
@@ -214,7 +215,7 @@ export class VersionedRouteHandler {
   async handle<T = any>(
     request: NextRequest,
     handlers: VersionHandlers<T>,
-    params?: any,
+    params?: unknown,
   ): Promise<NextResponse> {
     try {
       // API 버전 추출
@@ -254,7 +255,7 @@ export class VersionedRouteHandler {
       const result = await handler(request, params);
       return this.versionManager.createVersionedResponse(result, version);
     } catch (error) {
-      console.error("[VersionedRouteHandler] Error:", error);
+      logger.error("[VersionedRouteHandler] Error:", error);
 
       return NextResponse.json(
         {
@@ -277,16 +278,16 @@ export interface ApiMethodMetadata {
 // API 메서드 데코레이터
 export function ApiMethod(metadata: ApiMethodMetadata = {}) {
   return function (
-    target: any,
+    target: unknown,
     propertyKey: string,
     descriptor: PropertyDescriptor,
   ) {
     const originalMethod = descriptor.value;
 
-    descriptor.value = async function (...args: any[]) {
+    descriptor.value = async function (...args: unknown[]) {
       // 지원 중단 경고 로깅
       if (metadata.deprecated) {
-        console.warn(
+        logger.warn(
           `[API] Deprecated method called: ${target.constructor.name}.${propertyKey}`,
           metadata.deprecationMessage,
         );

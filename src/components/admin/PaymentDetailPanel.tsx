@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { logger } from '../../lib/logger/production-logger';
 import {
   X,
   Download,
@@ -74,7 +75,7 @@ export default function PaymentDetailPanel({
         setPayment(data.payment);
       }
     } catch (error) {
-      console.error("결제 상세 정보 로드 실패:", error);
+      logger.error("결제 상세 정보 로드 실패:", error);
     } finally {
       setLoading(false);
     }
@@ -97,7 +98,7 @@ export default function PaymentDetailPanel({
         if (onUpdate) onUpdate();
       }
     } catch (error) {
-      console.error("결제 처리 실패:", error);
+      logger.error("결제 처리 실패:", error);
     } finally {
       setProcessing(false);
     }

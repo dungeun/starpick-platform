@@ -7,6 +7,7 @@
 
 import { z } from "zod";
 
+import { logger } from '../logger/production-logger';
 // 환경변수 스키마 정의
 const envSchema = z.object({
   // 데이터베이스
@@ -79,7 +80,7 @@ class EnvironmentValidator {
         this.validateProduction();
       }
 
-      console.log("✅ Environment variables validated successfully");
+      logger.info("✅ Environment variables validated successfully");
       return this.config;
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -114,9 +115,9 @@ class EnvironmentValidator {
     }
 
     if (warnings.length > 0) {
-      console.warn("\n=== PRODUCTION WARNINGS ===");
-      warnings.forEach((w) => console.warn(w));
-      console.warn("===========================\n");
+      logger.warn("\n=== PRODUCTION WARNINGS ===");
+      warnings.forEach((w) => logger.warn(w));
+      logger.warn("===========================\n");
     }
   }
 
@@ -124,39 +125,39 @@ class EnvironmentValidator {
    * 검증 에러 처리
    */
   private handleValidationError(error: z.ZodError): never {
-    console.error("\n❌ ENVIRONMENT VARIABLE VALIDATION FAILED\n");
-    console.error(
+    logger.error("\n❌ ENVIRONMENT VARIABLE VALIDATION FAILED\n");
+    logger.error(
       "The following environment variables are missing or invalid:\n",
     );
 
     error.issues.forEach((err) => {
       const path = err.path.join(".");
       const message = err.message;
-      console.error(`  • ${path}: ${message}`);
+      logger.error(`  • ${path}: ${message}`);
       this.errors.push(`${path}: ${message}`);
     });
 
-    console.error("\n📝 Required Environment Variables:");
-    console.error("  - DATABASE_URL: PostgreSQL connection string");
-    console.error("  - JWT_SECRET: Secret key for JWT signing (min 32 chars)");
-    console.error(
+    logger.error("\n📝 Required Environment Variables:");
+    logger.error("  - DATABASE_URL: PostgreSQL connection string");
+    logger.error("  - JWT_SECRET: Secret key for JWT signing (min 32 chars)");
+    logger.error(
       "  - JWT_REFRESH_SECRET: Secret key for refresh tokens (min 32 chars)",
     );
-    console.error("  - TOSS_CLIENT_KEY: Toss Payments client key");
-    console.error("  - TOSS_SECRET_KEY: Toss Payments secret key");
-    console.error("  - NEXT_PUBLIC_BASE_URL: Application base URL");
+    logger.error("  - TOSS_CLIENT_KEY: Toss Payments client key");
+    logger.error("  - TOSS_SECRET_KEY: Toss Payments secret key");
+    logger.error("  - NEXT_PUBLIC_BASE_URL: Application base URL");
 
-    console.error("\n💡 Example .env file:");
-    console.error('DATABASE_URL="postgresql://user:pass@localhost:5432/db"');
-    console.error(
+    logger.error("\n💡 Example .env file:");
+    logger.error('DATABASE_URL="postgresql://user:pass@localhost:5432/db"');
+    logger.error(
       'JWT_SECRET="your-super-secret-jwt-key-min-32-characters-long"',
     );
-    console.error(
+    logger.error(
       'JWT_REFRESH_SECRET="your-super-secret-refresh-key-min-32-chars"',
     );
-    console.error('TOSS_CLIENT_KEY="test_ck_..."');
-    console.error('TOSS_SECRET_KEY="test_sk_..."');
-    console.error('NEXT_PUBLIC_BASE_URL="http://localhost:3000"');
+    logger.error('TOSS_CLIENT_KEY="test_ck_..."');
+    logger.error('TOSS_SECRET_KEY="test_sk_..."');
+    logger.error('NEXT_PUBLIC_BASE_URL="http://localhost:3000"');
 
     process.exit(1);
   }

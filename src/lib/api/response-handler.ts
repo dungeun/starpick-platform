@@ -4,7 +4,7 @@ import {
   isApplicationError,
   createErrorResponse,
 } from "@/lib/errors/application-errors";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 /**
  * 표준화된 API 응답 타입

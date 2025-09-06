@@ -9,6 +9,7 @@ import { verifyJWT } from "@/lib/auth/jwt";
 
 import { generateOrderId } from "@/lib/utils/order";
 
+import { logger } from '../../../lib/logger/production-logger';
 // POST /api/payments - 결제 요청 생성
 export async function POST(request: NextRequest) {
   try {
@@ -96,7 +97,7 @@ export async function POST(request: NextRequest) {
     // 토스페이먼츠 클라이언트 키
     const clientKey = process.env.TOSS_CLIENT_KEY;
     if (!clientKey) {
-      console.error("TOSS_CLIENT_KEY is not configured");
+      logger.error("TOSS_CLIENT_KEY is not configured");
       return NextResponse.json(
         { error: "Server configuration error" },
         { status: 500 },
@@ -108,7 +109,7 @@ export async function POST(request: NextRequest) {
       amount,
       orderId: payment.orderId,
       orderName: `${campaign.title} 캠페인 결제`,
-      customerName: (user as any).name || (user as any).email || "고객",
+      customerName: (user as unknown).name || (user as unknown).email || "고객",
       successUrl: `${process.env.NEXT_PUBLIC_BASE_URL}/api/payments/callback/success`,
       failUrl: `${process.env.NEXT_PUBLIC_BASE_URL}/api/payments/callback/fail`,
     };
@@ -126,7 +127,7 @@ export async function POST(request: NextRequest) {
       paymentRequest,
     });
   } catch (error) {
-    console.error("Payment creation error:", error);
+    logger.error("Payment creation error:", error);
     return NextResponse.json(
       { error: "Failed to create payment" },
       { status: 500 },
@@ -179,7 +180,7 @@ export async function GET(request: NextRequest) {
       })),
     });
   } catch (error) {
-    console.error("Payment list error:", error);
+    logger.error("Payment list error:", error);
     return NextResponse.json(
       { error: "Failed to fetch payments" },
       { status: 500 },

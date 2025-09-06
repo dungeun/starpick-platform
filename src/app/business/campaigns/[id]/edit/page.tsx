@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 
 import { PLATFORM_OPTIONS } from "@/constants/platforms";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // 플랫폼 옵션은 통합 상수에서 가져옴
 const PLATFORMS = PLATFORM_OPTIONS;
 
@@ -114,13 +115,13 @@ export default function EditCampaignPage() {
         }
 
         const data = await response.json();
-        console.log("API 응답 구조:", data);
+        logger.info("API 응답 구조:", data);
 
         // API 응답 구조에 따라 캠페인 데이터 추출
         const campaign = data.campaign || data.data?.campaign || data.data;
 
         if (!campaign) {
-          console.error("캠페인 데이터를 찾을 수 없음:", data);
+          logger.error("캠페인 데이터를 찾을 수 없음:", data as Error);
           throw new Error("캠페인 데이터가 올바르지 않습니다.");
         }
 
@@ -178,7 +179,7 @@ export default function EditCampaignPage() {
         setProductImages(campaign.productImages || []);
         setDetailImages(campaign.detailImages || []);
       } catch (error) {
-        console.error("Failed to load campaign:", error);
+        logger.error("Failed to load campaign:", error as Error);
         toast({
           title: "오류",
           description:
@@ -239,7 +240,7 @@ export default function EditCampaignPage() {
 
       router.push(`/business/campaigns/${campaignId}`);
     } catch (error) {
-      console.error("Failed to update campaign:", error);
+      logger.error("Failed to update campaign:", error as Error);
       toast({
         title:
           error instanceof Error

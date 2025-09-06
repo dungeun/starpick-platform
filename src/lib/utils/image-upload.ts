@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
 
+import { logger } from '../logger/production-logger';
 export interface UploadResult {
   success: boolean;
   filePath?: string;
@@ -63,7 +64,7 @@ export async function saveImageLocally(
       publicUrl,
     };
   } catch (error) {
-    console.error("Image upload error:", error);
+    logger.error("Image upload error:", error);
     return {
       success: false,
       error: "이미지 업로드 중 오류가 발생했습니다.",
@@ -126,7 +127,7 @@ export async function downloadImageFromUrl(
       publicUrl,
     };
   } catch (error) {
-    console.error("Image download error:", error);
+    logger.error("Image download error:", error);
     return {
       success: false,
       error: "이미지 다운로드 중 오류가 발생했습니다.",
@@ -152,7 +153,7 @@ export function deleteLocalImage(publicUrl: string): boolean {
 
     return false;
   } catch (error) {
-    console.error("Image deletion error:", error);
+    logger.error("Image deletion error:", error);
     return false;
   }
 }

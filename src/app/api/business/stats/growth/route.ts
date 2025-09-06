@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { authenticateRequest } from "@/lib/auth/middleware";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export async function GET(request: NextRequest) {
   try {
     const authResult = await authenticateRequest(request);
@@ -207,7 +208,7 @@ export async function GET(request: NextRequest) {
       lastUpdated: new Date().toISOString(),
     });
   } catch (error) {
-    console.error("Business growth stats error:", error);
+    logger.error("Business growth stats error:", error);
     return NextResponse.json(
       { error: "성장 통계를 가져오는데 실패했습니다." },
       { status: 500 },

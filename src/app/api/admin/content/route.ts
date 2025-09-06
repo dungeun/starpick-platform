@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import { verifyJWT } from "@/lib/auth/jwt";
 import { cookies } from "next/headers";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -137,7 +138,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Admin content API error:", error);
+    logger.error("Admin content API error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

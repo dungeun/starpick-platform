@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 
+import { logger } from '../../../../../../lib/logger/production-logger';
 // API 라우트를 동적으로 설정 (정적 생성 방지)
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -11,7 +12,7 @@ export const runtime = "nodejs";
 async function authenticate(request: NextRequest) {
   const JWT_SECRET = process.env.JWT_SECRET;
   if (!JWT_SECRET) {
-    console.error("JWT_SECRET is not configured");
+    logger.error("JWT_SECRET is not configured");
     return null;
   }
   const cookieStore = cookies();
@@ -30,7 +31,7 @@ async function authenticate(request: NextRequest) {
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const decoded = jwt.verify(token, JWT_SECRET) as unknown;
     return decoded;
   } catch (error) {
     return null;
@@ -124,7 +125,7 @@ export async function GET(
       applications: formattedApplications,
     });
   } catch (error) {
-    console.error("지원자 조회 오류:", error);
+    logger.error("지원자 조회 오류:", error);
     return NextResponse.json(
       { error: "지원자 조회에 실패했습니다." },
       { status: 500 },

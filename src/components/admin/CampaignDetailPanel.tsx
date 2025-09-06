@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { X } from "lucide-react";
 import { adminApi } from "@/lib/admin-api";
 
+import { logger } from '../../lib/logger/production-logger';
 interface CampaignDetail {
   id: string;
   title: string;
@@ -93,7 +94,7 @@ export default function CampaignDetailPanel({
         setError("캠페인 정보를 불러올 수 없습니다.");
       }
     } catch (error) {
-      console.error("캠페인 상세 조회 실패:", error);
+      logger.error("캠페인 상세 조회 실패:", error);
       setError("오류가 발생했습니다.");
     } finally {
       setLoading(false);
@@ -120,7 +121,7 @@ export default function CampaignDetailPanel({
         alert("결제 상태 변경에 실패했습니다.");
       }
     } catch (error) {
-      console.error("결제 상태 변경 실패:", error);
+      logger.error("결제 상태 변경 실패:", error);
       alert("결제 상태 변경 중 오류가 발생했습니다.");
     }
   };
@@ -143,7 +144,7 @@ export default function CampaignDetailPanel({
         alert("상태 변경에 실패했습니다.");
       }
     } catch (error) {
-      console.error("상태 변경 실패:", error);
+      logger.error("상태 변경 실패:", error);
       alert("상태 변경 중 오류가 발생했습니다.");
     }
   };
@@ -169,7 +170,7 @@ export default function CampaignDetailPanel({
         alert("수수료율 변경에 실패했습니다.");
       }
     } catch (error) {
-      console.error("수수료율 변경 실패:", error);
+      logger.error("수수료율 변경 실패:", error);
       alert("수수료율 변경 중 오류가 발생했습니다.");
     }
   };

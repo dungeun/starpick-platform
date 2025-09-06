@@ -6,6 +6,7 @@
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 
+import { logger } from '../logger/production-logger';
 export interface NormalizedCampaignData {
   id: string;
   hashtags: string[];
@@ -22,7 +23,7 @@ export interface NormalizedCampaignData {
     question: string;
     type: "TEXT" | "MULTIPLE_CHOICE" | "BOOLEAN" | "NUMBER";
     required: boolean;
-    options?: any;
+    options?: unknown;
     order: number;
   }[];
 }
@@ -66,7 +67,7 @@ export class CampaignNormalizedService {
       })),
       images: result.campaignImages.map((img) => ({
         url: img.imageUrl,
-        type: img.type as any,
+        type: img.type as unknown,
         order: img.order || 0,
         alt: img.alt || undefined,
         caption: img.caption || undefined,
@@ -77,7 +78,7 @@ export class CampaignNormalizedService {
       })),
       questions: result.campaignQuestions.map((q) => ({
         question: q.question,
-        type: q.type as any,
+        type: q.type as unknown,
         required: q.required,
         options: q.options,
         order: q.order || 0,
@@ -204,7 +205,7 @@ export class CampaignNormalizedService {
       question: string;
       type: "TEXT" | "MULTIPLE_CHOICE" | "BOOLEAN" | "NUMBER";
       required: boolean;
-      options?: any;
+      options?: unknown;
       order: number;
     }[],
   ) {
@@ -252,7 +253,7 @@ export class CampaignNormalizedService {
             await this.updateCampaignHashtags(campaignId, hashtags);
           }
         } catch (error) {
-          console.warn(
+          logger.warn(
             `Failed to migrate hashtags for campaign ${campaignId}:`,
             error,
           );
@@ -274,7 +275,7 @@ export class CampaignNormalizedService {
             await this.updateCampaignPlatforms(campaignId, platformData);
           }
         } catch (error) {
-          console.warn(
+          logger.warn(
             `Failed to migrate platforms for campaign ${campaignId}:`,
             error,
           );
@@ -282,7 +283,7 @@ export class CampaignNormalizedService {
       }
 
       // 이미지 마이그레이션
-      const images: any[] = [];
+      const images: unknown[] = [];
 
       // 기본 이미지들
       if (campaign.imageUrl) {
@@ -314,7 +315,7 @@ export class CampaignNormalizedService {
             ? campaign.detailImages
             : JSON.parse(campaign.detailImages as string);
 
-          detailImages.forEach((img: any, index: number) => {
+          detailImages.forEach((img: unknown, index: number) => {
             if (img.url) {
               images.push({
                 url: img.url,
@@ -324,7 +325,7 @@ export class CampaignNormalizedService {
             }
           });
         } catch (error) {
-          console.warn(
+          logger.warn(
             `Failed to migrate detail images for campaign ${campaignId}:`,
             error,
           );
@@ -337,7 +338,7 @@ export class CampaignNormalizedService {
             ? campaign.productImages
             : JSON.parse(campaign.productImages as string);
 
-          productImages.forEach((img: any, index: number) => {
+          productImages.forEach((img: unknown, index: number) => {
             if (img.url) {
               images.push({
                 url: img.url,
@@ -347,7 +348,7 @@ export class CampaignNormalizedService {
             }
           });
         } catch (error) {
-          console.warn(
+          logger.warn(
             `Failed to migrate product images for campaign ${campaignId}:`,
             error,
           );
@@ -375,7 +376,7 @@ export class CampaignNormalizedService {
             : JSON.parse(campaign.questions as string);
 
           if (Array.isArray(questions)) {
-            const questionData = questions.map((q: any, index: number) => ({
+            const questionData = questions.map((q: unknown, index: number) => ({
               question: q.question || q,
               type: q.type || "TEXT",
               required: q.required || false,
@@ -385,7 +386,7 @@ export class CampaignNormalizedService {
             await this.updateCampaignQuestions(campaignId, questionData);
           }
         } catch (error) {
-          console.warn(
+          logger.warn(
             `Failed to migrate questions for campaign ${campaignId}:`,
             error,
           );

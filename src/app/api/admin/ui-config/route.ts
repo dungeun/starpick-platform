@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { getServerSession } from "@/lib/auth-server";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -303,7 +304,7 @@ export async function POST(request: NextRequest) {
         (section: Record<string, unknown>) => {
           const sectionId = section.id as string;
           if (seenIds.has(sectionId)) {
-            console.log(`Removing duplicate section ID: ${sectionId}`);
+            logger.info(`Removing duplicate section ID: ${sectionId}`);
             return false;
           }
           seenIds.add(sectionId);
@@ -320,7 +321,7 @@ export async function POST(request: NextRequest) {
         (section: Record<string, unknown>) => {
           const sectionId = section.id as string;
           if (seenCustomIds.has(sectionId)) {
-            console.log(`Removing duplicate custom section ID: ${sectionId}`);
+            logger.info(`Removing duplicate custom section ID: ${sectionId}`);
             return false;
           }
           seenCustomIds.add(sectionId);
@@ -339,7 +340,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("UI config save error:", error);
+    logger.error("UI config save error:", error as Error);
     return NextResponse.json(
       {
         error: "Internal server error",

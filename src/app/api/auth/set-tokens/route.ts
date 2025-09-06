@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
+import { logger } from '../../../../lib/logger/production-logger';
 /**
  * httpOnly 쿠키로 토큰 설정
  */
@@ -40,7 +41,7 @@ export async function POST(request: NextRequest) {
 
     return response;
   } catch (error) {
-    console.error("Error setting tokens:", error);
+    logger.error("Error setting tokens:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

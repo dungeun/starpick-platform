@@ -8,7 +8,7 @@ import {
 } from "@/lib/utils/validation";
 import { PerformanceTimer } from "@/lib/utils/performance";
 import { createSuccessResponse, handleApiError } from "@/lib/utils/api-error";
-import { logger } from "@/lib/utils/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -144,7 +144,7 @@ export async function POST(request: NextRequest) {
           businessFileUrl,
           businessFileName,
           businessFileSize,
-        } as any),
+        } as unknown),
       { userType: userData.type, hasBusinessFile: !!businessFileUrl },
     );
 
@@ -179,11 +179,11 @@ export async function POST(request: NextRequest) {
 
     timer.end();
 
-    logger.info("User registered successfully", {
+    logger.info("User registered successfully", { metadata: {
       userId: registerResponse.user.id,
       userType: userData.type,
       hasBusinessFile: !!businessFileUrl,
-    });
+    } });
 
     return response;
   } catch (error) {

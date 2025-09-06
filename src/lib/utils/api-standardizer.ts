@@ -51,7 +51,7 @@ export function createSuccessResponse<T>(
   data: T,
   message?: string,
   pagination?: PaginationInfo,
-  metadata?: Record<string, any>,
+  metadata?: Record<string, unknown>,
 ): ApiResponse<T> {
   return {
     success: true,
@@ -65,7 +65,7 @@ export function createSuccessResponse<T>(
 export function createErrorResponse(
   code: string,
   message: string,
-  details?: Record<string, any>,
+  details?: Record<string, unknown>,
   field?: string,
 ): ApiResponse {
   return {
@@ -105,7 +105,7 @@ export function standardizePlatforms(platforms: string[] | string): Platform[] {
     const upperPlatform = platform.toUpperCase();
     return (
       PLATFORM_MAPPING[upperPlatform] || {
-        type: upperPlatform as any,
+        type: upperPlatform as unknown,
         name: platform,
         icon: "📱",
       }
@@ -131,7 +131,7 @@ export function standardizeMediaFile(
 }
 
 // 미디어 파일 배열 표준화
-export function standardizeMediaFiles(data: any): MediaFile[] {
+export function standardizeMediaFiles(data: unknown): MediaFile[] {
   if (!data) return [];
 
   let urls: string[] = [];
@@ -154,7 +154,7 @@ export function standardizeMediaFiles(data: any): MediaFile[] {
 }
 
 // 해시태그 표준화
-export function standardizeHashtags(hashtags: any): string[] {
+export function standardizeHashtags(hashtags: unknown): string[] {
   if (!hashtags) return [];
 
   if (typeof hashtags === "string") {
@@ -181,7 +181,7 @@ export function standardizeHashtags(hashtags: any): string[] {
 }
 
 // 카테고리 정보 표준화
-export function standardizeCategories(categories: any[]): CategoryInfo[] {
+export function standardizeCategories(categories: unknown[]): CategoryInfo[] {
   if (!Array.isArray(categories)) return [];
 
   return categories.map((cat) => ({
@@ -195,7 +195,7 @@ export function standardizeCategories(categories: any[]): CategoryInfo[] {
 }
 
 // 원본 캠페인 데이터를 표준 형식으로 변환
-export function standardizeCampaign(campaign: any): StandardCampaign {
+export function standardizeCampaign(campaign: unknown): StandardCampaign {
   const platforms = standardizePlatforms(
     campaign.platforms
       ? typeof campaign.platforms === "string"
@@ -316,7 +316,7 @@ export function standardizeCampaign(campaign: any): StandardCampaign {
 }
 
 // 여러 캠페인 표준화
-export function standardizeCampaigns(campaigns: any[]): StandardCampaign[] {
+export function standardizeCampaigns(campaigns: unknown[]): StandardCampaign[] {
   return campaigns.map(standardizeCampaign);
 }
 

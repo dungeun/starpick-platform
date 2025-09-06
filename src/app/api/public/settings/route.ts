@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db/prisma";
+import { DatabaseClient } from "@/lib/db/postgres";
+import { logger } from '../../../../lib/logger/production-logger';
 
 export const dynamic = "force-dynamic";
 
@@ -9,13 +10,17 @@ export async function GET(request: NextRequest) {
     // 공개적으로 접근 가능한 설정만 조회
     const publicSettingKeys = ["general", "website"];
 
-    const settings: Record<string, any> = {};
+    const settings: Record<string, unknown> = {};
 
     // 각 설정 키에 대해 DB 조회
     for (const key of publicSettingKeys) {
-      const config = await prisma.siteConfig.findUnique({
-        where: { key },
-      });
+      const configs = await DatabaseClient.findMany<any>(
+        "site_config",
+        { key },
+        {}
+      );
+      
+      const config = configs[0]; // 첫 번째 결과 사용
 
       if (config) {
         try {
@@ -82,7 +87,7 @@ export async function GET(request: NextRequest) {
       settings: mergedSettings,
     });
   } catch (error) {
-    console.error("Get public settings error:", error);
+    logger.error("Get public settings error:", error);
     return NextResponse.json(
       { error: "Failed to get settings" },
       { status: 500 },

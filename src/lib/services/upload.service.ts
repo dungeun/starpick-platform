@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 import sharp from "sharp";
 import { put } from "@vercel/blob";
 
+import { logger } from '../logger/production-logger';
 export interface UploadResult {
   url: string;
   filename: string;
@@ -28,9 +29,9 @@ export class UploadService {
   private async ensureUploadDir() {
     try {
       await mkdir(this.uploadDir, { recursive: true });
-      console.log("Upload directory ensured:", this.uploadDir);
+      logger.info("Upload directory ensured:", this.uploadDir);
     } catch (error) {
-      console.error("Upload directory creation failed:", {
+      logger.error("Upload directory creation failed:", {
         uploadDir: this.uploadDir,
         error: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : undefined,
@@ -38,7 +39,7 @@ export class UploadService {
       });
       // Vercel 환경에서는 임시 디렉토리 사용
       if (process.env.VERCEL) {
-        console.log(
+        logger.info(
           "Vercel environment detected, files will be processed in memory only",
         );
       }
@@ -53,7 +54,7 @@ export class UploadService {
     subfolder: string = "",
     options?: ImageResizeOptions,
   ): Promise<UploadResult> {
-    console.log("Starting file upload:", {
+    logger.info("Starting file upload:", {
       fileName: file.name,
       fileSize: file.size,
       fileType: file.type,
@@ -81,21 +82,21 @@ export class UploadService {
 
       const filename = `${timestamp}_${microseconds}_${randomString}.${extension}`;
 
-      console.log("Generated filename:", filename);
+      logger.info("Generated filename:", filename);
 
       // 업로드 경로 설정
       const uploadPath = subfolder
         ? join(this.uploadDir, subfolder)
         : this.uploadDir;
 
-      console.log("Upload path:", uploadPath);
+      logger.info("Upload path:", uploadPath);
 
       // Vercel 환경에서는 디렉토리 생성 시도하지 않음
       if (!process.env.VERCEL) {
         try {
           await mkdir(uploadPath, { recursive: true });
         } catch (mkdirError) {
-          console.error("Directory creation failed:", {
+          logger.error("Directory creation failed:", {
             uploadPath,
             error:
               mkdirError instanceof Error
@@ -109,20 +110,20 @@ export class UploadService {
 
       // 이미지 파일인 경우 리사이징 처리
       if (this.isImageFile(file.type)) {
-        console.log("Processing image file...");
+        logger.info("Processing image file...");
         processedBuffer = (await this.resizeImage(buffer, options)) as Buffer;
-        console.log("Image processed, size:", processedBuffer.length);
+        logger.info("Image processed, size:", processedBuffer.length);
       }
 
       // Vercel 환경에서는 Vercel Blob Storage 사용
       if (process.env.VERCEL || process.env.NODE_ENV === "production") {
-        console.log("Production environment: using Vercel Blob Storage");
+        logger.info("Production environment: using Vercel Blob Storage");
 
         try {
           // Vercel Blob Storage에 업로드
           const blobPath = subfolder ? `${subfolder}/${filename}` : filename;
 
-          console.log("Uploading to Vercel Blob:", {
+          logger.info("Uploading to Vercel Blob:", {
             path: blobPath,
             contentType: file.type,
             size: processedBuffer.length,
@@ -134,11 +135,11 @@ export class UploadService {
             token: process.env.BLOB_READ_WRITE_TOKEN,
           });
 
-          console.log("Vercel Blob upload successful:", {
+          logger.info("Vercel Blob upload successful:", {
             url: blob.url,
             pathname: blob.pathname,
             contentType: blob.contentType,
-            size: (blob as any).size || 0,
+            size: (blob as unknown).size || 0,
           });
 
           return {
@@ -148,7 +149,7 @@ export class UploadService {
             type: file.type,
           };
         } catch (blobError) {
-          console.error("Vercel Blob Storage error:", {
+          logger.error("Vercel Blob Storage error:", {
             error:
               blobError instanceof Error
                 ? blobError.message
@@ -158,7 +159,7 @@ export class UploadService {
 
           // 최종 폴백: Base64 데이터 URL (이미지만)
           if (this.isImageFile(file.type)) {
-            console.log("Final fallback: using Base64 data URL");
+            logger.info("Final fallback: using Base64 data URL");
             const base64 = processedBuffer.toString("base64");
             const dataUrl = `data:${file.type};base64,${base64}`;
 
@@ -180,7 +181,7 @@ export class UploadService {
       const filePath = join(uploadPath, filename);
       await writeFile(filePath, processedBuffer);
 
-      console.log("File saved successfully:", filePath);
+      logger.info("File saved successfully:", filePath);
 
       // URL 생성
       const url = subfolder
@@ -194,11 +195,11 @@ export class UploadService {
         type: file.type,
       };
 
-      console.log("Upload completed:", result);
+      logger.info("Upload completed:", result);
 
       return result;
     } catch (error) {
-      console.error("File upload failed:", {
+      logger.error("File upload failed:", {
         error: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : undefined,
         fileName: file?.name,
@@ -266,7 +267,7 @@ export class UploadService {
         type: mimeType,
       };
     } catch (error) {
-      console.error("Base64 upload failed:", error);
+      logger.error("Base64 upload failed:", error);
       throw new Error("이미지 업로드에 실패했습니다.");
     }
   }
@@ -279,7 +280,7 @@ export class UploadService {
     options?: ImageResizeOptions,
   ): Promise<Buffer> {
     try {
-      console.log("Starting image processing with Sharp...", {
+      logger.info("Starting image processing with Sharp...", {
         inputSize: buffer.length,
         options,
       });
@@ -291,7 +292,7 @@ export class UploadService {
 
       // 이미지 메타데이터 확인
       const metadata = await sharpInstance.metadata();
-      console.log("Image metadata:", metadata);
+      logger.info("Image metadata:", metadata);
 
       // EXIF 방향 정보 자동 적용
       sharpInstance = sharpInstance.rotate();
@@ -341,7 +342,7 @@ export class UploadService {
 
       const result = await sharpInstance.toBuffer();
 
-      console.log("Image processing completed:", {
+      logger.info("Image processing completed:", {
         originalSize: buffer.length,
         processedSize: result.length,
         compressionRatio:
@@ -350,7 +351,7 @@ export class UploadService {
 
       return result;
     } catch (error) {
-      console.error("Image resize failed:", {
+      logger.error("Image resize failed:", {
         error: error instanceof Error ? error.message : String(error),
         inputSize: buffer.length,
         options,
@@ -358,7 +359,7 @@ export class UploadService {
 
       // Sharp 처리 실패 시 간단한 버퍼 검증 후 원본 반환
       if (buffer && buffer.length > 0) {
-        console.log("Returning original buffer due to processing failure");
+        logger.info("Returning original buffer due to processing failure");
         return buffer;
       } else {
         throw new Error("이미지 처리에 실패했으며 원본 파일도 손상되었습니다.");
@@ -394,7 +395,7 @@ export class UploadService {
 
       return file;
     } catch (error) {
-      console.error("FormData extraction failed:", error);
+      logger.error("FormData extraction failed:", error);
       return null;
     }
   }
@@ -414,7 +415,7 @@ export class UploadService {
         const result = await this.uploadFile(file, subfolder, options);
         results.push(result);
       } catch (error) {
-        console.error(`File upload failed for ${file.name}:`, error);
+        logger.error(`File upload failed for ${file.name}:`, error);
         // 개별 파일 실패는 무시하고 계속 진행
       }
     }

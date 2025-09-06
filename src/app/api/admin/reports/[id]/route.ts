@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export async function GET(
   request: NextRequest,
   { params }: { params: { id: string } },
@@ -80,7 +81,7 @@ export async function GET(
           break;
       }
     } catch (error) {
-      console.warn("Failed to fetch target info:", error);
+      logger.warn("Failed to fetch target info:", error);
     }
 
     return NextResponse.json({
@@ -114,7 +115,7 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error("Report detail API error:", error);
+    logger.error("Report detail API error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -213,7 +214,7 @@ export async function PUT(
       },
     });
   } catch (error) {
-    console.error("Report status update API error:", error);
+    logger.error("Report status update API error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

@@ -31,7 +31,7 @@ export async function verifyJWTEdge<T = unknown>(
     const { payload } = await jwtVerify(token, secret);
     return payload as T;
   } catch (error) {
-    const { logger } = await import("@/lib/utils/logger");
+    const { logger } = await import("@/lib/logger/production-logger");
     logger.error("[JWT Edge] Verification failed:", error);
     return null;
   }

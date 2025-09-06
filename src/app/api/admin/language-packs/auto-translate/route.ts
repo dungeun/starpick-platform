@@ -9,6 +9,7 @@ import { requireAdminAuth } from "@/lib/admin-auth";
 
 import { translateText } from "@/lib/services/google-translate.service";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // POST /api/admin/language-packs/auto-translate - 언어팩 자동 번역 및 추가
 export async function POST(request: NextRequest) {
   try {
@@ -53,7 +54,7 @@ export async function POST(request: NextRequest) {
         // 한국어 → 일본어 번역
         ja = await translateText(ko, "ko", "ja");
       } catch (translationError) {
-        console.error("Translation error:", translationError);
+        logger.error("Translation error:", translationError as Error);
         // 번역 실패 시 원본 텍스트 사용
         en = ko;
         ja = ko;
@@ -73,7 +74,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    console.log("Language pack created:", languagePack);
+    logger.info("Language pack created:", languagePack);
 
     return NextResponse.json({
       success: true,
@@ -83,7 +84,7 @@ export async function POST(request: NextRequest) {
       ja: languagePack.jp,
     });
   } catch (error) {
-    console.error("Language pack auto-translate error:", error);
+    logger.error("Language pack auto-translate error:", error as Error);
     return NextResponse.json(
       { error: "Failed to create language pack with translation" },
       { status: 500 },
@@ -135,7 +136,7 @@ export async function PUT(request: NextRequest) {
         // 한국어 → 일본어 번역
         ja = await translateText(ko, "ko", "ja");
       } catch (translationError) {
-        console.error("Translation error:", translationError);
+        logger.error("Translation error:", translationError as Error);
         // 번역 실패 시 기존 값 유지
       }
     }
@@ -151,7 +152,7 @@ export async function PUT(request: NextRequest) {
       },
     });
 
-    console.log("Language pack updated:", updatedPack);
+    logger.info("Language pack updated:", updatedPack);
 
     return NextResponse.json({
       success: true,
@@ -161,7 +162,7 @@ export async function PUT(request: NextRequest) {
       ja: updatedPack.jp,
     });
   } catch (error) {
-    console.error("Language pack update error:", error);
+    logger.error("Language pack update error:", error as Error);
     return NextResponse.json(
       { error: "Failed to update language pack" },
       { status: 500 },

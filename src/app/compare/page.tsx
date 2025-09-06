@@ -28,7 +28,7 @@ export default function ComparePage() {
         },
       }));
     } catch (error) {
-      console.error(`Failed to measure ${type}:`, error);
+      logger.error(`Failed to measure ${type}:`, error);
     }
   };
 
@@ -205,6 +205,7 @@ const campaigns = await prisma.campaign.findMany({
               {`// 빌드 타임에 포함
 import { translations } from '@/locales/static'
 
+import { logger } from '../../lib/logger/production-logger';
 // 언어 전환 즉시
 const t = (key) => translations[lang][key]
 

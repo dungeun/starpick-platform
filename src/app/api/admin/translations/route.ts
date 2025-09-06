@@ -3,8 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import { requireAdminAuth } from "@/lib/admin-auth";
 import { translationService } from "@/lib/services/translation.service";
 import { i18nBackupManager } from "@/lib/cache/json-backup-manager";
-import { logger } from "@/lib/logger";
-
+import { logger } from "@/lib/logger/production-logger";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -169,7 +168,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(data);
   } catch (error) {
-    console.error("번역 데이터 조회 오류:", error);
+    logger.error("번역 데이터 조회 오류:", error);
     return NextResponse.json(
       { error: "번역 데이터 조회에 실패했습니다." },
       { status: 500 },
@@ -356,7 +355,7 @@ export async function PUT(request: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("번역 수정 오류:", error);
+    logger.error("번역 수정 오류:", error);
     return NextResponse.json(
       { error: "번역 수정에 실패했습니다." },
       { status: 500 },

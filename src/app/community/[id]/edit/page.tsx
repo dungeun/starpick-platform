@@ -7,6 +7,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { AuthService } from "@/lib/auth";
 
+import { logger } from '../../../../lib/logger/production-logger';
 interface Post {
   id: string;
   title: string;
@@ -72,7 +73,7 @@ export default function EditPostPage({ params }: { params: { id: string } }) {
         router.push("/community");
       }
     } catch (error) {
-      console.error("Error fetching post:", error);
+      logger.error("Error fetching post:", error);
       alert("게시글을 불러오는 중 오류가 발생했습니다.");
       router.push("/community");
     } finally {
@@ -121,7 +122,7 @@ export default function EditPostPage({ params }: { params: { id: string } }) {
         alert(error.error || "게시글 수정에 실패했습니다.");
       }
     } catch (error) {
-      console.error("Error updating post:", error);
+      logger.error("Error updating post:", error);
       alert("게시글 수정 중 오류가 발생했습니다.");
     } finally {
       setSubmitting(false);

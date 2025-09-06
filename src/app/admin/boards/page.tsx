@@ -1,5 +1,7 @@
 "use client";
 
+
+import { logger } from '../../../lib/logger/production-logger';
 import { useState, useEffect } from "react";
 import {
   Search,
@@ -63,7 +65,7 @@ export default function AdminBoardsPage() {
         setBoards(data.boards);
       }
     } catch (error) {
-      console.error("Failed to load boards:", error);
+      logger.error("Failed to load boards:", error);
     } finally {
       setLoading(false);
     }
@@ -79,7 +81,7 @@ export default function AdminBoardsPage() {
         setPosts(data.posts);
       }
     } catch (error) {
-      console.error("Failed to load posts:", error);
+      logger.error("Failed to load posts:", error);
     }
   };
 
@@ -96,7 +98,7 @@ export default function AdminBoardsPage() {
         loadBoards();
       }
     } catch (error) {
-      console.error("Failed to update board status:", error);
+      logger.error("Failed to update board status:", error);
     }
   };
 
@@ -113,7 +115,7 @@ export default function AdminBoardsPage() {
         selectBoard(selectedBoard);
       }
     } catch (error) {
-      console.error("Failed to update post status:", error);
+      logger.error("Failed to update post status:", error);
     }
   };
 
@@ -139,7 +141,7 @@ export default function AdminBoardsPage() {
         }
       }
     } catch (error) {
-      console.error("Failed to delete board:", error);
+      logger.error("Failed to delete board:", error);
     }
   };
 
@@ -157,7 +159,7 @@ export default function AdminBoardsPage() {
         selectBoard(selectedBoard);
       }
     } catch (error) {
-      console.error("Failed to delete post:", error);
+      logger.error("Failed to delete post:", error);
     }
   };
 

@@ -1,5 +1,6 @@
 import Redis from "ioredis";
 
+import { logger } from './logger/production-logger';
 /**
  * Cache configuration and utilities
  */
@@ -53,7 +54,7 @@ export class CacheManager {
 
       return null;
     } catch (error) {
-      console.error("Cache get error:", error);
+      logger.error("Cache get error:", error);
       return null;
     }
   }
@@ -88,7 +89,7 @@ export class CacheManager {
         expires: Date.now() + ttl * 1000,
       });
     } catch (error) {
-      console.error("Cache set error:", error);
+      logger.error("Cache set error:", error);
     }
   }
 
@@ -102,7 +103,7 @@ export class CacheManager {
       }
       this.memoryCache.delete(key);
     } catch (error) {
-      console.error("Cache delete error:", error);
+      logger.error("Cache delete error:", error);
     }
   }
 
@@ -121,7 +122,7 @@ export class CacheManager {
         }
       }
     } catch (error) {
-      console.error("Cache invalidation error:", error);
+      logger.error("Cache invalidation error:", error);
     }
   }
 
@@ -135,7 +136,7 @@ export class CacheManager {
       }
       this.memoryCache.clear();
     } catch (error) {
-      console.error("Cache clear error:", error);
+      logger.error("Cache clear error:", error);
     }
   }
 

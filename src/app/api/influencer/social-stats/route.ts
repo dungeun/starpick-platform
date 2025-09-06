@@ -7,10 +7,11 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { authenticateRequest } from "@/lib/auth/middleware";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export async function GET(request: NextRequest) {
   try {
     const authResult = await authenticateRequest(request);
-    const userId = (authResult as any).userId;
+    const userId = (authResult as unknown).userId;
     if (!userId) {
       return NextResponse.json(
         { error: "인증되지 않은 요청입니다." },
@@ -79,7 +80,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Failed to fetch social stats:", error);
+    logger.error("Failed to fetch social stats:", error);
     return NextResponse.json(
       { error: "소셜 통계를 불러오는데 실패했습니다." },
       { status: 500 },
@@ -90,7 +91,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const authResult = await authenticateRequest(request);
-    const userId = (authResult as any).userId;
+    const userId = (authResult as unknown).userId;
     if (!userId) {
       return NextResponse.json(
         { error: "인증되지 않은 요청입니다." },
@@ -157,7 +158,7 @@ export async function POST(request: NextRequest) {
       profile,
     });
   } catch (error) {
-    console.error("Failed to update social stats:", error);
+    logger.error("Failed to update social stats:", error);
     return NextResponse.json(
       { error: "소셜 계정 정보 업데이트에 실패했습니다." },
       { status: 500 },

@@ -9,6 +9,7 @@ import { requireAdminAuth } from "@/lib/admin-auth";
 
 import bcrypt from "bcryptjs";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export async function POST(request: NextRequest) {
   try {
     // 관리자 인증 확인
@@ -59,7 +60,7 @@ export async function POST(request: NextRequest) {
       });
 
       // 실제로는 여기서 이메일로 임시 비밀번호를 전송해야 함
-      console.log(
+      logger.info(
         `새 비즈니스 계정 생성: ${email}, 임시 비밀번호: ${tempPassword}`,
       );
     } else {
@@ -92,7 +93,7 @@ export async function POST(request: NextRequest) {
       isNewAccount: !businessUser,
     });
   } catch (error) {
-    console.error("Business find or create API error:", error);
+    logger.error("Business find or create API error:", error as Error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

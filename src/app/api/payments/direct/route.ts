@@ -76,8 +76,8 @@ export async function POST(request: NextRequest) {
       payment,
     });
   } catch (error) {
-    const { logError } = await import("@/lib/utils/logger");
-    logError(error, "직접 결제 처리 오류");
+    const { logger } = await import("@/lib/logger/production-logger");
+    logger.error("직접 결제 처리 오류", error);
     return NextResponse.json(
       { error: "결제 처리에 실패했습니다." },
       { status: 500 },

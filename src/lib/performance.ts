@@ -1,3 +1,5 @@
+import { logger } from './logger/production-logger';
+
 /**
  * Performance monitoring utilities
  */
@@ -25,7 +27,7 @@ class PerformanceMonitor {
   endTimer(name: string): number {
     const startTime = this.timers.get(name);
     if (!startTime) {
-      console.warn(`Timer "${name}" was not started`);
+      logger.warn(`Timer "${name}" was not started`);
       return 0;
     }
 
@@ -115,13 +117,13 @@ class PerformanceMonitor {
    */
   logSummary(): void {
     const summary = this.getSummary();
-    console.log("Performance Summary:");
+    logger.info("Performance Summary:");
     Object.entries(summary).forEach(([name, stats]) => {
-      console.log(`  ${name}:`);
-      console.log(`    Count: ${stats.count}`);
-      console.log(`    Average: ${stats.average.toFixed(2)}ms`);
-      console.log(`    Min: ${stats.min.toFixed(2)}ms`);
-      console.log(`    Max: ${stats.max.toFixed(2)}ms`);
+      logger.info(`  ${name}:`);
+      logger.info(`    Count: ${stats.count}`);
+      logger.info(`    Average: ${stats.average.toFixed(2)}ms`);
+      logger.info(`    Min: ${stats.min.toFixed(2)}ms`);
+      logger.info(`    Max: ${stats.max.toFixed(2)}ms`);
     });
   }
 }
@@ -138,7 +140,7 @@ export function measurePerformance(
   const originalMethod = descriptor.value;
 
   descriptor.value = async function (...args: unknown[]) {
-    const name = `${(target as any).constructor.name}.${propertyKey}`;
+    const name = `${(target as unknown).constructor.name}.${propertyKey}`;
     return performanceMonitor.measure(name, () =>
       originalMethod.apply(this, args),
     );
@@ -159,7 +161,7 @@ export function logSlowQuery(
   threshold: number = 1000,
 ): void {
   if (metrics.duration > threshold) {
-    console.warn(`Slow query detected (${metrics.duration.toFixed(2)}ms):`, {
+    logger.warn(`Slow query detected (${metrics.duration.toFixed(2)}ms):`, {
       query: metrics.query,
       rowCount: metrics.rowCount,
     });
@@ -194,20 +196,20 @@ class WebVitalsMonitor {
           name: "LCP",
           value: lastEntry.startTime,
           delta: lastEntry.startTime,
-          id: (lastEntry as any).id || "lcp",
+          id: (lastEntry as unknown).id || "lcp",
         });
       });
       lcpObserver.observe({ entryTypes: ["largest-contentful-paint"] });
       this.observers.push(lcpObserver);
     } catch (e) {
-      console.warn("LCP observer failed:", e);
+      logger.warn("LCP observer failed:", e);
     }
 
     // FID Observer
     try {
       const fidObserver = new PerformanceObserver((entryList) => {
         const entries = entryList.getEntries();
-        entries.forEach((entry: any) => {
+        entries.forEach((entry: unknown) => {
           this.recordVital({
             name: "FID",
             value: entry.processingStart - entry.startTime,
@@ -219,7 +221,7 @@ class WebVitalsMonitor {
       fidObserver.observe({ entryTypes: ["first-input"] });
       this.observers.push(fidObserver);
     } catch (e) {
-      console.warn("FID observer failed:", e);
+      logger.warn("FID observer failed:", e);
     }
 
     // CLS Observer
@@ -227,7 +229,7 @@ class WebVitalsMonitor {
       let clsValue = 0;
       const clsObserver = new PerformanceObserver((entryList) => {
         const entries = entryList.getEntries();
-        entries.forEach((entry: any) => {
+        entries.forEach((entry: unknown) => {
           if (!entry.hadRecentInput) {
             clsValue += entry.value;
             this.recordVital({
@@ -242,7 +244,7 @@ class WebVitalsMonitor {
       clsObserver.observe({ entryTypes: ["layout-shift"] });
       this.observers.push(clsObserver);
     } catch (e) {
-      console.warn("CLS observer failed:", e);
+      logger.warn("CLS observer failed:", e);
     }
 
     // TBT calculation using long tasks
@@ -250,7 +252,7 @@ class WebVitalsMonitor {
       let tbtValue = 0;
       const longTaskObserver = new PerformanceObserver((entryList) => {
         const entries = entryList.getEntries();
-        entries.forEach((entry: any) => {
+        entries.forEach((entry: unknown) => {
           if (entry.duration > 50) {
             const blockingTime = entry.duration - 50;
             tbtValue += blockingTime;
@@ -266,7 +268,7 @@ class WebVitalsMonitor {
       longTaskObserver.observe({ entryTypes: ["longtask"] });
       this.observers.push(longTaskObserver);
     } catch (e) {
-      console.warn("TBT observer failed:", e);
+      logger.warn("TBT observer failed:", e);
     }
   }
 
@@ -277,15 +279,15 @@ class WebVitalsMonitor {
     if (process.env.NODE_ENV === "production") {
       this.sendToAnalytics(vital);
     } else {
-      console.log(`Web Vital - ${vital.name}:`, vital.value);
+      logger.info(`Web Vital - ${vital.name}:`, vital.value);
     }
   }
 
   private sendToAnalytics(vital: WebVitalMetric) {
     // Example implementation - replace with your analytics service
     try {
-      if (typeof (window as any).gtag !== "undefined") {
-        (window as any).gtag("event", vital.name, {
+      if (typeof (window as unknown).gtag !== "undefined") {
+        (window as unknown).gtag("event", vital.name, {
           custom_parameter_1: vital.value,
           custom_parameter_2: vital.id,
         });

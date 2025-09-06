@@ -62,7 +62,7 @@ class PerformanceMonitor {
   private checkThresholds(metric: PerformanceMetrics) {
     // 느린 요청 감지
     if (metric.duration > (this.thresholds.slowRequestMs || 3000)) {
-      console.warn(
+      logger.warn(
         `⚠️ Slow API Request: ${metric.method} ${metric.endpoint} took ${metric.duration}ms`,
       );
 
@@ -77,14 +77,14 @@ class PerformanceMonitor {
       metric.size &&
       metric.size > (this.thresholds.largeResponseBytes || 1024 * 1024)
     ) {
-      console.warn(
+      logger.warn(
         `⚠️ Large Response: ${metric.method} ${metric.endpoint} returned ${(metric.size / 1024).toFixed(2)}KB`,
       );
     }
 
     // 에러 감지
     if (metric.status >= 400) {
-      console.error(
+      logger.error(
         `❌ API Error: ${metric.method} ${metric.endpoint} returned ${metric.status}`,
       );
     }
@@ -111,7 +111,7 @@ class PerformanceMonitor {
             ? "🐢"
             : "🐌";
 
-    console.log(
+    logger.info(
       `${emoji} ${metric.method} ${metric.endpoint}: ${metric.duration}ms (${metric.status})`,
     );
   }
@@ -226,6 +226,7 @@ export async function monitoredFetch(
 // React Hook for monitoring
 import { useEffect, useState } from "react";
 
+import { logger } from '../logger/production-logger';
 export function usePerformanceMetrics(endpoint?: string) {
   const [stats, setStats] = useState(performanceMonitor.getStats(endpoint));
 
@@ -251,9 +252,9 @@ export function usePerformanceMetrics(endpoint?: string) {
 
 // Next.js API Route 미들웨어
 export function withPerformanceMonitoring(
-  handler: (req: any, res: any) => Promise<void>,
+  handler: (req: Request, res: Response) => Promise<void>,
 ) {
-  return async (req: any, res: any) => {
+  return async (req: Request, res: Response) => {
     const startTime = Date.now();
 
     // 원본 메서드 저장
@@ -270,13 +271,13 @@ export function withPerformanceMonitoring(
       return originalStatus.call(res, code);
     };
 
-    res.json = (data: any) => {
+    res.json = (data: unknown) => {
       responseSize = JSON.stringify(data).length;
       recordMetric();
       return originalJson.call(res, data);
     };
 
-    res.send = (data: any) => {
+    res.send = (data: unknown) => {
       responseSize =
         typeof data === "string" ? data.length : JSON.stringify(data).length;
       recordMetric();

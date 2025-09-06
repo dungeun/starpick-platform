@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // Dynamic route configuration
 // GET /api/admin/categories/[id] - 특정 카테고리 조회
 export async function GET(
@@ -43,7 +44,7 @@ export async function GET(
       category,
     });
   } catch (error) {
-    console.error("Error fetching category:", error);
+    logger.error("Error fetching category:", error);
     return NextResponse.json(
       { success: false, error: "Failed to fetch category" },
       { status: 500 },
@@ -111,7 +112,7 @@ export async function PUT(
       category,
     });
   } catch (error) {
-    console.error("Error updating category:", error);
+    logger.error("Error updating category:", error);
     return NextResponse.json(
       { success: false, error: "Failed to update category" },
       { status: 500 },
@@ -185,7 +186,7 @@ export async function DELETE(
       message: "Category deleted successfully",
     });
   } catch (error) {
-    console.error("Error deleting category:", error);
+    logger.error("Error deleting category:", error);
     return NextResponse.json(
       { success: false, error: "Failed to delete category" },
       { status: 500 },

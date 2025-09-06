@@ -8,6 +8,7 @@ import { requireAdminAuth } from "@/lib/admin-auth";
 // Dynamic route configuration
 import { settlementService } from "@/lib/services/settlement.service";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export async function GET(request: NextRequest) {
   try {
     const authResult = await requireAdminAuth(request);
@@ -30,7 +31,7 @@ export async function GET(request: NextRequest) {
       data: stats,
     });
   } catch (error) {
-    console.error("정산 통계 조회 오류:", error);
+    logger.error("정산 통계 조회 오류:", error);
     return NextResponse.json(
       { error: "정산 통계 조회 중 오류가 발생했습니다." },
       { status: 500 },
@@ -64,7 +65,7 @@ export async function POST(request: NextRequest) {
       data: result,
     });
   } catch (error) {
-    console.error("수동 정산 실행 오류:", error);
+    logger.error("수동 정산 실행 오류:", error);
     return NextResponse.json(
       { error: "정산 실행 중 오류가 발생했습니다." },
       { status: 500 },

@@ -1,3 +1,5 @@
+import { logger } from '../logger/production-logger';
+
 interface TranslationResult {
   text: string;
   source: string;
@@ -21,7 +23,7 @@ export class GoogleTranslateService {
   constructor() {
     this.apiKey = process.env.GOOGLE_TRANSLATE_API_KEY || "";
     if (!this.apiKey && process.env.NODE_ENV === "development") {
-      console.warn("Google Translate API key not configured");
+      logger.warn("Google Translate API key not configured");
     }
   }
 
@@ -36,7 +38,7 @@ export class GoogleTranslateService {
       });
       return config?.value || process.env.GOOGLE_TRANSLATE_API_KEY || "";
     } catch (error) {
-      console.error("DB에서 API 키 로드 실패:", error);
+      logger.error("DB에서 API 키 로드 실패:", error);
       return process.env.GOOGLE_TRANSLATE_API_KEY || "";
     }
   }
@@ -111,7 +113,7 @@ export class GoogleTranslateService {
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error("[Google Translate] API 오류 응답:", {
+        logger.error("[Google Translate] API 오류 응답:", {
           status: response.status,
           statusText: response.statusText,
           errorText: errorText,
@@ -133,7 +135,7 @@ export class GoogleTranslateService {
       const result: GoogleTranslateResponse = await response.json();
 
       if (!result.data?.translations?.length) {
-        console.error("[Google Translate] 번역 결과가 없음:", result);
+        logger.error("[Google Translate] 번역 결과가 없음:", result);
         throw new Error("번역 결과를 받을 수 없습니다");
       }
 
@@ -146,7 +148,7 @@ export class GoogleTranslateService {
         confidence: 0.9, // Google API는 신뢰도를 제공하지 않으므로 기본값
       };
     } catch (error) {
-      console.error("[Google Translate] 번역 오류:", {
+      logger.error("[Google Translate] 번역 오류:", {
         message: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : undefined,
       });
@@ -197,7 +199,7 @@ export class GoogleTranslateService {
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error("Google Translate API error:", errorText);
+        logger.error("Google Translate API error:", errorText);
         throw new Error(
           `번역 요청 실패: ${response.status} ${response.statusText}`,
         );
@@ -216,7 +218,7 @@ export class GoogleTranslateService {
         confidence: 0.9,
       }));
     } catch (error) {
-      console.error("Batch translation error:", error);
+      logger.error("Batch translation error:", error);
       throw error;
     }
   }
@@ -288,13 +290,13 @@ export class GoogleTranslateService {
     // 먼저 API 키 형식 검사
     const formatCheck = this.validateApiKeyFormat(apiKey);
     if (!formatCheck.valid) {
-      console.error("[Google Translate] API 키 형식 오류:", formatCheck.reason);
+      logger.error("[Google Translate] API 키 형식 오류:", formatCheck.reason);
       if (formatCheck.reason === "OAUTH_CLIENT_ID") {
-        console.error(
+        logger.error(
           "[Google Translate] OAuth 클라이언트 ID가 아닌 Google Translate API 키가 필요합니다",
         );
       } else if (formatCheck.reason === "OAUTH_CLIENT_SECRET") {
-        console.error(
+        logger.error(
           "[Google Translate] OAuth 클라이언트 시크릿이 아닌 Google Translate API 키가 필요합니다",
         );
       }
@@ -319,7 +321,7 @@ export class GoogleTranslateService {
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error("[Google Translate] API 키 검증 실패:", {
+        logger.error("[Google Translate] API 키 검증 실패:", {
           status: response.status,
           statusText: response.statusText,
           errorText: errorText,
@@ -333,7 +335,7 @@ export class GoogleTranslateService {
         result.data.translations[0].translatedText
       );
     } catch (error) {
-      console.error("[Google Translate] API key validation failed:", error);
+      logger.error("[Google Translate] API key validation failed:", error);
       return false;
     }
   }
@@ -372,7 +374,7 @@ export class GoogleTranslateService {
       const result = await response.json();
       return result.data?.detections?.[0]?.[0]?.language || null;
     } catch (error) {
-      console.error("Language detection error:", error);
+      logger.error("Language detection error:", error);
       return null;
     }
   }
@@ -395,7 +397,7 @@ export async function translateText(
     );
     return result?.text || text;
   } catch (error) {
-    console.error("Translation error:", error);
+    logger.error("Translation error:", error);
     // 번역 실패 시 원본 텍스트 반환
     return text;
   }

@@ -1,0 +1,517 @@
+{
+  "admin.footer.addLink": {
+    "ko": "링크 추가",
+    "category": "admin",
+    "description": "링크 추가 버튼"
+  },
+  "admin.footer.addSection": {
+    "ko": "섹션 추가",
+    "category": "admin",
+    "description": "섹션 추가 버튼"
+  },
+  "admin.footer.delete": {
+    "ko": "삭제",
+    "category": "admin",
+    "description": "삭제 버튼"
+  },
+  "admin.footer.hidden": {
+    "ko": "숨김",
+    "category": "admin",
+    "description": "숨김 상태"
+  },
+  "admin.footer.linkName": {
+    "ko": "링크 이름",
+    "category": "admin",
+    "description": "링크 이름 라벨"
+  },
+  "admin.footer.noLinks": {
+    "ko": "링크가 없습니다.",
+    "category": "admin",
+    "description": "링크 없음 메시지"
+  },
+  "admin.footer.noSections": {
+    "ko": "푸터 섹션이 없습니다. 위의 \"섹션 추가\" 버튼을 클릭하여 섹션을 추가하세요.",
+    "category": "admin",
+    "description": "섹션 없음 메시지"
+  },
+  "admin.footer.sectionTitle": {
+    "ko": "섹션 제목",
+    "category": "admin",
+    "description": "섹션 제목 라벨"
+  },
+  "admin.footer.title": {
+    "ko": "푸터 섹션 설정",
+    "category": "admin",
+    "description": "푸터 설정 제목"
+  },
+  "admin.footer.visible": {
+    "ko": "표시",
+    "category": "admin",
+    "description": "표시 상태"
+  },
+  "admin.header.addMenu": {
+    "ko": "메뉴 추가",
+    "category": "admin",
+    "description": "메뉴 추가 버튼"
+  },
+  "admin.header.autoTranslate": {
+    "ko": "메뉴 이름은 자동으로 영어와 일본어로 번역됩니다.",
+    "category": "admin",
+    "description": "자동 번역 안내"
+  },
+  "admin.header.icon": {
+    "ko": "아이콘",
+    "category": "admin",
+    "description": "아이콘 라벨"
+  },
+  "admin.header.linkUrl": {
+    "ko": "링크 URL",
+    "category": "admin",
+    "description": "링크 URL 라벨"
+  },
+  "admin.header.menuName": {
+    "ko": "메뉴 이름",
+    "category": "admin",
+    "description": "메뉴 이름 라벨"
+  },
+  "admin.header.title": {
+    "ko": "헤더 메뉴 설정",
+    "category": "admin",
+    "description": "헤더 설정 제목"
+  },
+  "admin.menu.analytics": {
+    "ko": "통계 분석",
+    "category": "admin",
+    "description": "통계 분석 메뉴"
+  },
+  "admin.menu.campaigns": {
+    "ko": "캠페인 관리",
+    "category": "admin",
+    "description": "캠페인 관리 메뉴"
+  },
+  "admin.menu.content": {
+    "ko": "콘텐츠 관리",
+    "category": "admin",
+    "description": "콘텐츠 관리 메뉴"
+  },
+  "admin.menu.dashboard": {
+    "ko": "대시보드",
+    "category": "admin",
+    "description": "관리자 대시보드 메뉴"
+  },
+  "admin.menu.language_pack": {
+    "ko": "언어팩",
+    "category": "admin",
+    "description": "언어팩 관리 메뉴"
+  },
+  "admin.menu.payments": {
+    "ko": "결제 관리",
+    "category": "admin",
+    "description": "결제 관리 메뉴"
+  },
+  "admin.menu.revenue": {
+    "ko": "매출 관리",
+    "category": "admin",
+    "description": "매출 관리 메뉴"
+  },
+  "admin.menu.settlements": {
+    "ko": "정산 관리",
+    "category": "admin",
+    "description": "정산 관리 메뉴"
+  },
+  "admin.menu.users": {
+    "ko": "사용자 관리",
+    "category": "admin",
+    "description": "사용자 관리 메뉴"
+  },
+  "admin.ui.dbConnected": {
+    "ko": "이 페이지는 데이터베이스와 완전히 연동되어 있습니다. 모든 변경사항이 실시간으로 저장되며, 자동 번역 기능이 포함되어 있습니다.",
+    "category": "admin",
+    "description": "DB 연동 안내"
+  },
+  "admin.ui.description": {
+    "ko": "헤더, 푸터 및 홈페이지 섹션을 관리합니다.",
+    "category": "admin",
+    "description": "UI 설정 페이지 설명"
+  },
+  "admin.ui.tab.footer": {
+    "ko": "푸터 설정",
+    "category": "admin",
+    "description": "푸터 탭"
+  },
+  "admin.ui.tab.header": {
+    "ko": "헤더 설정",
+    "category": "admin",
+    "description": "헤더 탭"
+  },
+  "admin.ui.tab.sectionOrder": {
+    "ko": "섹션 순서",
+    "category": "admin",
+    "description": "섹션 순서 탭"
+  },
+  "admin.ui.tab.sections": {
+    "ko": "섹션 관리",
+    "category": "admin",
+    "description": "섹션 관리 탭"
+  },
+  "admin.ui.title": {
+    "ko": "UI 설정 관리",
+    "category": "admin",
+    "description": "UI 설정 페이지 제목"
+  },
+  "button.cancel": {
+    "ko": "취소",
+    "category": "button",
+    "description": "취소 버튼"
+  },
+  "button.delete": {
+    "ko": "삭제",
+    "category": "button",
+    "description": "삭제 버튼"
+  },
+  "button.edit": {
+    "ko": "수정",
+    "category": "button",
+    "description": "수정 버튼"
+  },
+  "button.refresh": {
+    "ko": "새로고침",
+    "category": "button",
+    "description": "새로고침 버튼"
+  },
+  "button.save": {
+    "ko": "저장",
+    "category": "button",
+    "description": "저장 버튼"
+  },
+  "button.search": {
+    "ko": "검색",
+    "category": "button",
+    "description": "검색 버튼"
+  },
+  "category.badge.hot": {
+    "ko": "HOT",
+    "category": "category",
+    "description": "인기 배지"
+  },
+  "category.badge.new": {
+    "ko": "신규",
+    "category": "category",
+    "description": "신규 배지"
+  },
+  "category.beauty": {
+    "ko": "뷰티",
+    "category": "category",
+    "description": "뷰티 카테고리"
+  },
+  "category.culture": {
+    "ko": "문화",
+    "category": "category",
+    "description": "카테고리 - 문화"
+  },
+  "category.dentistry": {
+    "ko": "치과",
+    "category": "category",
+    "description": "카테고리 - 치과"
+  },
+  "category.dermatology": {
+    "ko": "피부과",
+    "category": "category",
+    "description": "카테고리 - 피부과"
+  },
+  "category.digital": {
+    "ko": "디지털",
+    "category": "category",
+    "description": "카테고리 - 디지털"
+  },
+  "category.education": {
+    "ko": "교육",
+    "category": "category",
+    "description": "교육 카테고리"
+  },
+  "category.fashion": {
+    "ko": "패션",
+    "category": "category",
+    "description": "패션 카테고리"
+  },
+  "category.fitness": {
+    "ko": "운동/헬스",
+    "category": "category",
+    "description": "피트니스 카테고리"
+  },
+  "category.food": {
+    "ko": "맛집",
+    "category": "category",
+    "description": "음식 카테고리"
+  },
+  "category.game": {
+    "ko": "게임",
+    "category": "category",
+    "description": "게임 카테고리"
+  },
+  "category.lifestyle": {
+    "ko": "라이프",
+    "category": "category",
+    "description": "라이프스타일 카테고리"
+  },
+  "category.ophthalmology": {
+    "ko": "안과",
+    "category": "category",
+    "description": "카테고리 - 안과"
+  },
+  "category.parenting": {
+    "ko": "육아",
+    "category": "category",
+    "description": "육아 카테고리"
+  },
+  "category.pet": {
+    "ko": "반려동물",
+    "category": "category",
+    "description": "반려동물 카테고리"
+  },
+  "category.plastic_surgery": {
+    "ko": "성형외과",
+    "category": "category",
+    "description": "카테고리 - 성형외과"
+  },
+  "category.restaurant": {
+    "ko": "맛집",
+    "category": "category",
+    "description": "카테고리 - 맛집"
+  },
+  "category.restaurant_review": {
+    "ko": "맛집 리뷰",
+    "category": "category",
+    "description": "카테고리 - 맛집 리뷰"
+  },
+  "category.tech": {
+    "ko": "IT/테크",
+    "category": "category",
+    "description": "테크 카테고리"
+  },
+  "category.travel": {
+    "ko": "여행",
+    "category": "category",
+    "description": "여행 카테고리"
+  },
+  "footer.company.about": {
+    "ko": "회사 소개",
+    "category": "footer",
+    "description": "회사 소개 링크"
+  },
+  "footer.company.blog": {
+    "ko": "블로그",
+    "category": "footer",
+    "description": "블로그 링크"
+  },
+  "footer.company.careers": {
+    "ko": "채용",
+    "category": "footer",
+    "description": "채용 링크"
+  },
+  "footer.company.title": {
+    "ko": "회사",
+    "category": "footer",
+    "description": "푸터 회사 섹션"
+  },
+  "footer.copyright": {
+    "ko": "© 2024 LinkPick. All rights reserved.",
+    "category": "footer",
+    "description": "저작권 표시"
+  },
+  "footer.menu.custom__1755615763960": {
+    "ko": "이용약관",
+    "category": "footer",
+    "description": "푸터 메뉴"
+  },
+  "footer.service.find_campaigns": {
+    "ko": "캠페인 찾기",
+    "category": "footer",
+    "description": "캠페인 찾기 링크"
+  },
+  "footer.service.find_influencers": {
+    "ko": "인플루언서 찾기",
+    "category": "footer",
+    "description": "인플루언서 찾기 링크"
+  },
+  "footer.service.title": {
+    "ko": "서비스",
+    "category": "footer",
+    "description": "푸터 서비스 섹션"
+  },
+  "footer.support.contact": {
+    "ko": "문의하기",
+    "category": "footer",
+    "description": "문의하기 링크"
+  },
+  "footer.support.help": {
+    "ko": "도움말",
+    "category": "footer",
+    "description": "도움말 링크"
+  },
+  "footer.support.terms": {
+    "ko": "이용약관",
+    "category": "footer",
+    "description": "이용약관 링크"
+  },
+  "footer.support.title": {
+    "ko": "고객지원",
+    "category": "footer",
+    "description": "푸터 고객지원 섹션"
+  },
+  "category.campaign": {
+    "ko": "캠페인",
+    "category": "header",
+    "description": "헤더 메뉴 - 캠페인"
+  },
+  "category.hospital": {
+    "ko": "병원",
+    "category": "header",
+    "description": "헤더 메뉴 - 병원"
+  },
+  "category.review": {
+    "ko": "구매평",
+    "category": "header",
+    "description": "헤더 메뉴 - 구매평"
+  },
+  "header.dashboard": {
+    "ko": "대시보드",
+    "category": "header",
+    "description": "대시보드 메뉴"
+  },
+  "header.login": {
+    "ko": "로그인",
+    "category": "header",
+    "description": "로그인 버튼"
+  },
+  "header.logout": {
+    "ko": "로그아웃",
+    "category": "header",
+    "description": "로그아웃 버튼"
+  },
+  "header.menu.campaigns": {
+    "ko": "캠페인",
+    "category": "header",
+    "description": "헤더 메뉴"
+  },
+  "header.menu.community": {
+    "ko": "커뮤니티",
+    "category": "header",
+    "description": "헤더 메뉴"
+  },
+  "header.menu.custom__1755486162949": {
+    "ko": "커뮤니티",
+    "category": "header",
+    "description": "헤더 메뉴"
+  },
+  "header.menu.home": {
+    "ko": "홈",
+    "category": "header",
+    "description": "헤더 메뉴"
+  },
+  "header.mypage": {
+    "ko": "마이페이지",
+    "category": "header",
+    "description": "마이페이지 메뉴"
+  },
+  "header.no_notifications": {
+    "ko": "알림이 없습니다",
+    "category": "header",
+    "description": "알림이 없을 때 메시지"
+  },
+  "header.notification": {
+    "ko": "알림",
+    "category": "header",
+    "description": "헤더 알림 제목"
+  },
+  "header.register": {
+    "ko": "회원가입",
+    "category": "header",
+    "description": "회원가입 버튼"
+  },
+  "hero.slide1.subtitle": {
+    "ko": "리뷰와 함께 성장의 기회를 만나보세요",
+    "category": "hero",
+    "description": "첫 번째 슬라이드 부제목"
+  },
+  "hero.slide1.tag": {
+    "ko": "🎯 NEW",
+    "category": "hero",
+    "description": "첫 번째 슬라이드 태그"
+  },
+  "hero.slide1.title": {
+    "ko": "인플루언서와 브랜드를\n연결하는 가장 쉬운 방법",
+    "category": "hero",
+    "description": "첫 번째 슬라이드 제목"
+  },
+  "homepage.campaigns.noCampaigns": {
+    "ko": "진행 중인 캠페인이 없습니다.",
+    "category": "homepage",
+    "description": "캠페인 없을 때 메시지"
+  },
+  "homepage.campaigns.title": {
+    "ko": "진행 중인 캠페인",
+    "category": "homepage",
+    "description": "홈페이지 캠페인 섹션 제목"
+  },
+  "homepage.campaigns.viewAll": {
+    "ko": "더보기",
+    "category": "homepage",
+    "description": "캠페인 더보기 링크"
+  },
+  "header.menu.influencers": {
+    "ko": "인플루언서",
+    "category": "menu",
+    "description": "인플루언서 메뉴"
+  },
+  "header.menu.pricing": {
+    "ko": "요금제",
+    "category": "menu",
+    "description": "요금제 메뉴"
+  },
+  "menu.get_started": {
+    "ko": "시작하기",
+    "category": "menu",
+    "description": "시작하기 버튼"
+  },
+  "status.loading": {
+    "ko": "로딩 중...",
+    "category": "status",
+    "description": "로딩 상태"
+  },
+  "status.no_data": {
+    "ko": "데이터가 없습니다",
+    "category": "status",
+    "description": "데이터 없음 상태"
+  },
+  "translation.description": {
+    "ko": "캠페인, 게시물, 메뉴의 다국어 번역을 관리합니다.",
+    "category": "translation",
+    "description": "번역 관리 페이지 설명"
+  },
+  "translation.tab.api_settings": {
+    "ko": "API 설정",
+    "category": "translation",
+    "description": "API 설정 탭"
+  },
+  "translation.tab.campaign": {
+    "ko": "캠페인",
+    "category": "translation",
+    "description": "캠페인 탭"
+  },
+  "translation.tab.menu": {
+    "ko": "메뉴",
+    "category": "translation",
+    "description": "메뉴 탭"
+  },
+  "translation.tab.post": {
+    "ko": "게시물",
+    "category": "translation",
+    "description": "게시물 탭"
+  },
+  "translation.title": {
+    "ko": "통합 번역 관리",
+    "category": "translation",
+    "description": "번역 관리 페이지 제목"
+  }
+}

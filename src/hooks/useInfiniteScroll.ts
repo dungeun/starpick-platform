@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useCallback } from "react";
 
+import { logger } from '../lib/logger/production-logger';
 interface UseInfiniteScrollOptions {
   onLoadMore: () => void;
   hasMore: boolean;
@@ -28,7 +29,7 @@ export function useInfiniteScroll({
 
       // 센티널이 뷰포트에 들어오고, 더 로드할 데이터가 있고, 로딩 중이 아닐 때
       if (entry.isIntersecting && hasMore && !loading) {
-        console.log("Loading more items...");
+        logger.info("Loading more items...");
         onLoadMore();
       }
     },

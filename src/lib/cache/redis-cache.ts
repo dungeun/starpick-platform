@@ -2,6 +2,7 @@ import { redis } from "@/lib/db/redis";
 import { PrismaClient } from "@prisma/client";
 import crypto from "crypto";
 
+import { logger } from '../logger/production-logger';
 interface CacheOptions {
   ttl?: number; // Time to live in seconds
   tags?: string[]; // Cache tags for invalidation
@@ -68,7 +69,7 @@ export class RedisCache {
 
       return parsed.data;
     } catch (error) {
-      console.error("Cache get error:", error);
+      logger.error("Cache get error:", error);
       return null;
     }
   }
@@ -107,7 +108,7 @@ export class RedisCache {
         }
       }
     } catch (error) {
-      console.error("Cache set error:", error);
+      logger.error("Cache set error:", error);
     }
   }
 
@@ -121,7 +122,7 @@ export class RedisCache {
       const key = this.generateKey(namespace, identifier);
       await redis.del(key);
     } catch (error) {
-      console.error("Cache delete error:", error);
+      logger.error("Cache delete error:", error);
     }
   }
 
@@ -139,7 +140,7 @@ export class RedisCache {
         await redis.del(`cache:tag:${tag}`);
       }
     } catch (error) {
-      console.error("Cache invalidate by tag error:", error);
+      logger.error("Cache invalidate by tag error:", error);
     }
   }
 
@@ -156,7 +157,7 @@ export class RedisCache {
         await redis.del(...keys);
       }
     } catch (error) {
-      console.error("Cache invalidate by pattern error:", error);
+      logger.error("Cache invalidate by pattern error:", error);
     }
   }
 
@@ -294,9 +295,9 @@ export class CacheWarmer {
         tags: ["categories"],
       });
 
-      console.log("Cache warming completed");
+      logger.info("Cache warming completed");
     } catch (error) {
-      console.error("Cache warming error:", error);
+      logger.error("Cache warming error:", error);
     }
   }
 }

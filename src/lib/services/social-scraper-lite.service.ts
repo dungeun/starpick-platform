@@ -2,6 +2,7 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
 
+import { logger } from '../logger/production-logger';
 export interface SocialStats {
   followers: number;
   following?: number;
@@ -58,7 +59,7 @@ export class SocialScraperLiteService {
           const userData = apiResponse.data.data.user;
           const followerCount = userData.edge_followed_by?.count || 0;
 
-          console.log(
+          logger.info(
             `Instagram API success for ${cleanUsername}: ${followerCount} followers`,
           );
           return {
@@ -71,7 +72,7 @@ export class SocialScraperLiteService {
           };
         }
       } catch (apiError) {
-        console.log(
+        logger.info(
           `Instagram API failed for ${cleanUsername}, trying HTML parsing...`,
         );
       }
@@ -129,7 +130,7 @@ export class SocialScraperLiteService {
 
       return null;
     } catch (error) {
-      console.error(
+      logger.error(
         "Instagram scraping error:",
         error instanceof Error ? error.message : "Unknown error",
       );
@@ -204,7 +205,7 @@ export class SocialScraperLiteService {
 
       return null;
     } catch (error) {
-      console.error(
+      logger.error(
         "YouTube scraping error:",
         error instanceof Error ? error.message : "Unknown error",
       );
@@ -250,7 +251,7 @@ export class SocialScraperLiteService {
             }
           }
         } catch (e) {
-          console.error("TikTok JSON parsing error:", e);
+          logger.error("TikTok JSON parsing error:", e);
         }
       }
 
@@ -275,7 +276,7 @@ export class SocialScraperLiteService {
 
       return null;
     } catch (error) {
-      console.error(
+      logger.error(
         "TikTok scraping error:",
         error instanceof Error ? error.message : String(error),
       );
@@ -351,7 +352,7 @@ export class SocialScraperLiteService {
 
       return null;
     } catch (error) {
-      console.error(
+      logger.error(
         "Naver Blog scraping error:",
         error instanceof Error ? error.message : String(error),
       );
@@ -407,7 +408,7 @@ export class SocialScraperLiteService {
             results.instagram = stats;
           })
           .catch((err) => {
-            console.error("Instagram error:", err);
+            logger.error("Instagram error:", err);
             results.instagram = null;
           }),
       );
@@ -420,7 +421,7 @@ export class SocialScraperLiteService {
             results.youtube = stats;
           })
           .catch((err) => {
-            console.error("YouTube error:", err);
+            logger.error("YouTube error:", err);
             results.youtube = null;
           }),
       );
@@ -433,7 +434,7 @@ export class SocialScraperLiteService {
             results.tiktok = stats;
           })
           .catch((err) => {
-            console.error("TikTok error:", err);
+            logger.error("TikTok error:", err);
             results.tiktok = null;
           }),
       );
@@ -446,7 +447,7 @@ export class SocialScraperLiteService {
             results.naverBlog = stats;
           })
           .catch((err) => {
-            console.error("Naver Blog error:", err);
+            logger.error("Naver Blog error:", err);
             results.naverBlog = null;
           }),
       );

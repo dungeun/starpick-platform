@@ -1,3 +1,4 @@
+import { logger } from '../../../../lib/logger/production-logger';
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { requireAdminAuth } from "@/lib/admin-auth";
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(languagePacks);
   } catch (error) {
-    console.error("언어팩 조회 오류:", error);
+    logger.error("언어팩 조회 오류:", error);
     return NextResponse.json(
       { error: "언어팩을 불러오는데 실패했습니다." },
       { status: 500 },
@@ -107,7 +108,7 @@ export async function POST(request: NextRequest) {
           translatedJa = jaResult.translatedText;
         }
       } catch (error) {
-        console.error("자동 번역 실패:", error);
+        logger.error("자동 번역 실패:", error);
       }
     }
 
@@ -125,7 +126,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(languagePack);
   } catch (error) {
-    console.error("언어팩 생성 오류:", error);
+    logger.error("언어팩 생성 오류:", error);
     return NextResponse.json(
       { error: "언어팩 생성에 실패했습니다." },
       { status: 500 },
@@ -181,7 +182,7 @@ export async function PUT(request: NextRequest) {
 
     return NextResponse.json(languagePack);
   } catch (error) {
-    console.error("언어팩 수정 오류:", error);
+    logger.error("언어팩 수정 오류:", error);
     return NextResponse.json(
       { error: "언어팩 수정에 실패했습니다." },
       { status: 500 },
@@ -231,7 +232,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("언어팩 삭제 오류:", error);
+    logger.error("언어팩 삭제 오류:", error);
     return NextResponse.json(
       { error: "언어팩 삭제에 실패했습니다." },
       { status: 500 },

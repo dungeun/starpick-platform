@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useEffect, useCallback, useMemo, memo } from "react";
 
+import { logger } from '../../lib/logger/production-logger';
 interface Campaign {
   id: string;
   title: string;
@@ -123,7 +124,7 @@ function CategorySection({
         setCampaigns(data.campaigns);
       }
     } catch (error) {
-      console.error(`Failed to load ${categorySlug} campaigns:`, error);
+      logger.error(`Failed to load ${categorySlug} campaigns:`, error);
     } finally {
       setLoading(false);
     }
@@ -140,7 +141,7 @@ function CategorySection({
   }, [loadCategoryCampaigns, localizedContent?.categories]);
 
   // 디버깅 로그 추가
-  console.log("[CategorySection] Received props:", {
+  logger.info("[CategorySection] Received props:", {
     section,
     localizedContent,
     hasCategories: localizedContent?.categories,

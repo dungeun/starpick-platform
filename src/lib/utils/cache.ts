@@ -159,8 +159,8 @@ export class ResponseCache {
    */
   static invalidate(pattern: string): void {
     // 간단한 패턴 매칭으로 캐시 무효화
-    const keys = Array.from((cache as any).cache.keys());
-    keys.forEach((key: any) => {
+    const keys = Array.from((cache as unknown).cache.keys());
+    keys.forEach((key: unknown) => {
       if (key.includes(pattern)) {
         cache.delete(key);
       }

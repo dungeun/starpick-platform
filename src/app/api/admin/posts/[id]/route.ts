@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { verifyAuth } from "@/lib/auth-utils";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export async function DELETE(
   request: NextRequest,
   { params }: { params: { id: string } },
@@ -49,7 +50,7 @@ export async function DELETE(
       id: result.id,
     });
   } catch (error) {
-    console.error("Error deleting post:", error);
+    logger.error("Error deleting post:", error);
     return NextResponse.json(
       { error: "Failed to delete post" },
       { status: 500 },
@@ -90,7 +91,7 @@ export async function PUT(
 
     return NextResponse.json(updatedPost);
   } catch (error) {
-    console.error("Error updating post:", error);
+    logger.error("Error updating post:", error);
     return NextResponse.json(
       { error: "Failed to update post" },
       { status: 500 },

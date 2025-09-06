@@ -3,6 +3,7 @@ import axios from "axios";
 import * as cheerio from "cheerio";
 import { newYouTubeScraperService } from "./youtube-scraper-new.service";
 
+import { logger } from '../logger/production-logger';
 export interface SocialStats {
   followers: number;
   following?: number;
@@ -65,7 +66,7 @@ export class FreeSocialScraperService {
           const userData = apiResponse.data.data.user;
           const followerCount = userData.edge_followed_by?.count || 0;
 
-          console.log(
+          logger.info(
             `Instagram API success for ${cleanUsername}: ${followerCount} followers`,
           );
           return {
@@ -78,7 +79,7 @@ export class FreeSocialScraperService {
           };
         }
       } catch (apiError) {
-        console.log("Instagram API failed, trying HTML parsing...");
+        logger.info("Instagram API failed, trying HTML parsing...");
       }
 
       // 방법 2: HTML 파싱 (모바일 버전)
@@ -119,7 +120,7 @@ export class FreeSocialScraperService {
             const match = metaDescription.match(pattern);
             if (match) {
               const followers = this.parseFollowerCount(match[1]);
-              console.log(
+              logger.info(
                 `Instagram: Found ${followers} followers for ${cleanUsername}`,
               );
               return {
@@ -140,7 +141,7 @@ export class FreeSocialScraperService {
             if (jsonData.mainEntityofPage?.interactionStatistic) {
               const followData =
                 jsonData.mainEntityofPage.interactionStatistic.find(
-                  (stat: any) => stat.interactionType?.includes("FollowAction"),
+                  (stat: unknown) => stat.interactionType?.includes("FollowAction"),
                 );
               if (followData?.userInteractionCount) {
                 return {
@@ -156,7 +157,7 @@ export class FreeSocialScraperService {
           }
         }
       } catch (e) {
-        console.log("Instagram mobile version failed");
+        logger.info("Instagram mobile version failed");
       }
 
       // 방법 3: Picuki (Instagram 미러 사이트)
@@ -182,7 +183,7 @@ export class FreeSocialScraperService {
           };
         }
       } catch (e) {
-        console.log("Picuki scraping failed");
+        logger.info("Picuki scraping failed");
       }
 
       // 방법 4: Imginn (또 다른 Instagram 미러)
@@ -207,11 +208,11 @@ export class FreeSocialScraperService {
           };
         }
       } catch (e) {
-        console.log("Imginn scraping failed");
+        logger.info("Imginn scraping failed");
       }
 
       // 모든 방법이 실패하면 최소값 반환
-      console.log(
+      logger.info(
         `All Instagram scraping methods failed for ${cleanUsername}, returning minimal value`,
       );
       return {
@@ -221,8 +222,8 @@ export class FreeSocialScraperService {
         lastUpdated: new Date(),
         error: "Scraping failed - showing minimum value",
       };
-    } catch (error: any) {
-      console.error("Instagram scraping error:", error.message);
+    } catch (error: Error | unknown) {
+      logger.error("Instagram scraping error:", error.message);
       return {
         followers: 1,
         platform: "instagram",
@@ -235,7 +236,7 @@ export class FreeSocialScraperService {
 
   // YouTube 크롤링 - 새로운 정확한 버전 사용
   async getYouTubeStats(channelName: string): Promise<SocialStats | null> {
-    console.log(`YouTube: Using new accurate scraper for ${channelName}`);
+    logger.info(`YouTube: Using new accurate scraper for ${channelName}`);
     const result = await newYouTubeScraperService.getYouTubeStats(channelName);
 
     if (result) {
@@ -257,7 +258,7 @@ export class FreeSocialScraperService {
       await this.delay(Math.random() * 2000 + 1000);
 
       let searchName = channelName.replace("@", "").trim();
-      console.log(`YouTube: Attempting to get stats for ${searchName}`);
+      logger.info(`YouTube: Attempting to get stats for ${searchName}`);
 
       // 방법 1: YouTube 채널 페이지 직접 크롤링 - 우선순위 조정
       // URL 인코딩으로 한국어 채널명 지원
@@ -277,7 +278,7 @@ export class FreeSocialScraperService {
 
       for (const url of urls) {
         try {
-          console.log(`YouTube: Trying URL ${url}`);
+          logger.info(`YouTube: Trying URL ${url}`);
           const response = await axios.get(url, {
             headers: {
               "User-Agent": this.getRandomUserAgent(),
@@ -290,7 +291,7 @@ export class FreeSocialScraperService {
           });
 
           const html = response.data;
-          console.log(`YouTube: Got response from ${url}, parsing...`);
+          logger.info(`YouTube: Got response from ${url}, parsing...`);
 
           // 매우 정확한 구독자 수 찾기 패턴들 (조회수와 혼동 방지)
           const patterns = [
@@ -320,7 +321,7 @@ export class FreeSocialScraperService {
             if (match && match[1]) {
               const subscriberText = match[1];
               const subscribers = this.parseFollowerCount(subscriberText);
-              console.log(
+              logger.info(
                 `YouTube: Pattern ${pattern.source} matched: "${subscriberText}" → ${subscribers} subscribers for ${searchName}`,
               );
 
@@ -338,7 +339,7 @@ export class FreeSocialScraperService {
           if (candidateSubscribers.length > 0) {
             // 모든 후보를 크기 순으로 정렬
             candidateSubscribers.sort((a, b) => a.count - b.count);
-            console.log(
+            logger.info(
               `YouTube: All candidates for ${searchName}:`,
               candidateSubscribers
                 .map((c) => `${c.text}(${c.count})`)
@@ -347,7 +348,7 @@ export class FreeSocialScraperService {
 
             // 가장 작은 값 선택 (구독자 수가 조회수보다 작기 때문)
             const selected = candidateSubscribers[0];
-            console.log(
+            logger.info(
               `YouTube: Selected smallest value: ${selected.text} → ${selected.count} for ${searchName}`,
             );
 
@@ -374,7 +375,7 @@ export class FreeSocialScraperService {
 
                 if (jsonData.interactionStatistic) {
                   const subscribeStat = jsonData.interactionStatistic.find(
-                    (stat: any) =>
+                    (stat: unknown) =>
                       stat.interactionType?.includes("SubscribeAction"),
                   );
                   if (subscribeStat?.userInteractionCount) {
@@ -382,7 +383,7 @@ export class FreeSocialScraperService {
                       subscribeStat.userInteractionCount,
                       10,
                     );
-                    console.log(
+                    logger.info(
                       `YouTube: Found ${subscribers} subscribers in JSON-LD`,
                     );
                     return {
@@ -398,14 +399,14 @@ export class FreeSocialScraperService {
               }
             }
           }
-        } catch (e: any) {
-          console.log(`YouTube: Failed to access ${url}: ${e.message}`);
+        } catch (e: unknown) {
+          logger.info(`YouTube: Failed to access ${url}: ${e.message}`);
         }
       }
 
       // 방법 2: Social Blade - 개선된 버전
       try {
-        console.log(`YouTube: Trying Social Blade for ${searchName}`);
+        logger.info(`YouTube: Trying Social Blade for ${searchName}`);
         const socialBladeUrl = `https://socialblade.com/youtube/c/${searchName}`;
         const response = await axios.get(socialBladeUrl, {
           headers: {
@@ -432,7 +433,7 @@ export class FreeSocialScraperService {
             const match = subscriberElement.match(/([\d,]+)/);
             if (match) {
               const subscribers = parseInt(match[1].replace(/,/g, ""), 10);
-              console.log(
+              logger.info(
                 `YouTube: Social Blade found ${subscribers} subscribers`,
               );
               return {
@@ -444,12 +445,12 @@ export class FreeSocialScraperService {
             }
           }
         }
-      } catch (e: any) {
-        console.log(`YouTube: Social Blade scraping failed: ${e.message}`);
+      } catch (e: unknown) {
+        logger.info(`YouTube: Social Blade scraping failed: ${e.message}`);
       }
 
       // 방법 3: 최소값 반환 (크롤링 실패시)
-      console.log(
+      logger.info(
         `YouTube: All scraping methods failed for ${searchName}, returning minimal value`,
       );
       return {
@@ -459,8 +460,8 @@ export class FreeSocialScraperService {
         lastUpdated: new Date(),
         error: "Scraping failed - showing minimum value",
       };
-    } catch (error: any) {
-      console.error("YouTube scraping error:", error.message);
+    } catch (error: Error | unknown) {
+      logger.error("YouTube scraping error:", error.message);
       return {
         followers: 1,
         platform: "youtube",
@@ -535,7 +536,7 @@ export class FreeSocialScraperService {
           }
         }
       } catch (e) {
-        console.log("TikTok direct scraping failed");
+        logger.info("TikTok direct scraping failed");
       }
 
       // 방법 2: Urlebird (TikTok 미러 사이트)
@@ -562,12 +563,12 @@ export class FreeSocialScraperService {
           };
         }
       } catch (e) {
-        console.log("Urlebird scraping failed");
+        logger.info("Urlebird scraping failed");
       }
 
       return null;
-    } catch (error: any) {
-      console.error("TikTok scraping error:", error.message);
+    } catch (error: Error | unknown) {
+      logger.error("TikTok scraping error:", error.message);
       return null;
     }
   }
@@ -593,7 +594,7 @@ export class FreeSocialScraperService {
       // @ 제거
       cleanBlogId = cleanBlogId.replace("@", "").trim();
 
-      console.log(`Trying to get Naver Blog stats for: ${cleanBlogId}`);
+      logger.info(`Trying to get Naver Blog stats for: ${cleanBlogId}`);
 
       // 모바일 버전 사용 (tab=1 추가로 더 많은 정보 획득)
       try {
@@ -625,14 +626,14 @@ export class FreeSocialScraperService {
         const todayMatch = headerText.match(/오늘\s*([\d,]+)/);
         if (todayMatch) {
           todayVisitors = parseInt(todayMatch[1].replace(/,/g, ""), 10);
-          console.log(`Naver Blog: Today visitors: ${todayVisitors}`);
+          logger.info(`Naver Blog: Today visitors: ${todayVisitors}`);
         }
 
         // 전체 방문자
         const totalMatch = headerText.match(/전체\s*([\d,]+)/);
         if (totalMatch) {
           totalVisitors = parseInt(totalMatch[1].replace(/,/g, ""), 10);
-          console.log(`Naver Blog: Total visitors: ${totalVisitors}`);
+          logger.info(`Naver Blog: Total visitors: ${totalVisitors}`);
         }
 
         // 이웃수 찾기 - "명의 이웃" 패턴
@@ -640,7 +641,7 @@ export class FreeSocialScraperService {
         const neighborMatch = headerText.match(/([\d,]+)\s*명의\s*이웃/);
         if (neighborMatch) {
           neighbors = parseInt(neighborMatch[1].replace(/,/g, ""), 10);
-          console.log(`Naver Blog: Neighbors: ${neighbors}`);
+          logger.info(`Naver Blog: Neighbors: ${neighbors}`);
         }
 
         // 대체 패턴들
@@ -651,14 +652,14 @@ export class FreeSocialScraperService {
             const match = text.match(/[\d,]+/);
             if (match) {
               neighbors = parseInt(match[0].replace(/,/g, ""), 10);
-              console.log(`Naver Blog: Neighbors (alternative): ${neighbors}`);
+              logger.info(`Naver Blog: Neighbors (alternative): ${neighbors}`);
             }
           });
         }
 
         // 이웃수를 팔로워로 사용, 오늘 방문자수도 함께 저장
         if (neighbors > 0 || todayVisitors > 0 || totalVisitors > 0) {
-          console.log(
+          logger.info(
             `Naver Blog: Found ${neighbors} neighbors, ${todayVisitors} today visitors, ${totalVisitors} total visitors for ${cleanBlogId}`,
           );
           return {
@@ -670,8 +671,8 @@ export class FreeSocialScraperService {
             lastUpdated: new Date(),
           };
         }
-      } catch (e: any) {
-        console.log(`Naver Blog mobile scraping failed: ${e.message}`);
+      } catch (e: unknown) {
+        logger.info(`Naver Blog mobile scraping failed: ${e.message}`);
       }
 
       // 방법 2: PC 버전 메인 페이지
@@ -711,7 +712,7 @@ export class FreeSocialScraperService {
           if (match) {
             const followers = parseInt(match[1].replace(/[,\s]/g, ""), 10);
             if (followers > 0) {
-              console.log(
+              logger.info(
                 `Naver Blog (PC): Found ${followers} neighbors for ${cleanBlogId}`,
               );
               return {
@@ -741,7 +742,7 @@ export class FreeSocialScraperService {
             if (match) {
               const followers = parseInt(match[1].replace(/[,\s]/g, ""), 10);
               if (followers > 0) {
-                console.log(
+                logger.info(
                   `Naver Blog (iframe): Found ${followers} neighbors for ${cleanBlogId}`,
                 );
                 return {
@@ -754,8 +755,8 @@ export class FreeSocialScraperService {
             }
           }
         }
-      } catch (e: any) {
-        console.log(`Naver Blog PC scraping failed: ${e.message}`);
+      } catch (e: unknown) {
+        logger.info(`Naver Blog PC scraping failed: ${e.message}`);
       }
 
       // 방법 3: 방문자 통계 XML (이웃수는 없지만 방문자수 있음)
@@ -783,7 +784,7 @@ export class FreeSocialScraperService {
           );
 
           if (totalVisitors > 0) {
-            console.log(
+            logger.info(
               `Naver Blog: Using visitor count as estimate for ${cleanBlogId}: ${Math.floor(totalVisitors / 10)}`,
             );
             return {
@@ -794,12 +795,12 @@ export class FreeSocialScraperService {
             };
           }
         }
-      } catch (e: any) {
-        console.log(`Naver Blog visitor stats failed: ${e.message}`);
+      } catch (e: unknown) {
+        logger.info(`Naver Blog visitor stats failed: ${e.message}`);
       }
 
       // 방법 4: 테스트용 - 최소값 반환
-      console.log(
+      logger.info(
         `All Naver Blog scraping methods failed for ${cleanBlogId}, returning minimal value`,
       );
       return {
@@ -809,8 +810,8 @@ export class FreeSocialScraperService {
         lastUpdated: new Date(),
         error: "Scraping failed - showing minimum value",
       };
-    } catch (error: any) {
-      console.error("Naver Blog scraping error:", error.message);
+    } catch (error: Error | unknown) {
+      logger.error("Naver Blog scraping error:", error.message);
       return null;
     }
   }

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db/prisma";
+import { DatabaseClient } from "@/lib/db/postgres";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
+import { logger } from '../../../../lib/logger/production-logger';
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -10,7 +11,7 @@ export const runtime = "nodejs";
 async function authenticate(request: NextRequest) {
   const JWT_SECRET = process.env.JWT_SECRET;
   if (!JWT_SECRET) {
-    console.error("JWT_SECRET is not configured");
+    logger.error("JWT_SECRET is not configured");
     return null;
   }
 
@@ -30,13 +31,14 @@ async function authenticate(request: NextRequest) {
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as {
       id: string;
+      userId: string;
       email: string;
       type: string;
       name: string;
     };
     return decoded;
   } catch (error) {
-    console.error("Token verification failed:", error);
+    logger.error("Token verification failed:", error as Error);
     return null;
   }
 }
@@ -54,7 +56,7 @@ export async function GET(request: NextRequest) {
 
     // 관리자만 접근 가능
     const userType = user.type?.toUpperCase();
-    console.log("User authentication:", { userId: user.id, userType });
+    logger.info("User authentication:", { userId: user.id || user.userId, userType });
     if (userType !== "ADMIN") {
       return NextResponse.json(
         { error: "관리자만 접근할 수 있습니다." },
@@ -69,174 +71,98 @@ export async function GET(request: NextRequest) {
     const search = searchParams.get("search");
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "20");
-    const skip = (page - 1) * limit;
+    const offset = (page - 1) * limit;
 
     // 쿼리 조건 구성
-    const where: Record<string, unknown> = {};
+    let whereConditions: string[] = [];
+    let queryParams: any[] = [];
+    let paramCount = 1;
 
     if (type && type !== "all") {
-      where.type = type.toUpperCase();
-    }
-
-    if (status && status !== "all") {
-      where.status = status.toUpperCase();
+      // StarPick DB는 CLIENT, ENTERTAINER, ADMIN 타입만 있음
+      if (type === "client" || type === "business") {
+        whereConditions.push(`type = 'CLIENT'`);
+      } else if (type === "entertainer" || type === "influencer") {
+        whereConditions.push(`type = 'ENTERTAINER'`);
+      } else if (type === "admin") {
+        whereConditions.push(`type = 'ADMIN'`);
+      } else {
+        whereConditions.push(`type = $${paramCount}`);
+        queryParams.push(type.toUpperCase());
+        paramCount++;
+      }
     }
 
     if (search) {
-      where.OR = [
-        { name: { contains: search, mode: "insensitive" } },
-        { email: { contains: search, mode: "insensitive" } },
-      ];
+      whereConditions.push(`(LOWER(name) LIKE $${paramCount} OR LOWER(email) LIKE $${paramCount + 1})`);
+      queryParams.push(`%${search.toLowerCase()}%`, `%${search.toLowerCase()}%`);
+      paramCount += 2;
     }
 
+    const whereClause = whereConditions.length > 0 ? `WHERE ${whereConditions.join(' AND ')}` : '';
+
     // 전체 사용자 수 계산 (페이지네이션용)
-    const totalCount = await prisma.user.count({ where });
+    const countQuery = `SELECT COUNT(*) FROM users ${whereClause}`;
+    const countResult = await DatabaseClient.query(countQuery, queryParams);
+    const totalCount = parseInt(countResult.rows[0].count);
     const totalPages = Math.ceil(totalCount / limit);
 
     // 사용자 조회 (페이지네이션 적용)
-    const users = await prisma.user.findMany({
-      where,
-      include: {
-        profile: true,
-        businessProfile: true,
-        campaigns: {
-          select: {
-            id: true,
-          },
-        },
-        // campaignApplications 필드가 존재하지 않음 - 주석 처리
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-      skip,
-      take: limit,
-    });
+    const usersQuery = `
+      SELECT 
+        u.id, u.email, u.name, u.type, u.phone, u.created_at, u.updated_at,
+        ep.category as entertainer_category, ep.instagram, ep.youtube, 
+        ep.description, ep.instagram_followers, ep.youtube_subscribers,
+        cp.company_name, cp.business_number, cp.address as business_address
+      FROM users u
+      LEFT JOIN entertainer_profiles ep ON u.id = ep.user_id
+      LEFT JOIN client_profiles cp ON u.id = cp.user_id
+      ${whereClause}
+      ORDER BY u.created_at DESC
+      LIMIT $${paramCount} OFFSET $${paramCount + 1}
+    `;
 
-    // 응답 데이터 포맷팅
-    const formattedUsers = users.map((user) => ({
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      type: user.type.toLowerCase(),
-      status: user.status?.toLowerCase() || "active",
-      createdAt: user.createdAt.toISOString().split("T")[0],
-      lastLogin: user.lastLogin
-        ? user.lastLogin.toISOString().split("T")[0]
-        : "미접속",
-      verified: (user as { emailVerified?: boolean }).emailVerified,
-      campaigns: user.type === "BUSINESS" ? user.campaigns.length : 0,
-      followers:
-        user.type === "INFLUENCER"
-          ? user.profile?.followerCount || 0
-          : undefined,
-      phone:
-        user.profile?.phone || user.businessProfile?.businessAddress
-          ? user.profile?.phone || "미등록"
-          : undefined,
-      address:
-        user.type === "BUSINESS"
-          ? user.businessProfile?.businessAddress
-          : (user.profile as { address?: string })?.address || "미등록",
+    queryParams.push(limit, offset);
+    const usersResult = await DatabaseClient.query(usersQuery, queryParams);
+
+    // 사용자 데이터 포맷팅
+    const users = usersResult.rows.map((row) => ({
+      id: row.id.toString(),
+      email: row.email,
+      name: row.name,
+      type: row.type,
+      status: 'ACTIVE', // StarPick DB에는 status 컬럼이 없으므로 기본값
+      createdAt: row.created_at,
+      lastLogin: row.updated_at,
+      profile: row.type === 'ENTERTAINER' ? {
+        category: row.entertainer_category,
+        instagram: row.instagram,
+        instagramFollowers: row.instagram_followers,
+        youtube: row.youtube,
+        youtubeSubscribers: row.youtube_subscribers,
+        bio: row.description
+      } : null,
+      businessProfile: row.type === 'CLIENT' ? {
+        companyName: row.company_name,
+        businessNumber: row.business_number,
+        businessAddress: row.business_address
+      } : null
     }));
 
-    // 전체 통계 가져오기 (필터와 관계없이)
-    const totalStats = await prisma.user.groupBy({
-      by: ["type"],
-      _count: {
-        type: true,
-      },
-    });
-
-    const stats = {
-      total: await prisma.user.count(),
-      admin: totalStats.find((s) => s.type === "ADMIN")?._count.type || 0,
-      influencer:
-        totalStats.find((s) => s.type === "INFLUENCER")?._count.type || 0,
-      business: totalStats.find((s) => s.type === "BUSINESS")?._count.type || 0,
-    };
-
     return NextResponse.json({
-      users: formattedUsers,
-      total: totalCount,
+      users,
+      page,
       totalPages,
-      currentPage: page,
-      stats,
+      totalCount,
     });
   } catch (error) {
-    console.error("사용자 목록 조회 오류:", error);
+    logger.error("Error fetching users:", error as Error);
     return NextResponse.json(
-      {
+      { 
         error: "사용자 목록을 불러오는데 실패했습니다.",
-        details: error instanceof Error ? error.message : "Unknown error",
+        details: error instanceof Error ? error.message : "Unknown error"
       },
       { status: 500 },
     );
-  }
-}
-
-// PATCH /api/admin/users - 사용자 상태 업데이트
-export async function PATCH(request: NextRequest) {
-  try {
-    const user = await authenticate(request);
-    if (!user) {
-      return NextResponse.json(
-        { error: "인증이 필요합니다." },
-        { status: 401 },
-      );
-    }
-
-    // 관리자만 접근 가능
-    const userType = user.type?.toUpperCase();
-    if (userType !== "ADMIN") {
-      return NextResponse.json(
-        { error: "관리자만 접근할 수 있습니다." },
-        { status: 403 },
-      );
-    }
-
-    const body = await request.json();
-    const { userId, status, verified } = body;
-
-    if (!userId) {
-      return NextResponse.json(
-        { error: "사용자 ID가 필요합니다." },
-        { status: 400 },
-      );
-    }
-
-    // 업데이트할 데이터
-    const updateData: Record<string, unknown> = {};
-
-    if (status !== undefined) {
-      updateData.status = status.toUpperCase();
-    }
-
-    if (verified !== undefined) {
-      updateData.verified = verified;
-    }
-
-    // 사용자 업데이트
-    const updatedUser = await prisma.user.update({
-      where: { id: userId },
-      data: updateData,
-    });
-
-    return NextResponse.json({
-      message: "사용자 정보가 업데이트되었습니다.",
-      user: {
-        id: updatedUser.id,
-        status: updatedUser.status?.toLowerCase(),
-        verified: updatedUser.verified,
-      },
-    });
-  } catch (error) {
-    console.error("사용자 업데이트 오류:", error);
-    return NextResponse.json(
-      { error: "사용자 정보 업데이트에 실패했습니다." },
-      { status: 500 },
-    );
-  } finally {
-    await prisma.$disconnect();
   }
 }

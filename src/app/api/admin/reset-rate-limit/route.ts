@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 import { redis } from "@/lib/db/redis";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // Dynamic route configuration
 export async function POST(request: NextRequest) {
   try {
@@ -35,7 +36,7 @@ export async function POST(request: NextRequest) {
           await redis.del(pattern.replace("*", ""));
           deletedCount++;
         } catch (e) {
-          console.log(`Pattern ${pattern} deletion skipped`);
+          logger.info(`Pattern ${pattern} deletion skipped`);
         }
       }
     }
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
       success: true,
     });
   } catch (error) {
-    console.error("Rate limit reset error:", error);
+    logger.error("Rate limit reset error:", error);
     return NextResponse.json(
       {
         error: "Failed to reset rate limit",

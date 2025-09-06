@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export default function NewSectionPage() {
   const router = useRouter();
   const [formData, setFormData] = useState({
@@ -76,7 +77,7 @@ export default function NewSectionPage() {
         alert("섹션 생성에 실패했습니다.");
       }
     } catch (error) {
-      console.error("섹션 생성 오류:", error);
+      logger.error("섹션 생성 오류:", error);
       alert("섹션 생성 중 오류가 발생했습니다.");
     }
   };

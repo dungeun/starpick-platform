@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getDefaultTranslation } from "@/lib/translations/default-translations";
-import { logger } from "@/lib/utils/structured-logger";
+import { logger } from "@/lib/logger/production-logger";
 
 type Language = "ko" | "en" | "ja";
 
@@ -230,6 +230,21 @@ export function LanguageProvider({
 export function useLanguage() {
   const context = useContext(LanguageContext);
   if (context === undefined) {
+    // During SSR or before hydration, provide fallback values
+    if (typeof window === "undefined") {
+      return {
+        currentLanguage: "ko" as Language,
+        setLanguage: () => {},
+        t: (key: string, fallback?: string) => fallback || key,
+        translateDynamic: async (text: string) => text,
+        languages: [
+          { code: "ko" as Language, name: "Korean", nativeName: "한국어" },
+          { code: "en" as Language, name: "English", nativeName: "English" },
+          { code: "ja" as Language, name: "Japanese", nativeName: "日本語" },
+        ],
+        isLoading: false,
+      };
+    }
     throw new Error("useLanguage must be used within a LanguageProvider");
   }
   return context;

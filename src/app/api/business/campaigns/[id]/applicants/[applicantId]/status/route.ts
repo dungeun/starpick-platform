@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { getServerSession } from "@/lib/auth/session";
 
+import { logger } from '../../../../../../../../lib/logger/production-logger';
 export async function POST(
   req: NextRequest,
   { params }: { params: { id: string; applicantId: string } },
@@ -131,7 +132,7 @@ export async function POST(
       message: `지원 상태가 ${status}로 변경되었습니다.`,
     });
   } catch (error) {
-    console.error("Update applicant status error:", error);
+    logger.error("Update applicant status error:", error);
 
     if (error instanceof Error) {
       return NextResponse.json({ error: error.message }, { status: 400 });

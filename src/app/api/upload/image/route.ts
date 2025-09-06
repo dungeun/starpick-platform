@@ -9,6 +9,7 @@ import { authenticateRequest } from "@/lib/auth/middleware";
 
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export async function POST(request: NextRequest) {
   try {
     // 인증 확인 (모든 인증된 사용자)
@@ -78,7 +79,7 @@ export async function POST(request: NextRequest) {
       fileId: fileRecord.id,
     });
   } catch (error) {
-    console.error("Image upload API error:", error);
+    logger.error("Image upload API error:", error);
     return NextResponse.json(
       { error: "이미지 업로드 중 오류가 발생했습니다." },
       { status: 500 },

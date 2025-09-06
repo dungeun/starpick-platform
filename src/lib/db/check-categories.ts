@@ -1,5 +1,6 @@
 import { prisma } from "./prisma";
 
+import { logger } from '../logger/production-logger';
 export async function checkCategories() {
   try {
     // 모든 카테고리 조회
@@ -16,9 +17,9 @@ export async function checkCategories() {
       },
     });
 
-    console.log("=== 카테고리 목록 ===");
+    logger.info("=== 카테고리 목록 ===");
     categories.forEach((cat) => {
-      console.log(
+      logger.info(
         `${cat.name} (${cat.slug}): ${cat._count.campaigns}개 캠페인`,
       );
     });
@@ -46,7 +47,7 @@ export async function checkCategories() {
       take: 10,
     });
 
-    console.log("\n=== 캠페인별 카테고리 ===");
+    logger.info("\n=== 캠페인별 카테고리 ===");
     campaignsWithCategories.forEach((campaign) => {
       const cats = campaign.categories
         .map(
@@ -54,7 +55,7 @@ export async function checkCategories() {
             `${c.category.name}(${c.category.slug})${c.isPrimary ? "*" : ""}`,
         )
         .join(", ");
-      console.log(`${campaign.title}: ${cats || "카테고리 없음"}`);
+      logger.info(`${campaign.title}: ${cats || "카테고리 없음"}`);
     });
 
     // 특정 카테고리 필터 테스트
@@ -74,8 +75,8 @@ export async function checkCategories() {
       },
     });
 
-    console.log("\n=== Beauty 카테고리 캠페인 ===");
-    beautyCategory.forEach((c) => console.log(`- ${c.title}`));
+    logger.info("\n=== Beauty 카테고리 캠페인 ===");
+    beautyCategory.forEach((c) => logger.info(`- ${c.title}`));
 
     const hospitalCategory = await prisma.campaign.findMany({
       where: {
@@ -93,10 +94,10 @@ export async function checkCategories() {
       },
     });
 
-    console.log("\n=== Hospital 카테고리 캠페인 ===");
-    hospitalCategory.forEach((c) => console.log(`- ${c.title}`));
+    logger.info("\n=== Hospital 카테고리 캠페인 ===");
+    hospitalCategory.forEach((c) => logger.info(`- ${c.title}`));
   } catch (error) {
-    console.error("카테고리 확인 실패:", error);
+    logger.error("카테고리 확인 실패:", error);
   } finally {
     await prisma.$disconnect();
   }

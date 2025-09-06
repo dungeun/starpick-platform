@@ -20,6 +20,7 @@ import { useUIConfigStore } from "@/lib/stores/ui-config.store";
 import type { MenuItem } from "@/lib/stores/ui-config.store";
 import { SortableMenuItemImproved } from "./SortableMenuItemImproved";
 
+import { logger } from '../../../lib/logger/production-logger';
 export function HeaderConfigImproved() {
   const { config, updateHeaderMenus } = useUIConfigStore();
   const [isAddingMenu, setIsAddingMenu] = useState(false);
@@ -34,7 +35,7 @@ export function HeaderConfigImproved() {
       const response = await fetch("/api/admin/ui-sections?type=header");
       if (response.ok) {
         const data = await response.json();
-        const menus = data.sections.map((section: any) => {
+        const menus = data.sections.map((section: unknown) => {
           const content = section.content ? JSON.parse(section.content) : {};
           return {
             id: `section-${section.id}`,
@@ -45,10 +46,10 @@ export function HeaderConfigImproved() {
           };
         });
         updateHeaderMenus(menus);
-        console.log("메뉴 데이터 새로고침 완료:", menus);
+        logger.info("메뉴 데이터 새로고침 완료:", menus);
       }
     } catch (error) {
-      console.error("메뉴 데이터 로드 실패:", error);
+      logger.error("메뉴 데이터 로드 실패:", error);
     } finally {
       setIsLoading(false);
     }
@@ -173,7 +174,7 @@ export function HeaderConfigImproved() {
 
       // 자동 번역 실패시 간단한 버전 사용
       if (!response.ok) {
-        console.warn("Auto-translate failed, trying simple version...");
+        logger.warn("Auto-translate failed, trying simple version...");
         response = await fetch("/api/admin/language-packs/simple-create", {
           method: "POST",
           headers: {
@@ -215,7 +216,7 @@ export function HeaderConfigImproved() {
         `메뉴가 추가되었습니다.\n한국어: ${languagePackData.ko}\n영어: ${languagePackData.en}\n일본어: ${languagePackData.ja}`,
       );
     } catch (error) {
-      console.error("메뉴 추가 실패:", error);
+      logger.error("메뉴 추가 실패:", error);
       alert("메뉴 추가 중 오류가 발생했습니다.");
     }
   };
@@ -246,7 +247,7 @@ export function HeaderConfigImproved() {
 
       updateHeaderMenus(config.header.menus.filter((item) => item.id !== id));
     } catch (error) {
-      console.error("메뉴 삭제 실패:", error);
+      logger.error("메뉴 삭제 실패:", error);
       alert("메뉴 삭제 중 오류가 발생했습니다.");
     }
   };

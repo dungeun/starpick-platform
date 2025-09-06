@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { logger } from '../../../../lib/logger/production-logger';
 /**
  * httpOnly 쿠키 토큰 삭제
  */
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
 
     return response;
   } catch (error) {
-    console.error("Error clearing tokens:", error);
+    logger.error("Error clearing tokens:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

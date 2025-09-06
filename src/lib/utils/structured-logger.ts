@@ -1,3 +1,5 @@
+import { logger } from '../logger/production-logger';
+
 /**
  * 구조화된 로거 유틸리티
  * 개발/프로덕션 환경별 로그 제어
@@ -9,7 +11,7 @@ interface LogContext {
   module?: string;
   userId?: string;
   action?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 class StructuredLogger {
@@ -56,19 +58,19 @@ class StructuredLogger {
 
   debug(message: string, context?: LogContext): void {
     if (this.shouldLog("debug")) {
-      console.log(this.format("debug", message, context));
+      logger.info(this.format("debug", message, context));
     }
   }
 
   info(message: string, context?: LogContext): void {
     if (this.shouldLog("info")) {
-      console.log(this.format("info", message, context));
+      logger.info(this.format("info", message, context));
     }
   }
 
   warn(message: string, context?: LogContext): void {
     if (this.shouldLog("warn")) {
-      console.warn(this.format("warn", message, context));
+      logger.warn(this.format("warn", message, context));
     }
   }
 
@@ -82,7 +84,7 @@ class StructuredLogger {
           errorStack: this.isDevelopment ? error?.stack : undefined,
         },
       };
-      console.error(this.format("error", message, errorContext));
+      logger.error(this.format("error", message, errorContext));
     }
   }
 

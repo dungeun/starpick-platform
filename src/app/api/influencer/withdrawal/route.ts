@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { authService } from "@/lib/auth/services";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -55,7 +56,7 @@ export async function GET(request: NextRequest) {
       data: withdrawalInfo,
     });
   } catch (error) {
-    console.error("Get withdrawal account error:", error);
+    logger.error("Get withdrawal account error:", error);
     return NextResponse.json(
       {
         error:
@@ -149,7 +150,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Save withdrawal account error:", error);
+    logger.error("Save withdrawal account error:", error);
     return NextResponse.json(
       {
         error:
@@ -191,7 +192,7 @@ export async function DELETE(request: NextRequest) {
       message: "Withdrawal account deleted successfully",
     });
   } catch (error) {
-    console.error("Delete withdrawal account error:", error);
+    logger.error("Delete withdrawal account error:", error);
     return NextResponse.json(
       {
         error:

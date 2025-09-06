@@ -6,7 +6,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { updateJsonFile } from "@/lib/cache/json-loader";
 import { invalidatePreloadCache } from "@/lib/cache/preload-service";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 import { revalidatePath } from "next/cache";
 import path from "path";
 

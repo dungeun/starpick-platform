@@ -4,6 +4,7 @@ import { Package, FileText } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { normalizeImageArray } from "@/lib/utils/image-optimizer";
 
+import { logger } from '../../lib/logger/production-logger';
 interface CampaignContent {
   requirements?: string;
   provisionDetails?: string;
@@ -18,7 +19,7 @@ interface Campaign {
   title: string;
   description: string;
   media?: {
-    images?: any;
+    images?: unknown;
   };
   content?: CampaignContent;
 }
@@ -59,7 +60,7 @@ export default function CampaignTabs({ campaign }: CampaignTabsProps) {
                 if (Array.isArray(campaign.media.images)) {
                   // 이미 배열인 경우 그대로 사용
                   images = campaign.media.images
-                    .map((img: any) => {
+                    .map((img: unknown) => {
                       // MediaFile 객체에서 URL 추출
                       if (typeof img === "object" && img.url) return img.url;
                       if (typeof img === "string") return img;
@@ -71,7 +72,7 @@ export default function CampaignTabs({ campaign }: CampaignTabsProps) {
                   images = normalizeImageArray(campaign.media.images);
                 }
 
-                console.log("[ProductImages] Processed images:", images);
+                logger.info("[ProductImages] Processed images:", images);
 
                 if (images.length === 0) {
                   return (
@@ -100,7 +101,7 @@ export default function CampaignTabs({ campaign }: CampaignTabsProps) {
                           className="w-full h-auto object-contain"
                           loading="lazy"
                           onError={(e) => {
-                            console.error(
+                            logger.error(
                               `Failed to load product image ${index + 1}:`,
                               imageUrl,
                             );

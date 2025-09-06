@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { cacheService, cacheKeys, CACHE_TTL } from "@/lib/cache/cache-service";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -134,7 +135,7 @@ export async function GET(request: NextRequest) {
       statistics,
     });
   } catch (error) {
-    console.error("Failed to fetch statistics:", error);
+    logger.error("Failed to fetch statistics:", error);
 
     // 오류 시 기본 통계 반환
     const defaultStatistics = {

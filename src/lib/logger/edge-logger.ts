@@ -1,3 +1,5 @@
+import { logger as productionLogger } from './production-logger';
+
 /**
  * Edge Runtime 호환 로거
  * Next.js 미들웨어에서 사용 가능한 로거
@@ -41,25 +43,25 @@ class EdgeLogger {
 
   debug(message: string, context?: LogContext): void {
     if (this.shouldLog("debug")) {
-      console.log(this.formatMessage("debug", message, context));
+      productionLogger.info(this.formatMessage("debug", message, context));
     }
   }
 
   info(message: string, context?: LogContext): void {
     if (this.shouldLog("info")) {
-      console.log(this.formatMessage("info", message, context));
+      productionLogger.info(this.formatMessage("info", message, context));
     }
   }
 
   warn(message: string, context?: LogContext): void {
     if (this.shouldLog("warn")) {
-      console.warn(this.formatMessage("warn", message, context));
+      productionLogger.warn(this.formatMessage("warn", message, context));
     }
   }
 
   error(message: string, context?: LogContext): void {
     if (this.shouldLog("error")) {
-      console.error(this.formatMessage("error", message, context));
+      productionLogger.error(this.formatMessage("error", message, context));
     }
   }
 
@@ -77,7 +79,7 @@ export function createPerformanceLogger(operation: string) {
     end: (metadata?: Record<string, unknown>) => {
       const duration = Date.now() - startTime;
       if (duration > 100) {
-        console.log(`[PERF] ${operation} completed in ${duration}ms`, metadata);
+        productionLogger.info(`[PERF] ${operation} completed in ${duration}ms`, metadata);
       }
     },
   };
@@ -103,9 +105,9 @@ export function logSecurityEvent(
   const message = `Security event: ${event}`;
 
   if (severity === "critical" || severity === "high") {
-    logger.error(message, { severity, details });
+    productionLogger.error(message, { severity, details });
   } else {
-    logger.warn(message, { severity, details });
+    productionLogger.warn(message, { severity, details });
   }
 }
 

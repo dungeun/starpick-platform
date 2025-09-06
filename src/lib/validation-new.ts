@@ -157,7 +157,7 @@ export function validateQuery<T>(
       if (params[key] && !isNaN(Number(params[key]))) {
         const num = Number(params[key]);
         if (Number.isInteger(num)) {
-          params[key] = num as any;
+          params[key] = num as unknown;
         }
       }
     });

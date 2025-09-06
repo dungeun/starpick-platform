@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -58,7 +59,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ templates });
   } catch (error) {
-    console.error("템플릿 목록 조회 오류:", error);
+    logger.error("템플릿 목록 조회 오류:", error);
     return NextResponse.json(
       { error: "템플릿 목록을 불러오는데 실패했습니다." },
       { status: 500 },
@@ -100,7 +101,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ template });
   } catch (error) {
-    console.error("템플릿 생성 오류:", error);
+    logger.error("템플릿 생성 오류:", error);
     return NextResponse.json(
       { error: "템플릿 생성에 실패했습니다." },
       { status: 500 },
@@ -161,7 +162,7 @@ export async function PATCH(request: NextRequest) {
 
     return NextResponse.json({ template });
   } catch (error) {
-    console.error("템플릿 수정 오류:", error);
+    logger.error("템플릿 수정 오류:", error);
     return NextResponse.json(
       { error: "템플릿 수정에 실패했습니다." },
       { status: 500 },
@@ -216,7 +217,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("템플릿 삭제 오류:", error);
+    logger.error("템플릿 삭제 오류:", error);
     return NextResponse.json(
       { error: "템플릿 삭제에 실패했습니다." },
       { status: 500 },

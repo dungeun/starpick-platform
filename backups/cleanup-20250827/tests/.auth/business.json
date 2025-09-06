@@ -1,0 +1,65 @@
+{
+  "cookies": [
+    {
+      "name": "auth-token",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImNtZWp2OTNqdTAwMDAxMTM0azdsb3R5dnAiLCJ1c2VySWQiOiJjbWVqdjkzanUwMDAwMTEzNGs3bG90eXZwIiwiZW1haWwiOiJidXNpbmVzc0B0ZXN0LmNvbSIsInR5cGUiOiJCVVNJTkVTUyIsIm5hbWUiOiJUZXN0IEJ1c2luZXNzIiwiaWF0IjoxNzU2MDUyNTUzLCJleHAiOjE3NTY2NTczNTN9.R6s-fNgssv0WdO13qIJOUDtb5o7iZJTX3MCHStAF7MY",
+      "domain": "localhost",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "refresh-token",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImNtZWp2OTNqdTAwMDAxMTM0azdsb3R5dnAiLCJ0eXBlIjoicmVmcmVzaCIsImlhdCI6MTc1NjA1MjU1MywiZXhwIjoxNzU4NjQ0NTUzfQ.7Eq6SG1fYzTIjIp4misXcf7ziIALf5iUenoInA4UQ8I",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1758644553.427,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "accessToken",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImNtZWp2OTNqdTAwMDAxMTM0azdsb3R5dnAiLCJ1c2VySWQiOiJjbWVqdjkzanUwMDAwMTEzNGs3bG90eXZwIiwiZW1haWwiOiJidXNpbmVzc0B0ZXN0LmNvbSIsInR5cGUiOiJCVVNJTkVTUyIsIm5hbWUiOiJUZXN0IEJ1c2luZXNzIiwiaWF0IjoxNzU2MDUyNTUzLCJleHAiOjE3NTY2NTczNTN9.R6s-fNgssv0WdO13qIJOUDtb5o7iZJTX3MCHStAF7MY",
+      "domain": "localhost",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://localhost:3000",
+      "localStorage": [
+        {
+          "name": "accessToken",
+          "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImNtZWp2OTNqdTAwMDAxMTM0azdsb3R5dnAiLCJ1c2VySWQiOiJjbWVqdjkzanUwMDAwMTEzNGs3bG90eXZwIiwiZW1haWwiOiJidXNpbmVzc0B0ZXN0LmNvbSIsInR5cGUiOiJCVVNJTkVTUyIsIm5hbWUiOiJUZXN0IEJ1c2luZXNzIiwiaWF0IjoxNzU2MDUyNTUzLCJleHAiOjE3NTY2NTczNTN9.R6s-fNgssv0WdO13qIJOUDtb5o7iZJTX3MCHStAF7MY"
+        },
+        {
+          "name": "cachedProfile",
+          "value": "{\"id\":\"cmejv93ju00001134k7lotyvp\",\"email\":\"business@test.com\",\"name\":\"Test Business\",\"type\":\"BUSINESS\",\"status\":\"ACTIVE\",\"businessProfile\":{\"id\":\"cmejv93ni00021134l88gjh3z\",\"companyName\":\"Test Business Company\",\"businessNumber\":\"111-11-11111\",\"representativeName\":\"Test Representative\",\"businessAddress\":\"서울특별시 강남구 테스트로 123\",\"businessCategory\":\"테스트\",\"isVerified\":false,\"verifiedAt\":null,\"createdAt\":\"2025-08-20T11:05:12.894Z\",\"updatedAt\":\"2025-08-20T11:05:12.894Z\"}}"
+        },
+        {
+          "name": "auth-token",
+          "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImNtZWp2OTNqdTAwMDAxMTM0azdsb3R5dnAiLCJ1c2VySWQiOiJjbWVqdjkzanUwMDAwMTEzNGs3bG90eXZwIiwiZW1haWwiOiJidXNpbmVzc0B0ZXN0LmNvbSIsInR5cGUiOiJCVVNJTkVTUyIsIm5hbWUiOiJUZXN0IEJ1c2luZXNzIiwiaWF0IjoxNzU2MDUyNTUzLCJleHAiOjE3NTY2NTczNTN9.R6s-fNgssv0WdO13qIJOUDtb5o7iZJTX3MCHStAF7MY"
+        },
+        {
+          "name": "user",
+          "value": "{\"id\":\"cmejv93ju00001134k7lotyvp\",\"email\":\"business@test.com\",\"name\":\"Test Business\",\"type\":\"BUSINESS\"}"
+        },
+        {
+          "name": "lastProfileFetch",
+          "value": "1756052556204"
+        },
+        {
+          "name": "cache_business_stats_undefined",
+          "value": "{\"data\":{\"totalCampaigns\":0,\"activeCampaigns\":0,\"totalApplications\":0,\"totalSpent\":0},\"timestamp\":1756052556224}"
+        }
+      ]
+    }
+  ]
+}

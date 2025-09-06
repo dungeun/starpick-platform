@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/hooks/useAuth";
 
+import { logger } from '../../../lib/logger/production-logger';
 export default function WritePostPage() {
   const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
@@ -79,7 +80,7 @@ export default function WritePostPage() {
         alert(error.error || "게시글 작성에 실패했습니다.");
       }
     } catch (error) {
-      console.error("Error creating post:", error);
+      logger.error("Error creating post:", error);
       alert("게시글 작성 중 오류가 발생했습니다.");
     } finally {
       setLoading(false);

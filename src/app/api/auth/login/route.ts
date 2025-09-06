@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db/prisma";
+import { DatabaseClient } from "@/lib/db/postgres";
 import * as bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { getJWTSecret } from "@/lib/auth/constants";
-import { logger } from "@/lib/utils/logger";
+import { logger } from "@/lib/logger/production-logger";
 import { checkLoginRateLimit, AccountLockManager } from "@/lib/rate-limiter";
 import { z } from "zod";
 
@@ -19,7 +19,7 @@ const loginSchema = z.object({
 
 // 민감한 정보를 제거한 안전한 로깅
 function sanitizeForLogging(data: unknown) {
-  const sanitized = { ...(data as any) };
+  const sanitized = { ...(data as unknown) };
   if (sanitized.password) {
     sanitized.password = "[REDACTED]";
   }
@@ -44,11 +44,9 @@ export async function POST(request: NextRequest) {
       if (!rateLimitResult.success) {
         logger.warn(
           {
-            ip: clientIp,
-            remaining: rateLimitResult.remaining,
+            ip: clientIp, remaining: rateLimitResult.remaining,
           },
-          "Login rate limit exceeded",
-        );
+          "Login rate limit exceeded",);
 
         return NextResponse.json(
           {
@@ -100,10 +98,7 @@ export async function POST(request: NextRequest) {
     }
 
     // 4. 사용자 조회
-    const user = await prisma.user.findUnique({
-      where: { email },
-      include: { profile: true },
-    });
+    const user = await DatabaseClient.findOne("users", { email });
 
     if (!user) {
       // 계정이 없어도 실패 횟수 증가 (이메일 열거 공격 방지)
@@ -125,12 +120,10 @@ export async function POST(request: NextRequest) {
 
       logger.info(
         {
-          email,
-          attempts,
+          email, attempts,
           ip: clientIp,
         },
-        "Login failed - invalid password",
-      );
+        "Login failed - invalid password",);
 
       return NextResponse.json(
         {
@@ -141,33 +134,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 6. 계정 상태 확인
-    if (user.status !== "ACTIVE") {
-      logger.info(
-        { email, status: user.status },
-        "Login failed - inactive account",
-      );
-      return NextResponse.json(
-        { error: "계정이 비활성화되었습니다. 관리자에게 문의하세요." },
-        { status: 403 },
-      );
-    }
-
-    // 7. 로그인 성공 - 실패 횟수 초기화
+    // 6. 로그인 성공 - 실패 횟수 초기화
     await AccountLockManager.resetFailedAttempts(email);
 
-    // 8. 마지막 로그인 시간 업데이트
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { lastLogin: new Date() },
-    });
+    // 7. 마지막 로그인 시간 업데이트 (updated_at 컬럼 사용)
+    await DatabaseClient.query(
+      'UPDATE users SET updated_at = $1 WHERE id = $2',
+      [new Date(), user.id]
+    );
 
     // 9. JWT 토큰 생성
     const jwtSecret = getJWTSecret();
     const token = jwt.sign(
       {
-        id: user.id,
-        userId: user.id,
+        userId: user.id.toString(), // userId를 문자열로 통일
         email: user.email,
         type: user.type,
         name: user.name,
@@ -189,13 +169,11 @@ export async function POST(request: NextRequest) {
     // 11. 로그인 성공 로깅 (민감 정보 제외)
     logger.info(
       {
-        userId: user.id,
-        email: user.email,
+        userId: user.id, email: user.email,
         type: user.type,
         ip: clientIp,
       },
-      "Login successful",
-    );
+      "Login successful",);
 
     // 12. 쿠키 설정
     const cookieStore = cookies();
@@ -220,12 +198,11 @@ export async function POST(request: NextRequest) {
     // 13. 응답 생성
     const response = NextResponse.json({
       user: {
-        id: user.id,
+        id: user.id.toString(), // ID를 문자열로 반환
         email: user.email,
         name: user.name,
         type: user.type,
-        verified: user.verified || false,
-        profile: user.profile,
+        phone: user.phone || null,
       },
       token,
       accessToken: token,

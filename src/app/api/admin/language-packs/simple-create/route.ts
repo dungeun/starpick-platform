@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // Dynamic route configuration
 // 기본 번역 매핑 (Google Translate 없이 사용)
 const basicTranslations: Record<string, { en: string; jp: string }> = {
@@ -76,7 +77,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    console.log("Language pack created (simple):", languagePack);
+    logger.info("Language pack created (simple):", languagePack);
 
     return NextResponse.json({
       success: true,
@@ -86,7 +87,7 @@ export async function POST(request: NextRequest) {
       ja: languagePack.jp,
     });
   } catch (error) {
-    console.error("Simple language pack creation error:", error);
+    logger.error("Simple language pack creation error:", error);
     return NextResponse.json(
       { error: "Failed to create language pack" },
       { status: 500 },

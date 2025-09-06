@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -122,7 +123,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Failed to fetch reports:", error);
+    logger.error("Failed to fetch reports:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -195,7 +196,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Failed to create report:", error);
+    logger.error("Failed to create report:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

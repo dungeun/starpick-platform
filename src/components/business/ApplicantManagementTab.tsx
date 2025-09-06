@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
+import { logger } from '../../lib/logger/production-logger';
 interface Applicant {
   id: string;
   campaignId: string;
@@ -119,19 +120,19 @@ export default function ApplicantManagementTab({ campaign }: Props) {
   const fetchApplicants = async () => {
     try {
       setLoading(true);
-      console.log("=== Fetching applicants ===");
+      logger.info("=== Fetching applicants ===");
 
       // 모든 캠페인의 지원자를 가져오는 API 호출
       const response = await apiGet("/api/business/applicants");
-      console.log("API Response status:", response.status);
+      logger.info("API Response status:", response.status);
 
       if (response.ok) {
         const data = await response.json();
-        console.log("API Response data:", data);
+        logger.info("API Response data:", data);
         setApplicants(data.applicants || []);
       } else {
         const errorData = await response.json();
-        console.error("API Error:", errorData);
+        logger.error("API Error:", errorData);
         toast({
           title: "오류",
           description:
@@ -140,7 +141,7 @@ export default function ApplicantManagementTab({ campaign }: Props) {
         });
       }
     } catch (error) {
-      console.error("Error fetching applicants:", error);
+      logger.error("Error fetching applicants:", error);
       toast({
         title: "오류",
         description: "지원자 목록을 불러오는데 실패했습니다.",

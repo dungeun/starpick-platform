@@ -5,7 +5,7 @@
 
 import tracer from "dd-trace";
 import { StatsD } from "node-statsd";
-import { logger } from "@/lib/utils/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 // Type definitions for improved type safety
 interface TraceOptions {

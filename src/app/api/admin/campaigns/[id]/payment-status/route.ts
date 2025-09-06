@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 
+import { logger } from '../../../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -10,7 +11,7 @@ export const runtime = "nodejs";
 async function authenticate(request: NextRequest) {
   const JWT_SECRET = process.env.JWT_SECRET;
   if (!JWT_SECRET) {
-    console.error("JWT_SECRET is not configured");
+    logger.error("JWT_SECRET is not configured");
     return null;
   }
   const authHeader = request.headers.get("authorization");
@@ -114,7 +115,7 @@ export async function PUT(
       },
     });
   } catch (error) {
-    console.error("결제 상태 변경 오류:", error);
+    logger.error("결제 상태 변경 오류:", error);
     return NextResponse.json(
       { error: "결제 상태 변경에 실패했습니다." },
       { status: 500 },

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // API 라우트를 동적으로 설정 (정적 생성 방지)
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -11,7 +12,7 @@ export const runtime = "nodejs";
 async function authenticate(request: NextRequest) {
   const JWT_SECRET = process.env.JWT_SECRET;
   if (!JWT_SECRET) {
-    console.error("JWT_SECRET is not configured");
+    logger.error("JWT_SECRET is not configured");
     return null;
   }
   const cookieStore = cookies();
@@ -123,10 +124,10 @@ export async function GET(request: NextRequest) {
         influencerId: influencer.id || "",
         influencerName: influencer.name || "알 수 없는 인플루언서",
         influencerHandle:
-          (profile as any)?.instagram ||
+          (profile as unknown)?.instagram ||
           (influencer.email ? influencer.email.split("@")[0] : "미설정"),
-        followers: (profile as any)?.instagramFollowers || 0,
-        engagementRate: (profile as any)?.averageEngagementRate || 0,
+        followers: (profile as unknown)?.instagramFollowers || 0,
+        engagementRate: (profile as unknown)?.averageEngagementRate || 0,
         status: (app.status || "PENDING").toLowerCase(),
         message: app.message || "",
         appliedAt: app.createdAt || new Date(),
@@ -138,7 +139,7 @@ export async function GET(request: NextRequest) {
       campaigns: campaigns,
     });
   } catch (error) {
-    console.error("지원서 조회 오류:", error);
+    logger.error("지원서 조회 오류:", error);
     return NextResponse.json(
       { error: "지원서 조회에 실패했습니다." },
       { status: 500 },

@@ -180,7 +180,7 @@ export class QueryOptimizer {
    * 배치 조회 최적화 - ID 목록으로 한 번에 조회
    */
   static async batchQuery<T>(
-    model: any,
+    model: unknown,
     ids: string[],
     selectFields: Record<string, unknown>,
   ): Promise<T[]> {
@@ -190,7 +190,7 @@ export class QueryOptimizer {
     const uniqueIds = [...new Set(ids)];
 
     // 한 번의 쿼리로 모든 데이터 조회
-    const results = await (model as any).findMany({
+    const results = await (model as unknown).findMany({
       where: {
         id: { in: uniqueIds },
       },
@@ -205,7 +205,7 @@ export class QueryOptimizer {
   /**
    * 집계 쿼리 최적화
    */
-  static async getAggregatedStats(prisma: any, userId: string) {
+  static async getAggregatedStats(prisma: unknown, userId: string) {
     // 병렬로 여러 집계 쿼리 실행
     const [campaignCount, applicationCount, totalEarnings, completedProjects] =
       await Promise.all([

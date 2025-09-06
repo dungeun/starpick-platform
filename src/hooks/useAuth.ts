@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { fetchAuthMe } from "@/lib/utils/api-cache";
+import { fetchAuthMe, clearAuthCache } from "@/lib/utils/api-cache";
 
+import { logger } from '../lib/logger/production-logger';
 interface User {
   id: string;
   email: string;
   name: string;
-  type: "BUSINESS" | "INFLUENCER" | "ADMIN";
+  type: "CLIENT" | "ENTERTAINER" | "ADMIN" | "BUSINESS" | "INFLUENCER"; // StarPick DB 타입과 기존 타입 모두 지원
 }
 
 interface AuthState {
@@ -60,6 +61,8 @@ export function useAuth() {
       "accessToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
     document.cookie =
       "auth-token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    // 인증 캐시도 초기화
+    clearAuthCache();
   }, []);
 
   // 현재 사용자 정보 가져오기 - 캐싱 적용
@@ -71,9 +74,26 @@ export function useAuth() {
     }
 
     try {
+      logger.info("=== getCurrentUser 시작 ===");
+      logger.info("Token exists:", !!token);
+      
       // 캐싱된 fetchAuthMe 사용 - 중복 호출 방지
       const data = await fetchAuthMe(token);
+      logger.info("fetchAuthMe 응답:", data);
+      
       const userData = data.user || data; // handle both { user: {...} } and direct user object
+      logger.info("최종 userData:", userData);
+      
+      // localStorage의 기존 데이터와 비교
+      const savedUser = localStorage.getItem("user");
+      if (savedUser) {
+        const parsedSaved = JSON.parse(savedUser);
+        logger.info("localStorage의 기존 사용자:", parsedSaved);
+        if (parsedSaved.type !== userData.type) {
+          logger.error("사용자 타입 불일치! localStorage:", parsedSaved.type, "서버:", userData.type);
+        }
+      }
+      
       setAuthState({
         user: userData,
         isAuthenticated: true,
@@ -81,8 +101,9 @@ export function useAuth() {
       });
       // Sync with localStorage
       localStorage.setItem("user", JSON.stringify(userData));
+      logger.info("=== getCurrentUser 완료 ===");
     } catch (error) {
-      console.error("Auth error:", error);
+      logger.error("Auth error:", error);
       // 토큰이 유효하지 않음
       clearTokens();
       setAuthState({
@@ -107,6 +128,9 @@ export function useAuth() {
 
         if (response.ok) {
           const result = await response.json();
+          // 로그인 성공 시 기존 캐시 초기화
+          clearAuthCache();
+          
           // Handle both 'token' and 'accessToken' fields for compatibility
           const token = result.accessToken || result.token;
           if (token) {
@@ -194,7 +218,7 @@ export function useAuth() {
           },
         });
       } catch (error) {
-        console.error("Logout error:", error);
+        logger.error("Logout error:", error);
       }
     }
 
@@ -225,7 +249,7 @@ export function useAuth() {
             isLoading: false,
           });
         } catch (e) {
-          console.error("Failed to parse saved user:", e);
+          logger.error("Failed to parse saved user:", e);
         }
       }
 

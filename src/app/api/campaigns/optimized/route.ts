@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CampaignListOptimizer } from "@/lib/services/campaign-list-optimizer";
 
+import { logger } from '../../../../lib/logger/production-logger';
 /**
  * 최적화된 캠페인 리스트 API
  * 쇼핑몰 수준의 성능 제공
@@ -54,7 +55,7 @@ export async function GET(request: NextRequest) {
 
     return response;
   } catch (error) {
-    console.error("Optimized campaigns API error:", error);
+    logger.error("Optimized campaigns API error:", error);
     return NextResponse.json(
       { error: "Failed to fetch campaigns" },
       { status: 500 },
@@ -76,7 +77,7 @@ export async function POST(request: NextRequest) {
 
     return response;
   } catch (error) {
-    console.error("Filters API error:", error);
+    logger.error("Filters API error:", error);
     return NextResponse.json(
       { error: "Failed to fetch filters" },
       { status: 500 },

@@ -9,6 +9,7 @@ import { LRUCache } from "lru-cache";
 import Redis from "ioredis";
 import { prisma } from "@/lib/prisma";
 
+import { logger } from '../logger/production-logger';
 export interface CacheOptions {
   ttl?: number; // Time to live in seconds
   layer?: "memory" | "redis" | "all";
@@ -59,7 +60,7 @@ export class MultiLayerCache {
       // 항목 제거 시 콜백
       dispose: (value, key) => {
         this.stats.evictions++;
-        console.log(`[Cache] Evicted from memory: ${key}`);
+        logger.info(`[Cache] Evicted from memory: ${key}`);
       },
     });
 
@@ -74,11 +75,11 @@ export class MultiLayerCache {
       });
 
       this.redis.on("error", (err) => {
-        console.error("[Cache] Redis error:", err);
+        logger.error("[Cache] Redis error:", err);
       });
 
       this.redis.on("connect", () => {
-        console.log("[Cache] Redis connected");
+        logger.info("[Cache] Redis connected");
       });
     }
   }
@@ -104,7 +105,7 @@ export class MultiLayerCache {
       this.stats.hits++;
       this.stats.memoryHits++;
 
-      console.log(`[Cache] L1 Hit: ${key}`);
+      logger.info(`[Cache] L1 Hit: ${key}`);
 
       // 필요시 백그라운드에서 갱신
       if (refreshOnHit && fetcher) {
@@ -122,7 +123,7 @@ export class MultiLayerCache {
           this.stats.hits++;
           this.stats.redisHits++;
 
-          console.log(`[Cache] L2 Hit: ${key}`);
+          logger.info(`[Cache] L2 Hit: ${key}`);
 
           const parsed = JSON.parse(redisValue);
 
@@ -132,14 +133,14 @@ export class MultiLayerCache {
           return parsed;
         }
       } catch (error) {
-        console.error(`[Cache] Redis get error for ${key}:`, error);
+        logger.error(`[Cache] Redis get error for ${key}:`, error);
       }
     }
 
     // Cache Miss - Fetcher 실행
     if (fetcher) {
       this.stats.misses++;
-      console.log(`[Cache] Miss: ${key}, fetching...`);
+      logger.info(`[Cache] Miss: ${key}, fetching...`);
 
       try {
         const value = await fetcher();
@@ -150,7 +151,7 @@ export class MultiLayerCache {
 
         return value;
       } catch (error) {
-        console.error(`[Cache] Fetcher error for ${key}:`, error);
+        logger.error(`[Cache] Fetcher error for ${key}:`, error);
         throw error;
       }
     }
@@ -176,16 +177,16 @@ export class MultiLayerCache {
       try {
         await this.redis.setex(key, ttl, JSON.stringify(value));
       } catch (error) {
-        console.error(`[Cache] Redis set error for ${key}:`, error);
+        logger.error(`[Cache] Redis set error for ${key}:`, error);
       }
     }
 
-    console.log(`[Cache] Set: ${key} (TTL: ${ttl}s, Layer: ${layer})`);
+    logger.info(`[Cache] Set: ${key} (TTL: ${ttl}s, Layer: ${layer})`);
   }
 
   // 캐시 무효화
   async invalidate(pattern: string): Promise<void> {
-    console.log(`[Cache] Invalidating pattern: ${pattern}`);
+    logger.info(`[Cache] Invalidating pattern: ${pattern}`);
 
     // L1: Memory Cache 무효화
     let memoryCount = 0;
@@ -202,14 +203,14 @@ export class MultiLayerCache {
         const keys = await this.redis.keys(pattern);
         if (keys.length > 0) {
           await this.redis.del(...keys);
-          console.log(`[Cache] Invalidated ${keys.length} Redis keys`);
+          logger.info(`[Cache] Invalidated ${keys.length} Redis keys`);
         }
       } catch (error) {
-        console.error(`[Cache] Redis invalidate error:`, error);
+        logger.error(`[Cache] Redis invalidate error:`, error);
       }
     }
 
-    console.log(`[Cache] Invalidated ${memoryCount} memory keys`);
+    logger.info(`[Cache] Invalidated ${memoryCount} memory keys`);
   }
 
   // 특정 키 삭제
@@ -222,11 +223,11 @@ export class MultiLayerCache {
       try {
         await this.redis.del(key);
       } catch (error) {
-        console.error(`[Cache] Redis delete error for ${key}:`, error);
+        logger.error(`[Cache] Redis delete error for ${key}:`, error);
       }
     }
 
-    console.log(`[Cache] Deleted: ${key}`);
+    logger.info(`[Cache] Deleted: ${key}`);
   }
 
   // 캐시 초기화
@@ -239,11 +240,11 @@ export class MultiLayerCache {
       try {
         await this.redis.flushdb();
       } catch (error) {
-        console.error("[Cache] Redis clear error:", error);
+        logger.error("[Cache] Redis clear error:", error);
       }
     }
 
-    console.log("[Cache] Cleared all caches");
+    logger.info("[Cache] Cleared all caches");
   }
 
   // 통계 조회
@@ -294,10 +295,10 @@ export class MultiLayerCache {
     fetcher()
       .then((value) => {
         this.set(key, value, { ttl });
-        console.log(`[Cache] Background refresh completed: ${key}`);
+        logger.info(`[Cache] Background refresh completed: ${key}`);
       })
       .catch((error) => {
-        console.error(`[Cache] Background refresh error for ${key}:`, error);
+        logger.error(`[Cache] Background refresh error for ${key}:`, error);
       });
   }
 
@@ -311,9 +312,9 @@ export class MultiLayerCache {
 
   // Warming (캐시 예열)
   async warm(
-    keys: Array<{ key: string; fetcher: () => Promise<any>; ttl?: number }>,
+    keys: Array<{ key: string; fetcher: () => Promise<unknown>; ttl?: number }>,
   ): Promise<void> {
-    console.log(`[Cache] Warming ${keys.length} keys...`);
+    logger.info(`[Cache] Warming ${keys.length} keys...`);
 
     const promises = keys.map(({ key, fetcher, ttl = 300 }) =>
       this.get(key, fetcher, { ttl }),
@@ -321,11 +322,11 @@ export class MultiLayerCache {
 
     await Promise.allSettled(promises);
 
-    console.log("[Cache] Warming completed");
+    logger.info("[Cache] Warming completed");
   }
 
   // 캐시 키 생성 헬퍼
-  static createKey(namespace: string, ...parts: any[]): string {
+  static createKey(namespace: string, ...parts: unknown[]): string {
     const sanitized = parts.map((p) =>
       typeof p === "object" ? JSON.stringify(p) : String(p),
     );
@@ -339,13 +340,13 @@ export const cache = MultiLayerCache.getInstance();
 // 캐시 데코레이터
 export function Cacheable(options: CacheOptions = {}) {
   return function (
-    target: any,
+    target: unknown,
     propertyKey: string,
     descriptor: PropertyDescriptor,
   ) {
     const originalMethod = descriptor.value;
 
-    descriptor.value = async function (...args: any[]) {
+    descriptor.value = async function (...args: unknown[]) {
       const cacheKey = MultiLayerCache.createKey(
         `${target.constructor.name}:${propertyKey}`,
         ...args,
@@ -363,15 +364,15 @@ export function Cacheable(options: CacheOptions = {}) {
 }
 
 // 캐시 무효화 데코레이터
-export function InvalidateCache(pattern: string | ((args: any[]) => string)) {
+export function InvalidateCache(pattern: string | ((args: unknown[]) => string)) {
   return function (
-    target: any,
+    target: unknown,
     propertyKey: string,
     descriptor: PropertyDescriptor,
   ) {
     const originalMethod = descriptor.value;
 
-    descriptor.value = async function (...args: any[]) {
+    descriptor.value = async function (...args: unknown[]) {
       const result = await originalMethod.apply(this, args);
 
       const invalidatePattern =

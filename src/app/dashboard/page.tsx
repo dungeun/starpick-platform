@@ -296,7 +296,7 @@ function DashboardContent() {
                 </Link>
               </div>
               <div className="space-y-3">
-                {applications.slice(0, 3).map((application: any) => (
+                {applications.slice(0, 3).map((application: unknown) => (
                   <div
                     key={application.id}
                     className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
@@ -366,7 +366,7 @@ function DashboardContent() {
                   </h4>
                   {withdrawals.settlements
                     .slice(0, 3)
-                    .map((settlement: any) => (
+                    .map((settlement: unknown) => (
                       <div
                         key={settlement.id}
                         className="flex items-center justify-between p-2 border border-gray-200 rounded"

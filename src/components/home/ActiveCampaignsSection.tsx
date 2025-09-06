@@ -4,10 +4,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { Calendar, Users, Star, Clock, ArrowRight } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
-import { useState, useEffect } from "react";
+import {
+  UnifiedCampaign,
+  CampaignDataMapper,
+  RawCampaignFromDB,
+} from "@/types/campaign-unified";
+import { useCampaigns } from "@/hooks/queries/useCampaigns";
 
-// JSON 파일에서 오는 정적 캠페인 데이터
-interface StaticCampaign {
+// 레거시 데이터 타입들 (API 호환성 유지)
+interface LegacyStaticCampaign {
   id: string;
   title: {
     ko: string;
@@ -38,8 +43,7 @@ interface StaticCampaign {
   difficulty: "easy" | "medium" | "hard";
 }
 
-// 데이터베이스에서 오는 실제 캠페인 데이터
-interface DbCampaign {
+interface LegacyDbCampaign {
   id: string;
   rank: number;
   title: string;
@@ -77,7 +81,7 @@ interface ActiveCampaignsSectionProps {
       en: string;
       jp: string;
     };
-    campaigns: StaticCampaign[]; // 정적 데이터 (폴백용)
+    campaigns: LegacyStaticCampaign[]; // 정적 데이터 (폴백용)
   };
 }
 
@@ -88,40 +92,23 @@ export default function ActiveCampaignsSection({
   // Map 'ja' to 'jp' for data indexing
   const dataLanguage =
     currentLanguage === "ja" ? "jp" : (currentLanguage as "ko" | "en" | "jp");
-  const [dbCampaigns, setDbCampaigns] = useState<DbCampaign[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  // 데이터베이스에서 실제 캠페인 데이터 가져오기
-  useEffect(() => {
-    const fetchCampaigns = async () => {
-      try {
-        setLoading(true);
-        const response = await fetch("/api/home/campaigns?filter=all&limit=8");
+  // React Query로 캠페인 데이터 가져오기
+  const {
+    data: campaignResponse,
+    isLoading,
+    error,
+  } = useCampaigns({
+    status: "ACTIVE",
+    limit: 8,
+    sortBy: "createdAt",
+  });
 
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const result = await response.json();
-
-        if (result.success && result.campaigns) {
-          setDbCampaigns(result.campaigns);
-        } else {
-          console.warn("No campaigns found in response:", result);
-          setDbCampaigns([]);
-        }
-      } catch (err) {
-        console.error("Failed to fetch campaigns:", err);
-        setError(err instanceof Error ? err.message : "Unknown error occurred");
-        setDbCampaigns([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchCampaigns();
-  }, []);
+  // 캠페인 데이터 변환
+  const campaigns =
+    campaignResponse?.data?.campaigns?.map((campaign: unknown) =>
+      CampaignDataMapper.fromApiResponse(campaign),
+    ) || [];
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
@@ -179,7 +166,7 @@ export default function ActiveCampaignsSection({
         </div>
 
         {/* 로딩 상태 */}
-        {loading && (
+        {isLoading && (
           <div className="text-center py-8">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
             <p className="mt-2 text-gray-600">캠페인을 불러오는 중...</p>
@@ -187,7 +174,7 @@ export default function ActiveCampaignsSection({
         )}
 
         {/* 에러 상태 */}
-        {error && !loading && (
+        {error && !isLoading && (
           <div className="text-center py-8">
             <p className="text-red-600 mb-2">
               캠페인을 불러오는데 실패했습니다
@@ -197,11 +184,11 @@ export default function ActiveCampaignsSection({
         )}
 
         {/* 캠페인 그리드 */}
-        {!loading && !error && (
+        {!isLoading && !error && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-            {/* 데이터베이스 캠페인이 있으면 우선 표시 */}
-            {dbCampaigns.length > 0
-              ? dbCampaigns.map((campaign) => (
+            {/* 통합된 캠페인 데이터 표시 */}
+            {campaigns.length > 0
+              ? campaigns.map((campaign) => (
                   <Link
                     key={campaign.id}
                     href={`/campaigns/${campaign.id}`}
@@ -210,9 +197,7 @@ export default function ActiveCampaignsSection({
                     <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 group-hover:scale-[1.02] hover:-translate-y-1 h-[480px] flex flex-col">
                       {/* 캠페인 이미지 */}
                       <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
-                        {campaign.imageUrl &&
-                        !campaign.imageUrl.includes("picsum.photos") &&
-                        !campaign.imageUrl.includes("loremflickr.com") ? (
+                        {campaign.imageUrl ? (
                           <Image
                             src={campaign.imageUrl}
                             alt={campaign.title}
@@ -231,7 +216,7 @@ export default function ActiveCampaignsSection({
 
                         {/* 배지들 */}
                         <div className="absolute top-4 left-4 flex gap-2">
-                          {campaign.deadline <= 7 && (
+                          {campaign.daysLeft <= 7 && campaign.daysLeft > 0 && (
                             <span className="px-3 py-1.5 bg-red-500 text-white text-sm font-bold rounded-full shadow-lg">
                               🔥 마감임박
                             </span>
@@ -275,7 +260,7 @@ export default function ActiveCampaignsSection({
                           <div className="flex items-center gap-2 mb-4">
                             <Star className="w-5 h-5 text-yellow-500" />
                             <span className="text-base font-bold text-gray-900">
-                              {campaign.budget}
+                              {campaign.budgetDisplay}
                             </span>
                           </div>
 
@@ -284,9 +269,9 @@ export default function ActiveCampaignsSection({
                             <div className="flex items-center gap-1 text-gray-600">
                               <Clock className="w-4 h-4" />
                               <span className="font-medium">
-                                {campaign.deadline === 0
+                                {campaign.daysLeft === 0
                                   ? "오늘 마감"
-                                  : `${campaign.deadline}일 남음`}
+                                  : `${campaign.daysLeft}일 남음`}
                               </span>
                             </div>
                             <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs font-medium uppercase">
@@ -399,9 +384,9 @@ export default function ActiveCampaignsSection({
         )}
 
         {/* 캠페인이 없을 때 */}
-        {!loading &&
+        {!isLoading &&
           !error &&
-          dbCampaigns.length === 0 &&
+          campaigns.length === 0 &&
           data.campaigns.length === 0 && (
             <div className="text-center py-12">
               <div className="mx-auto mb-4 w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
@@ -424,9 +409,9 @@ export default function ActiveCampaignsSection({
           )}
 
         {/* 더보기 버튼 */}
-        {!loading &&
+        {!isLoading &&
           !error &&
-          (dbCampaigns.length > 0 || data.campaigns.length > 0) && (
+          (campaigns.length > 0 || data.campaigns.length > 0) && (
             <div className="text-center">
               <Link
                 href="/campaigns"

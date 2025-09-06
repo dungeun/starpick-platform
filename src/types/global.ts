@@ -136,14 +136,12 @@ export interface CampaignCategory {
 // UI 관련 타입
 // ===============================
 
-export type LanguageCode = "ko" | "en" | "jp";
+export type LanguageCode = "ko";
 
 export interface LanguagePack {
   id: ID;
   key: string;
   ko: string;
-  en: string;
-  jp: string;
   category?: string;
   description?: string;
 }
@@ -320,7 +318,7 @@ export function isUserType(value: string): value is UserType {
 }
 
 export function isLanguageCode(value: string): value is LanguageCode {
-  return ["ko", "en", "jp"].includes(value);
+  return ["ko"].includes(value);
 }
 
 export function isSocialPlatform(value: string): value is SocialPlatform {

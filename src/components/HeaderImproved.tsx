@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useUIConfigStore } from "@/lib/stores/ui-config.store";
 
+import { logger } from '../lib/logger/production-logger';
 interface HeaderProps {
   variant?: "default" | "transparent";
 }
@@ -62,13 +63,13 @@ export default function Header({ variant = "default" }: HeaderProps) {
           const profile = JSON.parse(savedProfile);
           setProfileImage(profile.avatar || null);
         } catch (e) {
-          console.error("Failed to parse profile:", e);
+          logger.error("Failed to parse profile:", e);
         }
       }
     }
 
     // UI 설정 로드
-    console.log("Header: Loading UI settings...");
+    logger.info("Header: Loading UI settings...");
     loadSettingsFromAPI();
 
     return () => {

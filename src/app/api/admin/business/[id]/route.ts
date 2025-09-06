@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyAdminAuth } from "@/lib/auth-utils";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // PUT /api/admin/business/[id] - 업체 정보 수정
 export async function PUT(
   request: NextRequest,
@@ -96,7 +97,7 @@ export async function PUT(
       business: updatedBusiness,
     });
   } catch (error) {
-    console.error("업체 정보 수정 오류:", error);
+    logger.error("업체 정보 수정 오류:", error);
     return NextResponse.json(
       { error: "업체 정보 수정에 실패했습니다." },
       { status: 500 },
@@ -166,7 +167,7 @@ export async function GET(
       business,
     });
   } catch (error) {
-    console.error("업체 정보 조회 오류:", error);
+    logger.error("업체 정보 조회 오류:", error);
     return NextResponse.json(
       { error: "업체 정보 조회에 실패했습니다." },
       { status: 500 },

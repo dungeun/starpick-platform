@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { logger } from '../../../lib/logger/production-logger';
 import {
   ArrowLeft,
   ArrowRight,
@@ -205,7 +206,7 @@ export default function CreateCampaignPage() {
       // 성공 시 캠페인 목록으로 이동
       router.push("/dashboard/campaigns?created=true");
     } catch (error) {
-      console.error("캠페인 생성 실패:", error);
+      logger.error("캠페인 생성 실패:", error);
     } finally {
       setSaving(false);
     }

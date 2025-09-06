@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { logger } from '../../../../../lib/logger/production-logger';
 import {
   ArrowLeft,
   Plus,
@@ -179,7 +180,7 @@ const defaultCategories: CategoryMenu[] = [
 ];
 
 // Lucide 아이콘 컴포넌트 매핑
-const iconComponents: { [key: string]: any } = {
+const iconComponents: Record<string, unknown> = {
   Shield,
   Tag,
   ShoppingCart,
@@ -220,7 +221,7 @@ export default function CategorySectionEditPage() {
         const data = await response.json();
         if (data?.data?.categories) {
           // JSON 데이터를 Admin 형식으로 변환
-          const convertedCategories = data.data.categories.map((cat: any) => ({
+          const convertedCategories = data.data.categories.map((cat: unknown) => ({
             id: cat.id,
             name: typeof cat.name === "object" ? cat.name.ko : cat.name,
             nameEn: typeof cat.name === "object" ? cat.name.en : cat.name,
@@ -247,7 +248,7 @@ export default function CategorySectionEditPage() {
         setCategoryMenus(defaultCategories);
       }
     } catch (error) {
-      console.error("Error loading section from JSON:", error);
+      logger.error("Error loading section from JSON:", error);
       setCategoryMenus(defaultCategories);
     } finally {
       setLoading(false);
@@ -322,7 +323,7 @@ export default function CategorySectionEditPage() {
       setCategoryMenus(translatedCategories);
       alert("번역이 완료되었습니다.");
     } catch (error) {
-      console.error("Translation error:", error);
+      logger.error("Translation error:", error);
       alert("번역 중 오류가 발생했습니다.");
     } finally {
       setTranslating(false);
@@ -422,7 +423,7 @@ export default function CategorySectionEditPage() {
         throw new Error("Save failed");
       }
     } catch (error) {
-      console.error("Error saving section:", error);
+      logger.error("Error saving section:", error);
       alert("저장 중 오류가 발생했습니다.");
     } finally {
       setSaving(false);

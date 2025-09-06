@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // POST /api/payments/test-complete - 테스트 결제 완료 처리 (현금 결제)
 export async function POST(request: NextRequest) {
   try {
@@ -85,7 +86,7 @@ export async function POST(request: NextRequest) {
       paymentId: payment.id,
     });
   } catch (error) {
-    console.error("Test payment complete error:", error);
+    logger.error("Test payment complete error:", error);
     return NextResponse.json(
       { error: "Failed to complete test payment" },
       { status: 500 },

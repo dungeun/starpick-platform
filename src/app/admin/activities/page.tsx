@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import AdminLayout from "@/components/admin/AdminLayout";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface Activity {
   id: string;
   type:
@@ -72,7 +73,7 @@ export default function AdminActivitiesPage() {
         setActivities(data.activities || []);
         setFilteredActivities(data.activities || []);
       } else {
-        console.error("활동 내역 조회 실패");
+        logger.error("활동 내역 조회 실패");
         // Mock 데이터 (API가 준비될 때까지)
         const mockData: Activity[] = [
           {
@@ -222,7 +223,7 @@ export default function AdminActivitiesPage() {
         setFilteredActivities(mockData);
       }
     } catch (error) {
-      console.error("활동 내역 조회 오류:", error);
+      logger.error("활동 내역 조회 오류:", error as Error);
     } finally {
       setLoading(false);
     }

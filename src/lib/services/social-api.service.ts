@@ -1,6 +1,7 @@
 // 다양한 소셜 미디어 API를 활용한 서비스
 import axios from "axios";
 
+import { logger } from '../logger/production-logger';
 export interface SocialApiStats {
   followers: number;
   following?: number;
@@ -54,7 +55,7 @@ export class SocialApiService {
           return result;
         }
       } catch (rapidError) {
-        console.log("RapidAPI failed, trying alternative methods...");
+        logger.info("RapidAPI failed, trying alternative methods...");
       }
 
       // 방법 2: Proxycurl Social Media API (LinkedIn 중심이지만 Instagram도 지원)
@@ -83,7 +84,7 @@ export class SocialApiService {
           return result;
         }
       } catch (proxycurlError) {
-        console.log("Proxycurl failed, trying alternative methods...");
+        logger.info("Proxycurl failed, trying alternative methods...");
       }
 
       // 방법 3: SocialBlade 스타일 스크래핑 (공개 데이터)
@@ -112,12 +113,12 @@ export class SocialApiService {
           return result;
         }
       } catch (socialBladeError) {
-        console.log("SocialBlade scraping failed");
+        logger.info("SocialBlade scraping failed");
       }
 
       return null;
     } catch (error) {
-      console.error("Instagram stats error:", error);
+      logger.error("Instagram stats error:", error);
       return null;
     }
   }
@@ -148,7 +149,7 @@ export class SocialApiService {
           return result;
         }
       } catch (socialCountsError) {
-        console.log("Social Counts API failed");
+        logger.info("Social Counts API failed");
       }
 
       // 방법 2: RapidAPI YouTube Scraper
@@ -177,12 +178,12 @@ export class SocialApiService {
           return result;
         }
       } catch (rapidError) {
-        console.log("RapidAPI YouTube failed");
+        logger.info("RapidAPI YouTube failed");
       }
 
       return null;
     } catch (error) {
-      console.error("YouTube stats error:", error);
+      logger.error("YouTube stats error:", error);
       return null;
     }
   }
@@ -223,7 +224,7 @@ export class SocialApiService {
           return result;
         }
       } catch (rapidError) {
-        console.log("RapidAPI TikTok failed");
+        logger.info("RapidAPI TikTok failed");
       }
 
       // 방법 2: TikTok 공개 API (제한적)
@@ -254,12 +255,12 @@ export class SocialApiService {
           return result;
         }
       } catch (tikApiError) {
-        console.log("TikTok API failed");
+        logger.info("TikTok API failed");
       }
 
       return null;
     } catch (error) {
-      console.error("TikTok stats error:", error);
+      logger.error("TikTok stats error:", error);
       return null;
     }
   }
@@ -298,7 +299,7 @@ export class SocialApiService {
 
       return null;
     } catch (error) {
-      console.error("Naver Blog stats error:", error);
+      logger.error("Naver Blog stats error:", error);
       return null;
     }
   }
@@ -307,7 +308,7 @@ export class SocialApiService {
   private getFromCache(key: string): SocialApiStats | null {
     const cached = this.cache.get(key);
     if (cached && Date.now() - cached.timestamp < this.cacheTimeout) {
-      console.log(`Returning cached data for ${key}`);
+      logger.info(`Returning cached data for ${key}`);
       return { ...cached.data, source: "cache" };
     }
     return null;

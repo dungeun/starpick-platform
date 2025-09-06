@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 
+import { logger } from '../logger/production-logger';
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -13,7 +14,7 @@ export class ApiError extends Error {
 }
 
 export function handleApiError(error: unknown) {
-  console.error("API Error:", error);
+  logger.error("API Error:", error);
 
   if (error instanceof ApiError) {
     return NextResponse.json(

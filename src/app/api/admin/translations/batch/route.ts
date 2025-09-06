@@ -3,8 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import { requireAdminAuth } from "@/lib/admin-auth";
 import { googleTranslateService } from "@/lib/services/google-translate.service";
 import { i18nBackupManager } from "@/lib/cache/json-backup-manager";
-import { logger } from "@/lib/logger";
-
+import { logger } from "@/lib/logger/production-logger";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -112,7 +111,7 @@ export async function POST(request: NextRequest) {
               translatedCount++;
             }
           } catch (error) {
-            console.error(
+            logger.error(
               `캠페인 번역 실패 (${campaign.id} -> ${targetLang}):`,
               error,
             );
@@ -180,7 +179,7 @@ export async function POST(request: NextRequest) {
               translatedCount++;
             }
           } catch (error) {
-            console.error(
+            logger.error(
               `게시물 번역 실패 (${post.id} -> ${targetLang}):`,
               error,
             );
@@ -251,7 +250,7 @@ export async function POST(request: NextRequest) {
               translatedCount++;
             }
           } catch (error) {
-            console.error(
+            logger.error(
               `${type === "menu" ? "메뉴" : "메인 섹션"} 번역 실패 (${pack.id} -> ${targetLang}):`,
               error,
             );
@@ -327,7 +326,7 @@ export async function POST(request: NextRequest) {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error("일괄 번역 처리 오류:", error);
+    logger.error("일괄 번역 처리 오류:", error);
     return NextResponse.json(
       { error: "일괄 번역 처리 중 오류가 발생했습니다." },
       { status: 500 },

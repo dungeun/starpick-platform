@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/Input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/Button";
+import { logger } from '../../lib/logger/production-logger';
 import {
   Select,
   SelectContent,
@@ -31,7 +32,7 @@ interface CampaignQuestion {
   question: string;
   type: string;
   required: boolean;
-  options?: any;
+  options?: unknown;
   order?: number;
 }
 
@@ -133,7 +134,7 @@ export default function CampaignApplyModal({
         setTemplates(Array.isArray(templatesArray) ? templatesArray : []);
       }
     } catch (error) {
-      console.error("Error loading templates:", error);
+      logger.error("Error loading templates:", error);
       setTemplates([]);
     }
   };
@@ -166,7 +167,7 @@ export default function CampaignApplyModal({
         loadTemplates();
       }
     } catch (error) {
-      console.error("Error saving template:", error);
+      logger.error("Error saving template:", error);
       toast({
         title: "오류",
         description: "템플릿 저장 중 문제가 발생했습니다.",
@@ -176,7 +177,7 @@ export default function CampaignApplyModal({
   };
 
   const handleTemplateSelect = (templateId: string) => {
-    const template = templates.find((t: any) => t.id === templateId);
+    const template = templates.find((t: unknown) => t.id === templateId);
     if (template) {
       setApplyForm((prev) => ({ ...prev, message: template.content }));
       setSelectedTemplate(templateId);
@@ -221,7 +222,7 @@ export default function CampaignApplyModal({
     if (!campaign) return;
 
     // 모달이 열린 후에는 프로필 검증을 완전히 비활성화
-    console.log(
+    logger.info(
       "Profile validation bypassed in handleApply - proceeding with application",
     );
 
@@ -274,7 +275,7 @@ export default function CampaignApplyModal({
       onSuccess();
       handleClose();
     } catch (error) {
-      console.error("Error applying to campaign:", error);
+      logger.error("Error applying to campaign:", error);
       toast({
         title: "오류",
         description:
@@ -445,11 +446,11 @@ export default function CampaignApplyModal({
                   {Array.isArray(templates) &&
                     templates
                       .filter(
-                        (t: any) =>
+                        (t: unknown) =>
                           t.isPublic &&
                           (!t.user || t.user.name === "LinkPick System"),
                       )
-                      .map((template: any) => (
+                      .map((template: unknown) => (
                         <option key={template.id} value={template.id}>
                           {template.name}
                         </option>
@@ -457,18 +458,18 @@ export default function CampaignApplyModal({
                 </optgroup>
                 {Array.isArray(templates) &&
                   templates.filter(
-                    (t: any) =>
+                    (t: unknown) =>
                       !t.isPublic ||
                       (t.user && t.user.name !== "LinkPick System"),
                   ).length > 0 && (
                     <optgroup label="내 템플릿">
                       {templates
                         .filter(
-                          (t: any) =>
+                          (t: unknown) =>
                             !t.isPublic ||
                             (t.user && t.user.name !== "LinkPick System"),
                         )
-                        .map((template: any) => (
+                        .map((template: unknown) => (
                           <option key={template.id} value={template.id}>
                             {template.name}
                           </option>

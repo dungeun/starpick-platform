@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { requireAdminAuth } from "@/lib/admin-auth";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -192,7 +193,7 @@ export async function PUT(
       message: "번역이 성공적으로 업데이트되었습니다.",
     });
   } catch (error) {
-    console.error("번역 업데이트 오류:", error);
+    logger.error("번역 업데이트 오류:", error);
     return NextResponse.json(
       { error: "번역 업데이트에 실패했습니다." },
       { status: 500 },

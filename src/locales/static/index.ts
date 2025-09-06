@@ -18,7 +18,7 @@ const translationMap = {
  */
 export function getTranslation(key: string, lang: LanguageCode = "ko"): string {
   const translations = translationMap[lang];
-  return (translations as any)[key] || key;
+  return (translations as unknown)[key] || key;
 }
 
 /**

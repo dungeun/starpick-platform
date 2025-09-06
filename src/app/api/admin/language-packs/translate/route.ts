@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import { requireAdminAuth } from "@/lib/admin-auth";
 import { translationService } from "@/lib/services/translation.service";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -61,7 +62,7 @@ export async function POST(request: NextRequest) {
           translations,
         });
       } catch (error) {
-        console.error(`번역 실패 - ${item.text}:`, error);
+        logger.error(`번역 실패 - ${item.text}:`, error);
         errors.push({
           item,
           error: error instanceof Error ? error.message : "번역 실패",
@@ -80,7 +81,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("일괄 번역 오류:", error);
+    logger.error("일괄 번역 오류:", error);
     return NextResponse.json(
       { error: "일괄 번역에 실패했습니다." },
       { status: 500 },
@@ -172,7 +173,7 @@ export async function PUT(request: NextRequest) {
           enText = multiLang.en;
           jaText = multiLang.jp;
         } catch (error) {
-          console.error(`번역 실패 - ${item.key}:`, error);
+          logger.error(`번역 실패 - ${item.key}:`, error);
         }
       }
 
@@ -202,7 +203,7 @@ export async function PUT(request: NextRequest) {
       skipped,
     });
   } catch (error) {
-    console.error("언어팩 초기화 오류:", error);
+    logger.error("언어팩 초기화 오류:", error);
     return NextResponse.json(
       { error: "언어팩 초기화에 실패했습니다." },
       { status: 500 },

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useEffect, useCallback, useMemo, memo } from "react";
 
+import { logger } from '../../lib/logger/production-logger';
 interface Campaign {
   id: string;
   title: string;
@@ -126,7 +127,7 @@ function RecommendedSection({
         setCampaigns(recommendedCampaigns);
       }
     } catch (error) {
-      console.error("Failed to load recommended campaigns:", error);
+      logger.error("Failed to load recommended campaigns:", error);
     } finally {
       setLoading(false);
     }

@@ -19,6 +19,7 @@ import { DEFAULT_PLATFORM_FEE_RATE, ERROR_MESSAGES } from "@/lib/constants";
 
 import { z } from "zod";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // Revenue query schema
 const revenueQuerySchema = z.object({
   period: z.enum(["daily", "weekly", "monthly", "yearly"]).default("monthly"),
@@ -238,7 +239,7 @@ export async function GET(req: NextRequest) {
       categoryRevenue: categoryRevenueWithPercentage,
     });
   } catch (error) {
-    console.error("Revenue API Error:", error);
+    logger.error("Revenue API Error:", error);
     return createErrorResponse(
       "Failed to fetch revenue data",
       500,
@@ -307,7 +308,7 @@ export async function POST(req: NextRequest) {
 
     return createAuthResponse({ success: true, revenue }, 201);
   } catch (error) {
-    console.error("Revenue POST Error:", error);
+    logger.error("Revenue POST Error:", error);
     return createErrorResponse(
       "Failed to create revenue record",
       500,

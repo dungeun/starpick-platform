@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
+import { logger } from '../../../../lib/logger/production-logger';
 import {
   ArrowLeft,
   Save,
@@ -227,7 +228,7 @@ export default function EditCampaignPage() {
       // 성공 시 캠페인 상세 페이지로 이동
       router.push(`/campaigns/${campaignId}?updated=true`);
     } catch (error) {
-      console.error("캠페인 수정 실패:", error);
+      logger.error("캠페인 수정 실패:", error);
     } finally {
       setSaving(false);
     }
@@ -241,7 +242,7 @@ export default function EditCampaignPage() {
       // 성공 시 캠페인 목록으로 이동
       router.push("/dashboard/campaigns?deleted=true");
     } catch (error) {
-      console.error("캠페인 삭제 실패:", error);
+      logger.error("캠페인 삭제 실패:", error);
     }
   };
 

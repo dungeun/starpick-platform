@@ -107,13 +107,13 @@ export default function DynamicQuestions({
   };
 
   const searchAddress = (questionId: string) => {
-    if (!(window as any).daum) {
+    if (!(window as unknown).daum) {
       alert("주소 검색 서비스를 불러오는 중입니다. 잠시 후 다시 시도해주세요.");
       return;
     }
 
-    new (window as any).daum.Postcode({
-      oncomplete: function (data: any) {
+    new (window as unknown).daum.Postcode({
+      oncomplete: function (data: unknown) {
         updateQuestion(questionId, {
           addressData: {
             postcode: data.zonecode || "",

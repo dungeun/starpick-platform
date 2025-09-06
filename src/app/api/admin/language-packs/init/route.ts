@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import { requireAdminAuth } from "@/lib/admin-auth";
 import { sampleLanguagePacks } from "../sample-data";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -61,7 +62,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("언어팩 초기화 오류:", error);
+    logger.error("언어팩 초기화 오류:", error);
     return NextResponse.json(
       {
         error: "언어팩 초기화에 실패했습니다.",
@@ -91,7 +92,7 @@ export async function GET(request: NextRequest) {
     });
 
     // 카테고리별 통계만 제공 (서브카테고리 필드가 존재하지 않음)
-    const subStats: any[] = [];
+    const subStats: unknown[] = [];
 
     // 총 언어팩 수
     const total = await prisma.languagePack.count();
@@ -128,7 +129,7 @@ export async function GET(request: NextRequest) {
       ),
     });
   } catch (error) {
-    console.error("언어팩 통계 조회 오류:", error);
+    logger.error("언어팩 통계 조회 오류:", error);
     return NextResponse.json(
       { error: "통계 조회에 실패했습니다." },
       { status: 500 },

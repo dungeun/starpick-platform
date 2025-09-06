@@ -7,27 +7,28 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { requireAdminAuth } from "@/lib/admin-auth";
 
+import { logger } from '../../../../../../lib/logger/production-logger';
 // POST /api/admin/campaigns/[id]/reject - 캠페인 거절
 export async function POST(
   request: NextRequest,
   { params }: { params: { id: string } },
 ) {
   try {
-    console.log("=== Campaign Reject API Called ===");
-    console.log("Campaign ID:", params.id);
+    logger.info("=== Campaign Reject API Called ===");
+    logger.info("Campaign ID:", params.id);
 
     // 관리자 인증 확인
     const authResult = await requireAdminAuth(request);
     if (authResult.error) {
-      console.log("Auth failed:", authResult.error);
+      logger.info("Auth failed:", authResult.error);
       return authResult.error;
     }
     const { user: admin } = authResult;
-    console.log("Admin user:", {
+    logger.info("Admin user:", { metadata: {
       id: admin.id,
       email: admin.email,
       type: admin.type,
-    });
+    } });
 
     const body = await request.json();
     const { reason } = body;
@@ -65,19 +66,19 @@ export async function POST(
     });
 
     if (!campaign) {
-      console.log("Campaign not found:", campaignId);
+      logger.info("Campaign not found:", campaignId);
       return NextResponse.json(
         { error: "Campaign not found" },
         { status: 404 },
       );
     }
 
-    console.log("Existing campaign:", {
+    logger.info("Existing campaign:", { metadata: {
       id: campaign.id,
       status: campaign.status,
       title: campaign.title,
       isPaid: campaign.isPaid,
-    });
+    } });
 
     // PENDING_REVIEW 상태가 아닌 경우 에러
     if (campaign.status !== "PENDING_REVIEW") {
@@ -166,23 +167,23 @@ export async function POST(
       }
 
       // 관리 로그 기록 (나중에 감사 추적용)
-      console.log("Campaign rejected:", {
+      logger.info("Campaign rejected:", { metadata: {
         campaignId: campaign.id,
         rejectedBy: admin.id,
         rejectedAt: new Date().toISOString(),
         reason: reason,
         businessEmail: campaign.business.email,
         refundRequired: campaign.isPaid,
-      });
+      } });
 
       return updatedCampaign;
     });
 
-    console.log("Campaign rejected successfully:", {
+    logger.info("Campaign rejected successfully:", { metadata: {
       id: result.id,
       newStatus: result.status,
       reason: reason,
-    });
+    } });
 
     return NextResponse.json({
       success: true,
@@ -191,17 +192,17 @@ export async function POST(
       refundRequired: campaign.isPaid,
     });
   } catch (error) {
-    console.error("=== Campaign Reject Error ===");
-    console.error("Error type:", error?.constructor?.name);
-    console.error(
+    logger.error("=== Campaign Reject Error ===");
+    logger.error("Error type:", error?.constructor?.name);
+    logger.error(
       "Error message:",
       error instanceof Error ? error.message : error,
     );
-    console.error(
+    logger.error(
       "Error stack:",
       error instanceof Error ? error.stack : "No stack",
     );
-    console.error("Campaign ID:", params.id);
+    logger.error("Campaign ID:", params.id);
 
     return NextResponse.json(
       {

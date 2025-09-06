@@ -7,6 +7,7 @@ import { freeSocialScraperService } from "@/lib/services/free-social-scraper.ser
 // Dynamic route configuration
 import { newYouTubeScraperService } from "@/lib/services/youtube-scraper-new.service";
 
+import { logger } from '../../../lib/logger/production-logger';
 // YouTube 스크래핑 테스트용 API
 export async function POST(req: NextRequest) {
   try {
@@ -23,7 +24,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    console.log(
+    logger.info(
       `Testing YouTube scraping for: ${channelName} (useNew: ${useNew})`,
     );
 
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
       });
     }
   } catch (error) {
-    console.error("YouTube scraping test error:", error);
+    logger.error("YouTube scraping test error:", error as Error);
     return NextResponse.json(
       {
         success: false,

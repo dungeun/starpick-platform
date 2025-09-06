@@ -3,12 +3,13 @@
 
 import { settlementService } from "@/lib/services/settlement.service";
 
+import { logger } from '../logger/production-logger';
 // node-cron을 동적으로 import (설치 안 되어있을 경우 대비)
 let cron: typeof import("node-cron") | undefined;
 try {
   cron = require("node-cron");
 } catch (error) {
-  console.warn(
+  logger.warn(
     "node-cron이 설치되지 않았습니다. 자동 정산 스케줄러가 비활성화됩니다.",
   );
 }
@@ -25,12 +26,12 @@ export class SettlementScheduler {
    */
   start() {
     if (!cron) {
-      console.error("node-cron이 설치되지 않아 스케줄러를 시작할 수 없습니다.");
+      logger.error("node-cron이 설치되지 않아 스케줄러를 시작할 수 없습니다.");
       return;
     }
 
     if (this.isRunning) {
-      console.log("정산 스케줄러가 이미 실행 중입니다.");
+      logger.info("정산 스케줄러가 이미 실행 중입니다.");
       return;
     }
 
@@ -45,7 +46,7 @@ export class SettlementScheduler {
     // 매월 1일 오전 10시에 월간 정산
     this.scheduleMonthlySettlement();
 
-    console.log("✅ 자동 정산 스케줄러가 시작되었습니다.");
+    logger.info("✅ 자동 정산 스케줄러가 시작되었습니다.");
   }
 
   /**
@@ -53,7 +54,7 @@ export class SettlementScheduler {
    */
   stop() {
     if (!this.isRunning) {
-      console.log("정산 스케줄러가 실행 중이지 않습니다.");
+      logger.info("정산 스케줄러가 실행 중이지 않습니다.");
       return;
     }
 
@@ -61,14 +62,14 @@ export class SettlementScheduler {
     this.tasks.forEach((task, name) => {
       if (task && task.stop) {
         task.stop();
-        console.log(`⏹️ ${name} 스케줄이 중지되었습니다.`);
+        logger.info(`⏹️ ${name} 스케줄이 중지되었습니다.`);
       }
     });
 
     this.tasks.clear();
     this.isRunning = false;
 
-    console.log("❌ 자동 정산 스케줄러가 중지되었습니다.");
+    logger.info("❌ 자동 정산 스케줄러가 중지되었습니다.");
   }
 
   /**
@@ -82,12 +83,12 @@ export class SettlementScheduler {
     const task = cron.schedule(
       "0 0 * * *",
       async () => {
-        console.log("🔄 일일 자동 정산 시작...");
+        logger.info("🔄 일일 자동 정산 시작...");
 
         try {
           const result = await settlementService.processAutoSettlements();
 
-          console.log(`✅ 일일 정산 완료:
+          logger.info(`✅ 일일 정산 완료:
           - 처리 건수: ${result.processed}
           - 실패 건수: ${result.failed}
         `);
@@ -95,16 +96,16 @@ export class SettlementScheduler {
           // 정산 결과 로깅 (추후 DB 저장 가능)
           await this.logSettlementResult("daily", result);
         } catch (error) {
-          console.error("❌ 일일 정산 처리 실패:", error);
+          logger.error("❌ 일일 정산 처리 실패:", error);
         }
       },
       {
         timezone: "Asia/Seoul", // 한국 시간 기준
-      } as any,
+      } as unknown,
     );
 
     this.tasks.set("daily", task);
-    console.log("📅 일일 정산 스케줄이 등록되었습니다 (매일 00:00 KST)");
+    logger.info("📅 일일 정산 스케줄이 등록되었습니다 (매일 00:00 KST)");
   }
 
   /**
@@ -118,7 +119,7 @@ export class SettlementScheduler {
     const task = cron.schedule(
       "0 9 * * 1",
       async () => {
-        console.log("📊 주간 정산 리포트 생성 시작...");
+        logger.info("📊 주간 정산 리포트 생성 시작...");
 
         try {
           // 지난 7일간의 정산 통계
@@ -131,7 +132,7 @@ export class SettlementScheduler {
             endDate,
           );
 
-          console.log(`📈 주간 정산 통계:
+          logger.info(`📈 주간 정산 통계:
           - 총 정산 건수: ${stats.counts.total}
           - 완료된 정산: ${stats.counts.completed}
           - 대기 중인 정산: ${stats.counts.pending}
@@ -143,16 +144,16 @@ export class SettlementScheduler {
           // 관리자에게 알림 전송 (추후 구현)
           await this.notifyAdmins("weekly", stats);
         } catch (error) {
-          console.error("❌ 주간 정산 리포트 생성 실패:", error);
+          logger.error("❌ 주간 정산 리포트 생성 실패:", error);
         }
       },
       {
         timezone: "Asia/Seoul",
-      } as any,
+      } as unknown,
     );
 
     this.tasks.set("weekly", task);
-    console.log("📅 주간 정산 스케줄이 등록되었습니다 (매주 월요일 09:00 KST)");
+    logger.info("📅 주간 정산 스케줄이 등록되었습니다 (매주 월요일 09:00 KST)");
   }
 
   /**
@@ -166,7 +167,7 @@ export class SettlementScheduler {
     const task = cron.schedule(
       "0 10 1 * *",
       async () => {
-        console.log("📊 월간 정산 처리 시작...");
+        logger.info("📊 월간 정산 처리 시작...");
 
         try {
           // 지난 달 전체 정산 처리
@@ -183,7 +184,7 @@ export class SettlementScheduler {
             endDate,
           );
 
-          console.log(`📈 월간 정산 완료:
+          logger.info(`📈 월간 정산 완료:
           - 처리 건수: ${result.processed}
           - 실패 건수: ${result.failed}
           - 월간 총 정산액: ${stats.amounts.total.toLocaleString()}원
@@ -192,16 +193,16 @@ export class SettlementScheduler {
           // 월간 리포트 저장
           await this.saveMonthlyReport(stats, result);
         } catch (error) {
-          console.error("❌ 월간 정산 처리 실패:", error);
+          logger.error("❌ 월간 정산 처리 실패:", error);
         }
       },
       {
         timezone: "Asia/Seoul",
-      } as any,
+      } as unknown,
     );
 
     this.tasks.set("monthly", task);
-    console.log("📅 월간 정산 스케줄이 등록되었습니다 (매월 1일 10:00 KST)");
+    logger.info("📅 월간 정산 스케줄이 등록되었습니다 (매월 1일 10:00 KST)");
   }
 
   /**
@@ -209,19 +210,19 @@ export class SettlementScheduler {
    * 관리자가 수동으로 정산을 실행할 때 사용
    */
   async runManualSettlement() {
-    console.log("🔄 수동 정산 실행 시작...");
+    logger.info("🔄 수동 정산 실행 시작...");
 
     try {
       const result = await settlementService.processAutoSettlements();
 
-      console.log(`✅ 수동 정산 완료:
+      logger.info(`✅ 수동 정산 완료:
         - 처리 건수: ${result.processed}
         - 실패 건수: ${result.failed}
       `);
 
       return result;
     } catch (error) {
-      console.error("❌ 수동 정산 실행 실패:", error);
+      logger.error("❌ 수동 정산 실행 실패:", error);
       throw error;
     }
   }
@@ -230,20 +231,20 @@ export class SettlementScheduler {
    * 특정 인플루언서 정산 실행
    */
   async runInfluencerSettlement(influencerId: string) {
-    console.log(`🔄 인플루언서 정산 실행: ${influencerId}`);
+    logger.info(`🔄 인플루언서 정산 실행: ${influencerId}`);
 
     try {
       const result = await settlementService.createSettlement(influencerId);
 
       if (result.success) {
-        console.log(`✅ 정산 생성 성공: ${result.amount?.toLocaleString()}원`);
+        logger.info(`✅ 정산 생성 성공: ${result.amount?.toLocaleString()}원`);
       } else {
-        console.log(`❌ 정산 생성 실패: ${result.error}`);
+        logger.info(`❌ 정산 생성 실패: ${result.error}`);
       }
 
       return result;
     } catch (error) {
-      console.error("❌ 인플루언서 정산 실행 실패:", error);
+      logger.error("❌ 인플루언서 정산 실행 실패:", error);
       throw error;
     }
   }
@@ -265,7 +266,7 @@ export class SettlementScheduler {
       details: result.results,
     };
 
-    console.log("📝 정산 로그:", JSON.stringify(logData, null, 2));
+    logger.info("📝 정산 로그:", JSON.stringify(logData, null, 2));
   }
 
   /**
@@ -273,7 +274,7 @@ export class SettlementScheduler {
    */
   private async notifyAdmins(type: string, stats: Record<string, unknown>) {
     // 추후 이메일 또는 알림 시스템 구현
-    console.log(`📧 관리자 알림 (${type}):`, stats);
+    logger.info(`📧 관리자 알림 (${type}):`, stats);
   }
 
   /**
@@ -291,7 +292,7 @@ export class SettlementScheduler {
       createdAt: new Date(),
     };
 
-    console.log("💾 월간 리포트 저장:", report);
+    logger.info("💾 월간 리포트 저장:", report);
   }
 
   /**

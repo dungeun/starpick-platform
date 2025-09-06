@@ -7,7 +7,7 @@
 
 import fs from "fs/promises";
 import path from "path";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 export interface BackupMetadata {
   timestamp: string;
@@ -43,7 +43,7 @@ export class JsonBackupManager {
    */
   async saveWithBackup(
     fileName: string,
-    data: any,
+    data: unknown,
     dataType: string = "json",
   ): Promise<boolean> {
     try {

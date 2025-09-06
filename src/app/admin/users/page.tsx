@@ -4,9 +4,10 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
-import { apiGet, apiPut } from "@/lib/api/client";
+import { apiGet, apiPut, apiDelete } from "@/lib/api/client";
 import AdminLayout from "@/components/admin/AdminLayout";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface User {
   id: string;
   email: string;
@@ -23,6 +24,9 @@ interface User {
     youtubeSubscribers?: number;
     bio?: string;
     profileImage?: string;
+    nationality?: string;
+    realName?: string;
+    birthDate?: string;
   };
   businessProfile?: {
     companyName: string;
@@ -42,6 +46,7 @@ export default function AdminUsersPage() {
     type: "all",
     status: "all",
     search: "",
+    nationality: "all",
   });
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
@@ -99,10 +104,10 @@ export default function AdminUsersPage() {
             Math.ceil((data.total || data.totalCount || 0) / pagination.limit),
         });
       } else {
-        console.error("사용자 목록 조회 실패");
+        logger.error("사용자 목록 조회 실패");
       }
     } catch (error) {
-      console.error("사용자 목록 조회 오류:", error);
+      logger.error("사용자 목록 조회 오류:", error);
     } finally {
       setLoading(false);
     }
@@ -125,8 +130,29 @@ export default function AdminUsersPage() {
         alert(error.error || "상태 변경에 실패했습니다.");
       }
     } catch (error) {
-      console.error("상태 변경 오류:", error);
+      logger.error("상태 변경 오류:", error);
       alert("상태 변경 중 오류가 발생했습니다.");
+    }
+  };
+
+  const handleDeleteUser = async (userId: string) => {
+    if (!confirm("정말로 이 사용자를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.")) {
+      return;
+    }
+
+    try {
+      const response = await apiDelete(`/api/admin/users/${userId}`);
+
+      if (response.ok) {
+        await fetchUsers();
+        alert("사용자가 삭제되었습니다.");
+      } else {
+        const error = await response.json();
+        alert(error.error || "사용자 삭제에 실패했습니다.");
+      }
+    } catch (error) {
+      logger.error("사용자 삭제 오류:", error);
+      alert("사용자 삭제 중 오류가 발생했습니다.");
     }
   };
 
@@ -142,7 +168,7 @@ export default function AdminUsersPage() {
         setSelectedUser(data.user || data);
       }
     } catch (error) {
-      console.error("사용자 상세 조회 오류:", error);
+      logger.error("사용자 상세 조회 오류:", error);
     }
   };
 
@@ -166,7 +192,7 @@ export default function AdminUsersPage() {
         alert(error.error || "업데이트에 실패했습니다.");
       }
     } catch (error) {
-      console.error("사용자 업데이트 오류:", error);
+      logger.error("사용자 업데이트 오류:", error);
       alert("업데이트 중 오류가 발생했습니다.");
     } finally {
       setIsUpdating(false);
@@ -174,8 +200,20 @@ export default function AdminUsersPage() {
   };
 
   const filteredUsers = users.filter((user) => {
-    if (filters.type !== "all" && user.type.toLowerCase() !== filters.type)
-      return false;
+    // 타입 필터 처리 (CLIENT/BUSINESS, ENTERTAINER/INFLUENCER 모두 지원)
+    if (filters.type !== "all") {
+      const userType = user.type.toLowerCase();
+      if (filters.type === "client" && userType !== "client" && userType !== "business") {
+        return false;
+      }
+      if (filters.type === "entertainer" && userType !== "entertainer" && userType !== "influencer") {
+        return false;
+      }
+      if (filters.type === "admin" && userType !== "admin") {
+        return false;
+      }
+    }
+    
     if (
       filters.status !== "all" &&
       user.status.toLowerCase() !== filters.status
@@ -187,6 +225,11 @@ export default function AdminUsersPage() {
       !user.email.toLowerCase().includes(filters.search.toLowerCase())
     )
       return false;
+    if (
+      filters.nationality !== "all" &&
+      user.profile?.nationality !== filters.nationality
+    )
+      return false;
     return true;
   });
 
@@ -195,9 +238,13 @@ export default function AdminUsersPage() {
       case "ADMIN":
         return "관리자";
       case "BUSINESS":
-        return "비즈니스";
+        return "기획사";
       case "INFLUENCER":
-        return "인플루언서";
+        return "일반회원";
+      case "CLIENT":
+        return "기획사";
+      case "ENTERTAINER":
+        return "일반회원";
       default:
         return type;
     }
@@ -231,6 +278,33 @@ export default function AdminUsersPage() {
       default:
         return "bg-gray-100 text-gray-800";
     }
+  };
+
+  const getCountryName = (code: string) => {
+    const countries: Record<string, string> = {
+      KR: "🇰🇷 한국",
+      US: "🇺🇸 미국",
+      JP: "🇯🇵 일본",
+      CN: "🇨🇳 중국",
+      GB: "🇬🇧 영국",
+      FR: "🇫🇷 프랑스",
+      DE: "🇩🇪 독일",
+      VN: "🇻🇳 베트남",
+      TH: "🇹🇭 태국",
+      PH: "🇵🇭 필리핀",
+      ID: "🇮🇩 인도네시아",
+      MY: "🇲🇾 말레이시아",
+      SG: "🇸🇬 싱가포르",
+      AU: "🇦🇺 호주",
+      CA: "🇨🇦 캐나다",
+      IN: "🇮🇳 인도",
+      RU: "🇷🇺 러시아",
+      BR: "🇧🇷 브라질",
+      MX: "🇲🇽 멕시코",
+      ES: "🇪🇸 스페인",
+      IT: "🇮🇹 이탈리아",
+    };
+    return countries[code] || code;
   };
 
   if (authLoading || loading) {
@@ -289,29 +363,29 @@ export default function AdminUsersPage() {
                 </button>
                 <button
                   onClick={() => {
-                    setFilters({ ...filters, type: "business" });
+                    setFilters({ ...filters, type: "client" });
                     setPagination({ ...pagination, page: 1 });
                   }}
                   className={`px-3 py-1 text-sm rounded-md transition-colors ${
-                    filters.type === "business"
+                    filters.type === "client" || filters.type === "business"
                       ? "bg-indigo-600 text-white"
                       : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
-                  비즈니스
+                  기획사
                 </button>
                 <button
                   onClick={() => {
-                    setFilters({ ...filters, type: "influencer" });
+                    setFilters({ ...filters, type: "entertainer" });
                     setPagination({ ...pagination, page: 1 });
                   }}
                   className={`px-3 py-1 text-sm rounded-md transition-colors ${
-                    filters.type === "influencer"
+                    filters.type === "entertainer" || filters.type === "influencer"
                       ? "bg-indigo-600 text-white"
                       : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
-                  인플루언서
+                  일반회원
                 </button>
               </div>
             </div>
@@ -388,6 +462,31 @@ export default function AdminUsersPage() {
               </div>
             </div>
 
+            {/* 국가 필터 */}
+            <div className="flex items-center space-x-2">
+              <span className="text-sm font-medium text-gray-700">국가:</span>
+              <select
+                value={filters.nationality}
+                onChange={(e) => {
+                  setFilters({ ...filters, nationality: e.target.value });
+                  setPagination({ ...pagination, page: 1 });
+                }}
+                className="px-3 py-1 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="all">전체</option>
+                <option value="KR">🇰🇷 한국</option>
+                <option value="US">🇺🇸 미국</option>
+                <option value="JP">🇯🇵 일본</option>
+                <option value="CN">🇨🇳 중국</option>
+                <option value="VN">🇻🇳 베트남</option>
+                <option value="TH">🇹🇭 태국</option>
+                <option value="PH">🇵🇭 필리핀</option>
+                <option value="ID">🇮🇩 인도네시아</option>
+                <option value="MY">🇲🇾 말레이시아</option>
+                <option value="SG">🇸🇬 싱가포르</option>
+              </select>
+            </div>
+
             {/* 검색 */}
             <div className="flex-1 min-w-[300px]">
               <div className="relative">
@@ -438,6 +537,9 @@ export default function AdminUsersPage() {
                     타입
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    국가
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     전화번호
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -485,6 +587,15 @@ export default function AdminUsersPage() {
                       <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
                         {getUserTypeLabel(user.type)}
                       </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {user.profile?.nationality ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
+                          {getCountryName(user.profile.nationality)}
+                        </span>
+                      ) : (
+                        <span className="text-gray-400">-</span>
+                      )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {user.profile?.phone ||
@@ -559,6 +670,12 @@ export default function AdminUsersPage() {
                             활성화
                           </button>
                         )}
+                        <button
+                          onClick={() => handleDeleteUser(user.id)}
+                          className="px-2 py-1 text-xs bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors"
+                        >
+                          삭제
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -794,6 +911,47 @@ export default function AdminUsersPage() {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-gray-700">
+                            국가
+                          </label>
+                          <select
+                            value={selectedUser.profile?.nationality || ""}
+                            onChange={(e) =>
+                              setSelectedUser({
+                                ...selectedUser,
+                                profile: {
+                                  ...selectedUser.profile,
+                                  nationality: e.target.value,
+                                },
+                              })
+                            }
+                            className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md"
+                          >
+                            <option value="">선택하세요</option>
+                            <option value="KR">🇰🇷 한국</option>
+                            <option value="US">🇺🇸 미국</option>
+                            <option value="JP">🇯🇵 일본</option>
+                            <option value="CN">🇨🇳 중국</option>
+                            <option value="GB">🇬🇧 영국</option>
+                            <option value="FR">🇫🇷 프랑스</option>
+                            <option value="DE">🇩🇪 독일</option>
+                            <option value="VN">🇻🇳 베트남</option>
+                            <option value="TH">🇹🇭 태국</option>
+                            <option value="PH">🇵🇭 필리핀</option>
+                            <option value="ID">🇮🇩 인도네시아</option>
+                            <option value="MY">🇲🇾 말레이시아</option>
+                            <option value="SG">🇸🇬 싱가포르</option>
+                            <option value="AU">🇦🇺 호주</option>
+                            <option value="CA">🇨🇦 캐나다</option>
+                            <option value="IN">🇮🇳 인도</option>
+                            <option value="RU">🇷🇺 러시아</option>
+                            <option value="BR">🇧🇷 브라질</option>
+                            <option value="MX">🇲🇽 멕시코</option>
+                            <option value="ES">🇪🇸 스페인</option>
+                            <option value="IT">🇮🇹 이탈리아</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700">
                             사용자 타입
                           </label>
                           <select
@@ -966,6 +1124,7 @@ export default function AdminUsersPage() {
                         name: selectedUser?.name,
                         status: selectedUser?.status,
                         type: selectedUser?.type,
+                        nationality: selectedUser?.profile?.nationality,
                       })
                     }
                     disabled={isUpdating}

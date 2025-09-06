@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import jwt from "jsonwebtoken";
 import { getJWTSecret } from "@/lib/auth/constants";
 
+import { logger } from '../logger/production-logger';
 export async function getSession() {
   try {
     const cookieStore = cookies();
@@ -11,22 +12,22 @@ export async function getSession() {
       cookieStore.get("accessToken")?.value;
 
     if (!token) {
-      console.log("No token found in cookies");
+      logger.info("No token found in cookies");
       return null;
     }
 
     // JWT 토큰 검증
     const jwtSecret = getJWTSecret();
-    const decoded = jwt.verify(token, jwtSecret) as any;
+    const decoded = jwt.verify(token, jwtSecret) as unknown;
 
-    console.log("Decoded token:", decoded);
+    logger.info("Decoded token:", decoded);
 
     // userId 또는 id 필드 확인 (로그인 API에서 둘 다 설정함)
     const userId = decoded.userId || decoded.id;
     const userType = decoded.type;
 
     if (!userId || !userType) {
-      console.log("Invalid token structure:", { userId, userType });
+      logger.info("Invalid token structure:", { userId, userType });
       return null;
     }
 
@@ -39,7 +40,7 @@ export async function getSession() {
       },
     };
   } catch (error) {
-    console.error("Session verification error:", error);
+    logger.error("Session verification error:", error);
     return null;
   }
 }

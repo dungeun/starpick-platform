@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -13,7 +14,7 @@ export async function GET(request: NextRequest) {
     const type = searchParams.get("type");
     const offset = (page - 1) * limit;
 
-    console.log("Simple API called with:", {
+    logger.info("Simple API called with:", {
       status,
       page,
       limit,
@@ -44,7 +45,7 @@ export async function GET(request: NextRequest) {
     }
 
     // 정렬 옵션
-    let orderBy: any = [{ createdAt: "desc" }];
+    let orderBy: unknown = [{ createdAt: "desc" }];
 
     // 타입별 정렬
     if (type === "trending") {
@@ -97,7 +98,7 @@ export async function GET(request: NextRequest) {
       prisma.campaign.count({ where }),
     ]);
 
-    console.log("Found campaigns count:", campaigns?.length);
+    logger.info("Found campaigns count:", campaigns?.length);
 
     // business 정보를 별도로 조회
     const businessIds = campaigns.map((c) => c.businessId);
@@ -142,7 +143,7 @@ export async function GET(request: NextRequest) {
     });
 
     // 캠페인 데이터 포맷팅
-    const formattedCampaigns = campaigns.map((campaign: any, index) => {
+    const formattedCampaigns = campaigns.map((campaign: unknown, index) => {
       const business = businesses.find((b) => b.id === campaign.businessId);
 
       // 마감일까지 남은 일수 계산
@@ -153,7 +154,7 @@ export async function GET(request: NextRequest) {
 
       // 카테고리 정보 가져오기
       const primaryCategory = campaign.categories?.find(
-        (c: any) => c.isPrimary,
+        (c: unknown) => c.isPrimary,
       )?.category;
       const categorySlug =
         primaryCategory?.slug ||
@@ -210,7 +211,7 @@ export async function GET(request: NextRequest) {
       categoryStats,
     });
   } catch (error) {
-    console.error("Simple API error:", error);
+    logger.error("Simple API error:", error);
     return NextResponse.json(
       {
         error: {

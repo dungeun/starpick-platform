@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { logger } from '../logger/production-logger';
 import {
   UISection,
   UISectionContent,
@@ -58,7 +59,7 @@ export async function getCachedSections(): Promise<UISection[]> {
     const dbSections = (await Promise.race([
       dbPromise,
       timeoutPromise,
-    ])) as any[];
+    ])) as unknown[];
 
     // 타입 안전한 변환
     const sections: UISection[] = dbSections.map((section) => {
@@ -106,7 +107,7 @@ export async function getCachedSections(): Promise<UISection[]> {
 
     return sections;
   } catch (error) {
-    console.error("Failed to load sections:", error);
+    logger.error("Failed to load sections:", error);
 
     // DB 실패 시 빈 배열 반환 (기본값)
     const fallbackSections: UISection[] = [];

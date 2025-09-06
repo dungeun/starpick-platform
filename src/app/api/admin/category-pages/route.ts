@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // Dynamic route configuration
 // GET /api/admin/category-pages - 모든 카테고리 페이지 조회
 export async function GET() {
@@ -22,7 +23,7 @@ export async function GET() {
       categoryPages,
     });
   } catch (error) {
-    console.error("Error fetching category pages:", error);
+    logger.error("Error fetching category pages:", error);
     return NextResponse.json(
       { success: false, error: "Failed to fetch category pages" },
       { status: 500 },
@@ -94,7 +95,7 @@ export async function POST(request: NextRequest) {
       categoryPage,
     });
   } catch (error) {
-    console.error("Error creating category page:", error);
+    logger.error("Error creating category page:", error);
     return NextResponse.json(
       { success: false, error: "Failed to create category page" },
       { status: 500 },

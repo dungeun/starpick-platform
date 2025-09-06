@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -108,7 +109,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ applications: formattedApplications });
   } catch (error) {
-    console.error("지원 목록 조회 오류:", error);
+    logger.error("지원 목록 조회 오류:", error);
     return NextResponse.json(
       { error: "지원 목록을 불러오는데 실패했습니다." },
       { status: 500 },
@@ -209,7 +210,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("캠페인 지원 오류:", error);
+    logger.error("캠페인 지원 오류:", error);
     return NextResponse.json(
       { error: "캠페인 지원에 실패했습니다." },
       { status: 500 },

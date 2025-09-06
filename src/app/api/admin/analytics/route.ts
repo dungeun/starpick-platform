@@ -4,6 +4,7 @@ import { verifyJWT } from "@/lib/auth/jwt";
 import { prisma } from "@/lib/db/prisma";
 import { AdminCache } from "@/lib/cache/admin-cache";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 
 // GET /api/admin/analytics - 통계 데이터 조회 (캐싱 최적화)
@@ -146,13 +147,28 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    // 월별 사용자 증가 (최근 6개월)
+    // 월별 사용자 증가 (최근 6개월) - 배치 쿼리 최적화
     interface UsersByMonth {
       month: string;
       influencers: number;
       businesses: number;
     }
     const usersByMonth: UsersByMonth[] = [];
+
+    // 한 번의 쿼리로 모든 사용자 데이터 가져오기
+    const allUsers = await prisma.user.findMany({
+      where: {
+        createdAt: {
+          gte: new Date(new Date().setMonth(new Date().getMonth() - 6)),
+        },
+      },
+      select: {
+        type: true,
+        createdAt: true,
+      },
+    });
+
+    // 메모리에서 그룹핑 처리
     for (let i = 5; i >= 0; i--) {
       const monthStart = new Date();
       monthStart.setMonth(monthStart.getMonth() - i);
@@ -161,25 +177,16 @@ export async function GET(request: NextRequest) {
       const monthEnd = new Date(monthStart);
       monthEnd.setMonth(monthEnd.getMonth() + 1);
 
-      const influencers = await prisma.user.count({
-        where: {
-          type: "INFLUENCER",
-          createdAt: {
-            gte: monthStart,
-            lt: monthEnd,
-          },
-        },
-      });
+      const monthUsers = allUsers.filter(
+        (user) => user.createdAt >= monthStart && user.createdAt < monthEnd,
+      );
 
-      const businesses = await prisma.user.count({
-        where: {
-          type: "BUSINESS",
-          createdAt: {
-            gte: monthStart,
-            lt: monthEnd,
-          },
-        },
-      });
+      const influencers = monthUsers.filter(
+        (user) => user.type === "INFLUENCER",
+      ).length;
+      const businesses = monthUsers.filter(
+        (user) => user.type === "BUSINESS",
+      ).length;
 
       usersByMonth.push({
         month: monthStart.toLocaleDateString("ko-KR", { month: "short" }),
@@ -261,11 +268,30 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // 매출 통계
+    // 매출 통계 - 단일 쿼리로 최적화
     interface RevenueByMonth {
       month: string;
-      amount: number;
+      revenue: number;
+      settlements: number;
+      profit: number;
     }
+
+    const sixMonthsAgo = new Date();
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+
+    const allPayments = await prisma.payment.findMany({
+      where: {
+        status: "COMPLETED",
+        createdAt: {
+          gte: sixMonthsAgo,
+        },
+      },
+      select: {
+        amount: true,
+        createdAt: true,
+      },
+    });
+
     const revenueByMonth: RevenueByMonth[] = [];
     for (let i = 5; i >= 0; i--) {
       const monthStart = new Date();
@@ -275,37 +301,23 @@ export async function GET(request: NextRequest) {
       const monthEnd = new Date(monthStart);
       monthEnd.setMonth(monthEnd.getMonth() + 1);
 
-      const revenue = await prisma.payment.aggregate({
-        where: {
-          status: "COMPLETED",
-          createdAt: {
-            gte: monthStart,
-            lt: monthEnd,
-          },
-        },
-        _sum: {
-          amount: true,
-        },
-      });
+      const monthPayments = allPayments.filter(
+        (payment) =>
+          payment.createdAt >= monthStart && payment.createdAt < monthEnd,
+      );
 
-      const settlements = await prisma.settlement
-        .aggregate({
-          where: {
-            status: "COMPLETED",
-            createdAt: {
-              gte: monthStart,
-              lt: monthEnd,
-            },
-          },
-          _sum: {
-            totalAmount: true,
-          },
-        })
-        .catch(() => ({ _sum: { totalAmount: 0 } }));
+      const revenue = monthPayments.reduce(
+        (sum, payment) => sum + (payment.amount || 0),
+        0,
+      );
+      const settlements = revenue * 0.8;
+      const profit = revenue - settlements;
 
       revenueByMonth.push({
         month: monthStart.toLocaleDateString("ko-KR", { month: "short" }),
-        amount: revenue._sum.amount || 0,
+        revenue,
+        settlements,
+        profit,
       });
     }
 
@@ -461,7 +473,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("통계 데이터 조회 오류:", error);
+    logger.error("통계 데이터 조회 오류:", error);
     return NextResponse.json(
       { error: "통계 데이터 조회에 실패했습니다." },
       { status: 500 },

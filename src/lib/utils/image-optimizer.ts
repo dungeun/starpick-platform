@@ -1,3 +1,5 @@
+import { logger } from '../logger/production-logger';
+
 /**
  * 이미지 최적화 유틸리티
  * 기존 이미지를 WebP로 변환하거나 최적화된 버전을 제공
@@ -52,10 +54,10 @@ export function getOptimizedImageUrl(
  * @param images 이미지 데이터 (문자열, 배열, JSON 등)
  * @returns 정규화된 이미지 URL 배열
  */
-export function normalizeImageArray(images: any): string[] {
+export function normalizeImageArray(images: unknown): string[] {
   if (!images) return [];
 
-  let imageArray: any[] = [];
+  let imageArray: unknown[] = [];
 
   try {
     // 문자열인 경우 JSON 파싱 시도
@@ -73,20 +75,20 @@ export function normalizeImageArray(images: any): string[] {
       imageArray = [images];
     }
   } catch (error) {
-    console.error("Error normalizing image array:", error);
+    logger.error("Error normalizing image array:", error);
     return [];
   }
 
   // URL 추출 및 필터링
   return imageArray
-    .map((img: any) => {
+    .map((img: unknown) => {
       if (typeof img === "string") return img;
       if (img && typeof img === "object") {
         return img.url || img.imageUrl || img.src;
       }
       return null;
     })
-    .filter((url: any): url is string => {
+    .filter((url: unknown): url is string => {
       return (
         url &&
         typeof url === "string" &&
@@ -103,15 +105,15 @@ export function normalizeImageArray(images: any): string[] {
  * @param type 필터링할 타입
  * @returns 특정 타입의 이미지만 반환
  */
-export function filterImagesByType(images: any[], type: string): string[] {
+export function filterImagesByType(images: unknown[], type: string): string[] {
   return images
-    .filter((img: any) => {
+    .filter((img: unknown) => {
       if (typeof img === "object" && img.type === type) {
         return true;
       }
       return false;
     })
-    .map((img: any) => img.url || img.imageUrl || img.src)
+    .map((img: unknown) => img.url || img.imageUrl || img.src)
     .filter((url: string) => url && url.trim() !== "");
 }
 

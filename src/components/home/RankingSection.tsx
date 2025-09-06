@@ -4,10 +4,16 @@ import Link from "next/link";
 import Image from "next/image";
 import { Trophy, Medal, Award, Users, Calendar, Star, Zap } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import {
+  UnifiedCampaign,
+  CampaignDataMapper,
+  RawCampaignFromDB,
+} from "@/types/campaign-unified";
+import { useCampaigns } from "@/hooks/queries/useCampaigns";
 
-// JSON 파일에서 오는 정적 랭킹 데이터
-interface StaticRankingCampaign {
+// JSON 파일에서 오는 정적 랭킹 데이터 (레거시)
+interface LegacyStaticRankingCampaign {
   id: string;
   rank: number;
   title: {
@@ -21,23 +27,6 @@ interface StaticRankingCampaign {
   participants: number;
   dueDate: string;
   isHot: boolean;
-}
-
-// 데이터베이스에서 오는 실제 캠페인 데이터 (인기순)
-interface DbRankingCampaign {
-  id: string;
-  rank: number;
-  title: string;
-  brand: string;
-  applicants: number;
-  maxApplicants: number;
-  deadline: number;
-  category: string;
-  platforms: string[];
-  description: string;
-  createdAt: string;
-  budget: string;
-  imageUrl?: string;
 }
 
 interface RankingSectionProps {
@@ -57,7 +46,7 @@ interface RankingSectionProps {
       en: string;
       jp: string;
     };
-    campaigns: StaticRankingCampaign[]; // 정적 데이터 (폴백용)
+    campaigns: LegacyStaticRankingCampaign[]; // 정적 데이터 (폴백용)
   };
 }
 
@@ -66,55 +55,41 @@ export default function RankingSection({ data }: RankingSectionProps) {
   // Map 'ja' to 'jp' for data indexing
   const dataLanguage =
     language === "ja" ? "jp" : (language as "ko" | "en" | "jp");
-  const [dbCampaigns, setDbCampaigns] = useState<DbRankingCampaign[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
-  // 실시간 인기 캠페인 데이터 가져오기
-  const fetchPopularCampaigns = async () => {
-    try {
-      const response = await fetch(
-        "/api/home/campaigns?filter=popular&limit=10",
-      );
+  // React Query로 인기 캠페인 데이터 가져오기
+  const {
+    data: campaignResponse,
+    isLoading,
+    error,
+    refetch,
+  } = useCampaigns({
+    status: "ACTIVE",
+    sortBy: "likes", // 좋아요 순으로 정렬
+    limit: 5,
+  });
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
+  // 캠페인 데이터 변환
+  const campaigns =
+    campaignResponse?.data?.campaigns?.map((campaign: unknown) =>
+      CampaignDataMapper.fromApiResponse(campaign),
+    ) || [];
 
-      const result = await response.json();
+  // 랭킹 정보 추가
+  const rankedCampaigns = campaigns.map((campaign, index) => ({
+    ...campaign,
+    rank: index + 1,
+  }));
 
-      if (result.success && result.campaigns) {
-        setDbCampaigns(result.campaigns);
-        setLastUpdated(new Date());
-      } else {
-        console.warn("No popular campaigns found in response:", result);
-        setDbCampaigns([]);
-      }
-    } catch (err) {
-      console.error("Failed to fetch popular campaigns:", err);
-      setError(err instanceof Error ? err.message : "Unknown error occurred");
-      setDbCampaigns([]);
-    }
-  };
-
-  // 초기 로드 및 30초마다 실시간 업데이트
+  // 30초마다 실시간 업데이트
   useEffect(() => {
-    const loadData = async () => {
-      setLoading(true);
-      await fetchPopularCampaigns();
-      setLoading(false);
-    };
-
-    loadData();
-
-    // 30초마다 실시간 업데이트
     const interval = setInterval(() => {
-      fetchPopularCampaigns();
+      refetch();
+      setLastUpdated(new Date());
     }, 30000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [refetch]);
 
   const getRankIcon = (rank: number) => {
     return <span className="text-lg font-bold text-gray-700">{rank}</span>;
@@ -208,7 +183,7 @@ export default function RankingSection({ data }: RankingSectionProps) {
         </div>
 
         {/* 로딩 상태 */}
-        {loading && (
+        {isLoading && (
           <div className="text-center py-8">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
             <p className="mt-2 text-gray-600">인기 캠페인을 불러오는 중...</p>
@@ -216,7 +191,7 @@ export default function RankingSection({ data }: RankingSectionProps) {
         )}
 
         {/* 에러 상태 */}
-        {error && !loading && (
+        {error && !isLoading && (
           <div className="text-center py-8">
             <p className="text-red-600 mb-2">
               인기 캠페인을 불러오는데 실패했습니다
@@ -226,11 +201,11 @@ export default function RankingSection({ data }: RankingSectionProps) {
         )}
 
         {/* 랭킹 리스트 */}
-        {!loading && !error && (
+        {!isLoading && !error && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-6xl mx-auto">
-            {/* 데이터베이스 캠페인이 있으면 우선 표시 */}
-            {dbCampaigns.length > 0
-              ? dbCampaigns.map((campaign, index) => (
+            {/* 통합된 캠페인 데이터 표시 */}
+            {rankedCampaigns.length > 0
+              ? rankedCampaigns.map((campaign, index) => (
                   <Link
                     key={campaign.id}
                     href={`/campaigns/${campaign.id}`}
@@ -241,9 +216,9 @@ export default function RankingSection({ data }: RankingSectionProps) {
                         {/* 랭킹 번호와 아이콘 */}
                         <div className="flex-shrink-0 mr-6">
                           <div
-                            className={`w-16 h-16 rounded-full flex items-center justify-center ${getRankBadgeColor(campaign.rank)}`}
+                            className={`w-16 h-16 rounded-full flex items-center justify-center ${getRankBadgeColor(campaign.rank || index + 1)}`}
                           >
-                            {getRankIcon(campaign.rank)}
+                            {getRankIcon(campaign.rank || index + 1)}
                           </div>
                         </div>
 
@@ -265,13 +240,14 @@ export default function RankingSection({ data }: RankingSectionProps) {
                                 <Trophy className="w-8 h-8 opacity-50" />
                               </div>
                             )}
-                            {campaign.deadline <= 7 && (
-                              <div className="absolute top-1 right-1">
-                                <span className="px-1 py-0.5 bg-red-500 text-white text-xs font-semibold rounded">
-                                  🔥
-                                </span>
-                              </div>
-                            )}
+                            {campaign.daysLeft <= 7 &&
+                              campaign.daysLeft > 0 && (
+                                <div className="absolute top-1 right-1">
+                                  <span className="px-1 py-0.5 bg-red-500 text-white text-xs font-semibold rounded">
+                                    🔥
+                                  </span>
+                                </div>
+                              )}
                           </div>
                         </div>
 
@@ -304,7 +280,7 @@ export default function RankingSection({ data }: RankingSectionProps) {
                                 <div className="flex items-center gap-1">
                                   <Calendar className="w-4 h-4" />
                                   <span>
-                                    {formatDeadline(campaign.deadline)}
+                                    {formatDeadline(campaign.daysLeft)}
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-1">
@@ -319,7 +295,7 @@ export default function RankingSection({ data }: RankingSectionProps) {
                             <div className="flex-shrink-0 ml-4">
                               <div className="text-right">
                                 <div className="text-2xl font-bold text-blue-600">
-                                  #{campaign.rank}
+                                  #{campaign.rank || index + 1}
                                 </div>
                                 <div className="text-xs text-gray-500 mt-1">
                                   {language === "ko"
@@ -443,9 +419,9 @@ export default function RankingSection({ data }: RankingSectionProps) {
         )}
 
         {/* 캠페인이 없을 때 */}
-        {!loading &&
+        {!isLoading &&
           !error &&
-          dbCampaigns.length === 0 &&
+          rankedCampaigns.length === 0 &&
           data.campaigns.length === 0 && (
             <div className="text-center py-12">
               <div className="mx-auto mb-4 w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
@@ -461,9 +437,9 @@ export default function RankingSection({ data }: RankingSectionProps) {
           )}
 
         {/* 더보기 버튼 */}
-        {!loading &&
+        {!isLoading &&
           !error &&
-          (dbCampaigns.length > 0 || data.campaigns.length > 0) && (
+          (rankedCampaigns.length > 0 || data.campaigns.length > 0) && (
             <div className="text-center mt-12">
               <Link
                 href="/campaigns?sort=popular"

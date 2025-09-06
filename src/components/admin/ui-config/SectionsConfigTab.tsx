@@ -1,80 +1,77 @@
 "use client";
 
+import { useState, useEffect } from "react";
+import { Eye, EyeOff, Settings } from "lucide-react";
+
 interface Section {
   id: string;
   name: string;
   description: string;
-  status: "active" | "inactive" | "fixed";
+  visible: boolean;
+  order: number;
+  type: string;
   editUrl: string;
 }
 
-const sections: Section[] = [
-  {
-    id: "main",
+// 하드코딩된 섹션 정보 (나중에 데이터베이스와 연동 가능)
+const sectionInfo: Record<string, { name: string; description: string; editUrl: string }> = {
+  main: {
     name: "🏠 메인 페이지 섹션",
     description: "메인 페이지 전체 섹션 구성 및 순서 관리",
-    status: "active",
     editUrl: "/admin/ui-config/sections/main",
   },
-  {
-    id: "hero",
+  hero: {
     name: "히어로 배너",
     description: "메인 배너 슬라이드 (2단 구성)",
-    status: "active",
     editUrl: "/admin/ui-config/sections/hero",
   },
-  {
-    id: "category",
+  category: {
     name: "카테고리 메뉴",
     description: "카테고리별 아이콘 그리드 (DB 연동)",
-    status: "active",
     editUrl: "/admin/ui-config/sections/category",
   },
-  {
-    id: "quicklinks",
+  quicklinks: {
     name: "바로가기 링크",
     description: "빠른 접근 링크 3개",
-    status: "active",
     editUrl: "/admin/ui-config/sections/quicklinks",
   },
-  {
-    id: "promo",
+  promo: {
     name: "프로모션 배너",
     description: "이벤트 및 공지 배너",
-    status: "active",
     editUrl: "/admin/ui-config/sections/promo",
   },
-  {
-    id: "ranking",
+  ranking: {
     name: "실시간 랭킹",
     description: "인기/마감임박 캠페인 TOP 4",
-    status: "active",
     editUrl: "/admin/ui-config/sections/ranking",
   },
-  {
-    id: "recommended",
+  recommended: {
     name: "추천 캠페인",
     description: "큐레이션된 캠페인 목록",
-    status: "active",
     editUrl: "/admin/ui-config/sections/recommended",
   },
-  {
-    id: "active-campaigns",
+  "active-campaigns": {
     name: "진행 중인 캠페인",
     description: "지금 참여할 수 있는 캠페인 목록",
-    status: "active",
     editUrl: "/admin/ui-config/sections/active-campaigns",
   },
-  {
-    id: "cta",
+  cta: {
     name: "하단 CTA",
     description: "회원가입 유도 영역",
-    status: "fixed",
     editUrl: "/admin/ui-config/sections/cta",
   },
-];
+};
 
 export function SectionsConfigTab() {
+  const sections = Object.entries(sectionInfo).map(([id, info], index) => ({
+    id,
+    name: info.name,
+    description: info.description,
+    editUrl: info.editUrl,
+    status: id === "main" ? "fixed" : "active",
+    order: index
+  }));
+
   return (
     <div className="space-y-6">
       {/* 섹션 목록 */}

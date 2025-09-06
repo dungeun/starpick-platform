@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/lib/auth/middleware";
 
+import { logger } from '../../../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -34,7 +35,7 @@ export async function GET(
       { status: 501 },
     );
   } catch (error) {
-    console.error("Failed to get posts:", error);
+    logger.error("Failed to get posts:", error);
     return NextResponse.json(
       { success: false, error: "게시물 목록 조회 중 오류가 발생했습니다" },
       { status: 500 },

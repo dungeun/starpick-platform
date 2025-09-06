@@ -3,9 +3,11 @@
 import { useState, useEffect, useCallback, memo } from "react";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import CampaignCard from "@/components/CampaignCard";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
+import { UnifiedCampaign, CampaignDataMapper } from "@/types/campaign-unified";
 
-interface Campaign {
+// 레거시 API 응답 타입 (후방 호환성)
+interface LegacyCampaignFromAPI {
   id: string;
   title: string;
   budget: number;
@@ -32,7 +34,7 @@ interface Campaign {
 }
 
 interface OptimizedCampaignListProps {
-  initialCampaigns?: Campaign[];
+  initialCampaigns?: UnifiedCampaign[];
   category?: string;
   sort?: string;
   search?: string;
@@ -50,7 +52,9 @@ function OptimizedCampaignList({
   search,
   t,
 }: OptimizedCampaignListProps) {
-  const [campaigns, setCampaigns] = useState<Campaign[]>(initialCampaigns);
+  const [campaigns, setCampaigns] = useState<UnifiedCampaign[]>(
+    initialCampaigns || [],
+  );
   const [cursor, setCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -85,12 +89,20 @@ function OptimizedCampaignList({
       const data = await response.json();
 
       if (search) {
-        // 검색 결과 처리
-        setCampaigns((prev) => (cursor ? [...prev, ...data] : data));
+        // 검색 결과 처리 - API 응답을 UnifiedCampaign으로 변환
+        const unifiedData = data.map((item: LegacyCampaignFromAPI) =>
+          CampaignDataMapper.fromApiResponse(item),
+        );
+        setCampaigns((prev) =>
+          cursor ? [...prev, ...unifiedData] : unifiedData,
+        );
         setHasMore(data.length === 20);
       } else {
-        // 커서 기반 페이징 처리
-        setCampaigns((prev) => [...prev, ...data.items]);
+        // 커서 기반 페이징 처리 - API 응답을 UnifiedCampaign으로 변환
+        const unifiedItems = data.items.map((item: LegacyCampaignFromAPI) =>
+          CampaignDataMapper.fromApiResponse(item),
+        );
+        setCampaigns((prev) => [...prev, ...unifiedItems]);
         setCursor(data.nextCursor);
         setHasMore(data.hasMore);
       }

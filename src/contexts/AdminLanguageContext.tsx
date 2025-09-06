@@ -1,5 +1,6 @@
 "use client";
 
+import { logger } from '../lib/logger/production-logger';
 import React, {
   createContext,
   useContext,
@@ -62,7 +63,7 @@ export function AdminLanguageProvider({
         setLanguagePacks(packMap);
       }
     } catch (error) {
-      console.error("Failed to load language packs:", error);
+      logger.error("Failed to load language packs:", error);
     } finally {
       setIsLoading(false);
     }

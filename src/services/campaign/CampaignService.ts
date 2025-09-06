@@ -1,12 +1,12 @@
+import { logger } from '../../lib/logger/production-logger';
 /**
  * Campaign Service with Event-Driven Pattern
  * 이벤트 기반 캠페인 서비스 구현
  */
 
-import { prisma } from "@/lib/prisma";
+import { database } from "@/lib/db/index-new";
 import { eventBus, EventTypes } from "@/lib/events/EventBus";
-import { Campaign, CampaignStatus } from "@prisma/client";
-
+import { Campaign, CampaignStatus } from "@/types/database.types";
 export interface CreateCampaignDTO {
   title: string;
   description: string;
@@ -15,7 +15,7 @@ export interface CreateCampaignDTO {
   startDate: Date;
   endDate: Date;
   userId: string;
-  requirements?: any;
+  requirements?: unknown;
 }
 
 export interface UpdateCampaignDTO {
@@ -24,7 +24,7 @@ export interface UpdateCampaignDTO {
   budget?: number;
   startDate?: Date;
   endDate?: Date;
-  requirements?: any;
+  requirements?: unknown;
 }
 
 export class CampaignService {
@@ -45,10 +45,10 @@ export class CampaignService {
   private setupEventHandlers() {
     // 캠페인 활성화 시 처리
     eventBus.subscribe(EventTypes.CAMPAIGN_ACTIVATED, async (event) => {
-      console.log(
-        "[CampaignService] Handling campaign activation:",
-        event.payload,
-      );
+      logger.info('Campaign activation event received', {
+        action: 'campaign_activation',
+        metadata: { campaignId: event.payload.campaignId }
+      });
 
       // 병렬 처리
       await Promise.all([
@@ -61,10 +61,10 @@ export class CampaignService {
 
     // 캠페인 완료 시 처리
     eventBus.subscribe(EventTypes.CAMPAIGN_COMPLETED, async (event) => {
-      console.log(
-        "[CampaignService] Handling campaign completion:",
-        event.payload,
-      );
+      logger.info('Campaign completion event received', {
+        action: 'campaign_completion',
+        metadata: { campaignId: event.payload.campaignId }
+      });
 
       await Promise.all([
         this.generateReport(event.payload.campaignId),
@@ -77,19 +77,16 @@ export class CampaignService {
   // 캠페인 생성 (Command)
   async createCampaign(data: CreateCampaignDTO): Promise<Campaign> {
     // 트랜잭션으로 캠페인 생성
-    const campaign = await prisma.$transaction(async (tx) => {
-      const newCampaign = await tx.campaign.create({
-        data: {
-          title: data.title,
-          description: data.description,
-          type: data.type,
-          budget: data.budget,
-          startDate: data.startDate,
-          endDate: data.endDate,
-          status: CampaignStatus.DRAFT,
-          userId: data.userId,
-          requirements: data.requirements,
-        },
+    const campaign = await database.$transaction(async (tx) => {
+      const newCampaign = await tx.create('campaigns', {
+        title: data.title,
+        description: data.description,
+        budget: data.budget,
+        startDate: data.startDate,
+        endDate: data.endDate,
+        status: CampaignStatus.DRAFT,
+        businessId: data.userId, // businessId로 수정
+        requirements: data.requirements,
       });
 
       return newCampaign;
@@ -119,13 +116,13 @@ export class CampaignService {
     data: UpdateCampaignDTO,
     userId: string,
   ): Promise<Campaign> {
-    const oldCampaign = await prisma.campaign.findUnique({ where: { id } });
+    const oldCampaign = await database.campaign.findUnique({ where: { id } });
 
     if (!oldCampaign) {
       throw new Error("Campaign not found");
     }
 
-    const updatedCampaign = await prisma.campaign.update({
+    const updatedCampaign = await database.campaign.update({
       where: { id },
       data: {
         ...data,
@@ -155,91 +152,124 @@ export class CampaignService {
 
   // 캠페인 활성화 (Command)
   async activateCampaign(id: string, userId: string): Promise<void> {
-    const campaign = await prisma.campaign.findUnique({ where: { id } });
+    const timer = logger.measure('campaign_activation', { userId, metadata: { campaignId: id } });
+    
+    try {
+      const campaign = await database.campaign.findUnique({ where: { id } });
 
-    if (!campaign) {
-      throw new Error("Campaign not found");
-    }
+      if (!campaign) {
+        throw new Error("Campaign not found");
+      }
 
-    if (campaign.status !== CampaignStatus.PENDING_REVIEW) {
-      throw new Error("Campaign must be in PENDING_REVIEW status to activate");
-    }
+      if (campaign.status !== CampaignStatus.PENDING_REVIEW) {
+        throw new Error("Campaign must be in PENDING_REVIEW status to activate");
+      }
 
-    // 상태 업데이트
-    await prisma.campaign.update({
-      where: { id },
-      data: {
-        status: CampaignStatus.ACTIVE,
-        activatedAt: new Date(),
-      },
-    });
+      // 상태 업데이트
+      await database.campaign.update({
+        where: { id },
+        data: {
+          status: CampaignStatus.ACTIVE,
+          updatedAt: new Date(),
+        },
+      });
 
-    // 이벤트 발행 (여러 시스템이 반응할 수 있음)
-    await eventBus.publish(
-      EventTypes.CAMPAIGN_ACTIVATED,
-      {
-        campaignId: id,
-        userId: campaign.userId,
-        title: campaign.title,
-        budget: campaign.budget,
-        startDate: campaign.startDate,
-        endDate: campaign.endDate,
-      },
-      {
+      // 이벤트 발행 (여러 시스템이 반응할 수 있음)
+      await eventBus.publish(
+        EventTypes.CAMPAIGN_ACTIVATED,
+        {
+          campaignId: id,
+          userId: campaign.userId,
+          title: campaign.title,
+          budget: campaign.budget,
+          startDate: campaign.startDate,
+          endDate: campaign.endDate,
+        },
+        {
+          userId,
+        },
+      );
+      
+      timer.end();
+      logger.info('Campaign activated successfully', {
         userId,
-      },
-    );
+        metadata: { campaignId: id }
+      });
+    } catch (error) {
+      timer.end();
+      logger.error('Campaign activation failed', error as Error, {
+        userId,
+        metadata: { campaignId: id },
+        action: 'activate_campaign'
+      });
+      throw error;
+    }
   }
 
   // 캠페인 완료 (Command)
   async completeCampaign(id: string, userId: string): Promise<void> {
-    const campaign = await prisma.campaign.findUnique({
-      where: { id },
-      include: {
-        applications: true,
-      },
-    });
+    const timer = logger.measure('campaign_completion', { userId, metadata: { campaignId: id } });
+    
+    try {
+      const campaign = await database.campaign.findUnique({
+        where: { id }
+      });
 
-    if (!campaign) {
-      throw new Error("Campaign not found");
-    }
+      if (!campaign) {
+        throw new Error("Campaign not found");
+      }
 
-    // 트랜잭션으로 완료 처리
-    await prisma.$transaction(async (tx) => {
-      await tx.campaign.update({
-        where: { id },
-        data: {
+      // 신청 목록 조회
+      const applications = await database.campaignApplication.findMany({
+        where: { campaignId: id }
+      });
+
+      // 트랜잭션으로 완료 처리
+      await database.$transaction(async (tx) => {
+        await tx.update('campaigns', { id }, {
           status: CampaignStatus.COMPLETED,
-          completedAt: new Date(),
-        },
+          updatedAt: new Date(),
+        });
+
+        // 관련 신청 상태 업데이트
+        for (const app of applications) {
+          if (app.status === "APPROVED") {
+            await tx.update('campaign_applications', { id: app.id }, {
+              updatedAt: new Date()
+            });
+          }
+        }
       });
 
-      // 관련 신청 상태 업데이트
-      await tx.campaignApplication.updateMany({
-        where: {
+      // 이벤트 발행
+      await eventBus.publish(
+        EventTypes.CAMPAIGN_COMPLETED,
+        {
           campaignId: id,
-          status: "APPROVED",
+          completedApplications: applications.filter(
+            (a: unknown) => a.status === "APPROVED",
+          ).length,
+          totalBudget: campaign.budget,
         },
-        data: {
-          completedAt: new Date(),
+        {
+          userId,
         },
-      });
-    });
-
-    // 이벤트 발행
-    await eventBus.publish(
-      EventTypes.CAMPAIGN_COMPLETED,
-      {
-        campaignId: id,
-        completedApplications: campaign.applications.filter(
-          (a) => a.status === "APPROVED",
-        ).length,
-        totalBudget: campaign.budget,
-      },
-      {
+      );
+      
+      timer.end();
+      logger.info('Campaign completed successfully', {
         userId,
-      },
-    );
+        metadata: { campaignId: id, completedApplications: applications.filter(a => a.status === "APPROVED").length }
+      });
+    } catch (error) {
+      timer.end();
+      logger.error('Campaign completion failed', error as Error, {
+        userId,
+        metadata: { campaignId: id },
+        action: 'complete_campaign'
+      });
+      throw new Error(`Failed to complete campaign: ${(error as Error).message}`);
+    }
   }
 
   // 캠페인 취소 (Command)
@@ -248,12 +278,11 @@ export class CampaignService {
     reason: string,
     userId: string,
   ): Promise<void> {
-    await prisma.campaign.update({
+    await database.campaign.update({
       where: { id },
       data: {
         status: CampaignStatus.CANCELLED,
-        cancelledAt: new Date(),
-        cancelReason: reason,
+        updatedAt: new Date(),
       },
     });
 
@@ -273,38 +302,33 @@ export class CampaignService {
 
   // 캠페인 조회 (Query)
   async getCampaign(id: string): Promise<Campaign | null> {
-    return prisma.campaign.findUnique({
+    return database.campaign.findUnique({
       where: { id },
-      include: {
-        user: true,
-        applications: true,
-        images: true,
-      },
+      select: [
+        'id', 'title', 'description', 'status', 'budget',
+        'startDate', 'endDate', 'businessId', 'requirements',
+        'createdAt', 'updatedAt'
+      ]
     });
   }
 
   // 캠페인 목록 조회 (Query)
-  async listCampaigns(filters: any = {}, pagination: any = {}) {
+  async listCampaigns(filters: unknown = {}, pagination: unknown = {}) {
     const { page = 1, limit = 20 } = pagination;
     const skip = (page - 1) * limit;
 
     const [campaigns, total] = await Promise.all([
-      prisma.campaign.findMany({
+      database.campaign.findMany({
         where: filters,
-        skip,
-        take: limit,
+        offset: skip,
+        limit: limit,
         orderBy: { createdAt: "desc" },
-        include: {
-          user: true,
-          _count: {
-            select: {
-              applications: true,
-              likes: true,
-            },
-          },
-        },
+        select: [
+          'id', 'title', 'description', 'status', 'budget',
+          'businessId', 'createdAt', 'updatedAt'
+        ]
       }),
-      prisma.campaign.count({ where: filters }),
+      database.campaign.count({ where: filters }),
     ]);
 
     return {
@@ -320,8 +344,8 @@ export class CampaignService {
 
   // === Private Helper Methods ===
 
-  private detectChanges(oldObj: any, newObj: any): Record<string, any> {
-    const changes: Record<string, any> = {};
+  private detectChanges(oldObj: unknown, newObj: unknown): Record<string, unknown> {
+    const changes: Record<string, unknown> = {};
 
     for (const key in newObj) {
       if (oldObj[key] !== newObj[key]) {
@@ -336,57 +360,68 @@ export class CampaignService {
   }
 
   private async notifyInfluencers(campaignId: string): Promise<void> {
-    console.log(
-      `[CampaignService] Notifying influencers about campaign ${campaignId}`,
-    );
-    // 실제 알림 로직 구현
+    logger.debug('Notifying influencers', {
+      action: 'notify_influencers',
+      metadata: { campaignId }
+    });
+    // TODO: Implement actual notification logic
   }
 
   private async updateSearchIndex(campaignId: string): Promise<void> {
-    console.log(
-      `[CampaignService] Updating search index for campaign ${campaignId}`,
-    );
-    // 검색 인덱스 업데이트 로직
+    logger.debug('Updating search index', {
+      action: 'update_search_index',
+      metadata: { campaignId }
+    });
+    // TODO: Implement search index update logic
   }
 
   private async invalidateCache(campaignId: string): Promise<void> {
-    console.log(
-      `[CampaignService] Invalidating cache for campaign ${campaignId}`,
-    );
-    // 캐시 무효화 로직
+    logger.debug('Invalidating cache', {
+      action: 'cache_invalidation',
+      metadata: { campaignId }
+    });
+    // TODO: Implement cache invalidation logic
   }
 
-  private async trackAnalytics(data: any): Promise<void> {
-    console.log(`[CampaignService] Tracking analytics:`, data);
-    // 분석 데이터 추적 로직
+  private async trackAnalytics(data: unknown): Promise<void> {
+    logger.debug('Tracking analytics', {
+      action: 'track_analytics',
+      metadata: data
+    });
+    // TODO: Implement analytics tracking logic
   }
 
   private async generateReport(campaignId: string): Promise<void> {
-    console.log(
-      `[CampaignService] Generating report for campaign ${campaignId}`,
-    );
-    // 리포트 생성 로직
+    logger.debug('Generating campaign report', {
+      action: 'generate_report',
+      metadata: { campaignId }
+    });
+    // TODO: Implement report generation logic
   }
 
   private async processSettlements(campaignId: string): Promise<void> {
-    console.log(
-      `[CampaignService] Processing settlements for campaign ${campaignId}`,
-    );
-    // 정산 처리 로직
+    logger.debug('Processing settlements', {
+      action: 'process_settlements',
+      metadata: { campaignId }
+    });
+    // TODO: Implement settlement processing logic
   }
 
   private async sendCompletionNotifications(campaignId: string): Promise<void> {
-    console.log(
-      `[CampaignService] Sending completion notifications for campaign ${campaignId}`,
-    );
-    // 완료 알림 발송 로직
+    logger.debug('Sending completion notifications', {
+      action: 'send_notifications',
+      metadata: { campaignId }
+    });
+    // TODO: Implement completion notification logic
   }
 
   // 이벤트 소싱을 통한 상태 복구
-  async rebuildFromEvents(campaignId: string): Promise<any> {
-    const events = await eventBus.getEventHistory(campaignId);
+  async rebuildFromEvents(campaignId: string): Promise<unknown> {
+    // 이벤트 히스토리를 데이터베이스에서 조회
+    const events = await eventBus.getEventHistory ? 
+      await eventBus.getEventHistory(campaignId) : [];
 
-    let state: any = {};
+    let state: unknown = {};
 
     for (const event of events) {
       switch (event.eventType) {

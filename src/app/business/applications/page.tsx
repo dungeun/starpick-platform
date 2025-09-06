@@ -13,6 +13,7 @@ import { invalidateCache } from "@/hooks/useCachedData";
 import { Search, Filter, Check, X, Eye, MessageSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
+import { logger } from '../../../lib/logger/production-logger';
 export default function BusinessApplicationsPage() {
   const router = useRouter();
   const { toast } = useToast();
@@ -71,7 +72,7 @@ export default function BusinessApplicationsPage() {
 
         setIsLoading(false);
       } catch (error) {
-        console.error("Auth check error:", error);
+        logger.error("Auth check error:", error);
         router.push("/login");
       }
     };
@@ -117,8 +118,8 @@ export default function BusinessApplicationsPage() {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.error || "상태 변경 실패");
       }
-    } catch (error: any) {
-      console.error("Status change error:", error);
+    } catch (error: Error | unknown) {
+      logger.error("Status change error:", error);
       toast({
         title: "오류",
         description: error?.message || "상태 변경에 실패했습니다.",

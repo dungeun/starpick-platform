@@ -21,7 +21,7 @@ interface SectionData {
   id: string;
   type: string;
   visible: boolean;
-  data: any;
+  data: unknown;
 }
 
 interface HomepageSectionEditorProps {
@@ -39,8 +39,8 @@ export function HomepageSectionEditor({
   const [isTranslating, setIsTranslating] = useState(false);
   const [sectionData, setSectionData] = useState<SectionData>(initialData);
   const [translationPreviews, setTranslationPreviews] = useState<{
-    en?: any;
-    jp?: any;
+    en?: unknown;
+    jp?: unknown;
   }>({});
 
   // 섹션 저장
@@ -190,13 +190,13 @@ export function HomepageSectionEditor({
 
   // 번역 데이터 병합
   const mergeTranslationData = (
-    originalData: any,
-    translatedData: any,
+    originalData: unknown,
+    translatedData: unknown,
     targetLang: "en" | "jp",
   ) => {
     const merged = JSON.parse(JSON.stringify(originalData));
 
-    const mergeObject = (original: any, translated: any): any => {
+    const mergeObject = (original: unknown, translated: unknown): unknown => {
       if (!original || !translated) return original;
 
       if (Array.isArray(original)) {
@@ -253,7 +253,7 @@ export function HomepageSectionEditor({
 
   const renderHeroEditor = () => (
     <div className="space-y-4">
-      {sectionData.data.slides?.map((slide: any, index: number) => (
+      {sectionData.data.slides?.map((slide: unknown, index: number) => (
         <Card key={index}>
           <CardHeader>
             <CardTitle className="text-sm">슬라이드 {index + 1}</CardTitle>
@@ -295,7 +295,7 @@ export function HomepageSectionEditor({
 
   const renderCategoryEditor = () => (
     <div className="space-y-4">
-      {sectionData.data.categories?.map((category: any, index: number) => (
+      {sectionData.data.categories?.map((category: unknown, index: number) => (
         <Card key={category.id || index}>
           <CardContent className="pt-4 space-y-3">
             <div className="flex items-center gap-4">
@@ -328,7 +328,7 @@ export function HomepageSectionEditor({
 
   const renderQuicklinksEditor = () => (
     <div className="space-y-4">
-      {sectionData.data.links?.map((link: any, index: number) => (
+      {sectionData.data.links?.map((link: unknown, index: number) => (
         <Card key={link.id || index}>
           <CardContent className="pt-4 space-y-3">
             <div>
@@ -372,7 +372,7 @@ export function HomepageSectionEditor({
       ...prev,
       data: {
         ...prev.data,
-        slides: prev.data.slides.map((slide: any, i: number) =>
+        slides: prev.data.slides.map((slide: unknown, i: number) =>
           i === index ? { ...slide, [field]: value } : slide,
         ),
       },
@@ -384,7 +384,7 @@ export function HomepageSectionEditor({
       ...prev,
       data: {
         ...prev.data,
-        categories: prev.data.categories.map((category: any, i: number) =>
+        categories: prev.data.categories.map((category: unknown, i: number) =>
           i === index ? { ...category, [field]: value } : category,
         ),
       },
@@ -396,7 +396,7 @@ export function HomepageSectionEditor({
       ...prev,
       data: {
         ...prev.data,
-        links: prev.data.links.map((link: any, i: number) =>
+        links: prev.data.links.map((link: unknown, i: number) =>
           i === index ? { ...link, [field]: value } : link,
         ),
       },

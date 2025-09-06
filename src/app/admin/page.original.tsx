@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useAuth } from "@/hooks/useAuth";
-import { log } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 // AdminLayout 컴포넌트를 동적으로 임포트 (코드 스플리팅)
 const AdminLayout = dynamic(() => import("@/components/admin/AdminLayout"), {

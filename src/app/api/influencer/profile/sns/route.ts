@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -76,7 +77,7 @@ export async function PATCH(request: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("SNS 업데이트 오류:", error);
+    logger.error("SNS 업데이트 오류:", error);
     return NextResponse.json(
       { error: "SNS 계정 업데이트에 실패했습니다." },
       { status: 500 },

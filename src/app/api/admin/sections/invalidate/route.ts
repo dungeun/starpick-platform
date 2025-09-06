@@ -7,7 +7,7 @@ import { invalidateSectionsCache } from "@/lib/cache/sections";
 // Dynamic route configuration
 import { invalidateLanguagePacksCache } from "@/lib/cache/language-packs";
 
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 // POST: 캐시 무효화 (관리자 전용)
 export async function POST(request: NextRequest) {
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
       message: `Cache invalidated: ${type}`,
     });
   } catch (error) {
-    logger.error("Error invalidating cache:", error as any);
+    logger.error("Error invalidating cache:", error as unknown);
     return NextResponse.json(
       { success: false, error: "Failed to invalidate cache" },
       { status: 500 },

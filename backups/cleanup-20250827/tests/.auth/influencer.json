@@ -1,0 +1,53 @@
+{
+  "cookies": [
+    {
+      "name": "auth-token",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImNtZWp2OTN0MzAwMDMxMTM0eXZnMnEwMngiLCJ1c2VySWQiOiJjbWVqdjkzdDMwMDAzMTEzNHl2ZzJxMDJ4IiwiZW1haWwiOiJpbmZsdWVuY2VyQHRlc3QuY29tIiwidHlwZSI6IklORkxVRU5DRVIiLCJuYW1lIjoiVGVzdCBJbmZsdWVuY2VyIiwiaWF0IjoxNzU2MDUyNTUzLCJleHAiOjE3NTY2NTczNTN9.vI8pMeCcX6g-1J8sSay94KxRj-8w0ZDaUXU-IUkNjHw",
+      "domain": "localhost",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "refresh-token",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImNtZWp2OTN0MzAwMDMxMTM0eXZnMnEwMngiLCJ0eXBlIjoicmVmcmVzaCIsImlhdCI6MTc1NjA1MjU1MywiZXhwIjoxNzU4NjQ0NTUzfQ.MXtCh3qBUxKvaw8TGsJ5qajBmMp_xBy1jfyAOBhLMeA",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1758644553.444,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "accessToken",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImNtZWp2OTN0MzAwMDMxMTM0eXZnMnEwMngiLCJ1c2VySWQiOiJjbWVqdjkzdDMwMDAzMTEzNHl2ZzJxMDJ4IiwiZW1haWwiOiJpbmZsdWVuY2VyQHRlc3QuY29tIiwidHlwZSI6IklORkxVRU5DRVIiLCJuYW1lIjoiVGVzdCBJbmZsdWVuY2VyIiwiaWF0IjoxNzU2MDUyNTUzLCJleHAiOjE3NTY2NTczNTN9.vI8pMeCcX6g-1J8sSay94KxRj-8w0ZDaUXU-IUkNjHw",
+      "domain": "localhost",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://localhost:3000",
+      "localStorage": [
+        {
+          "name": "accessToken",
+          "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImNtZWp2OTN0MzAwMDMxMTM0eXZnMnEwMngiLCJ1c2VySWQiOiJjbWVqdjkzdDMwMDAzMTEzNHl2ZzJxMDJ4IiwiZW1haWwiOiJpbmZsdWVuY2VyQHRlc3QuY29tIiwidHlwZSI6IklORkxVRU5DRVIiLCJuYW1lIjoiVGVzdCBJbmZsdWVuY2VyIiwiaWF0IjoxNzU2MDUyNTUzLCJleHAiOjE3NTY2NTczNTN9.vI8pMeCcX6g-1J8sSay94KxRj-8w0ZDaUXU-IUkNjHw"
+        },
+        {
+          "name": "user",
+          "value": "{\"id\":\"cmejv93t300031134yvg2q02x\",\"email\":\"influencer@test.com\",\"name\":\"Test Influencer\",\"type\":\"INFLUENCER\",\"verified\":true,\"profile\":{\"id\":\"cmejv93uz000511344e3c5ts5\",\"userId\":\"cmejv93t300031134yvg2q02x\",\"bio\":\"E2E 테스트용 인플루언서 계정입니다.\",\"profileImage\":null,\"profileImageId\":null,\"phone\":null,\"birthYear\":null,\"gender\":null,\"instagram\":\"@test_influencer\",\"instagramFollowers\":10000,\"youtube\":\"TestInfluencer\",\"youtubeSubscribers\":5000,\"tiktok\":null,\"tiktokFollowers\":null,\"facebook\":null,\"facebookFollowers\":null,\"twitter\":null,\"twitterFollowers\":null,\"averageEngagementRate\":null,\"categories\":null,\"isVerified\":false,\"verificationNotes\":null,\"verifiedAt\":null,\"createdAt\":\"2025-08-20T11:05:13.164Z\",\"updatedAt\":\"2025-08-20T11:05:13.164Z\",\"followerCount\":0,\"naverBlog\":\"test_blog\",\"address\":null,\"bankName\":null,\"bankAccountNumber\":null,\"bankAccountHolder\":null,\"naverBlogFollowers\":3000,\"snsLastUpdated\":null,\"naverBlogTodayVisitors\":100,\"birthDate\":null,\"nationality\":null,\"realName\":null,\"addressData\":null,\"profileCompleted\":false}}"
+        },
+        {
+          "name": "auth-token",
+          "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImNtZWp2OTN0MzAwMDMxMTM0eXZnMnEwMngiLCJ1c2VySWQiOiJjbWVqdjkzdDMwMDAzMTEzNHl2ZzJxMDJ4IiwiZW1haWwiOiJpbmZsdWVuY2VyQHRlc3QuY29tIiwidHlwZSI6IklORkxVRU5DRVIiLCJuYW1lIjoiVGVzdCBJbmZsdWVuY2VyIiwiaWF0IjoxNzU2MDUyNTUzLCJleHAiOjE3NTY2NTczNTN9.vI8pMeCcX6g-1J8sSay94KxRj-8w0ZDaUXU-IUkNjHw"
+        }
+      ]
+    }
+  ]
+}

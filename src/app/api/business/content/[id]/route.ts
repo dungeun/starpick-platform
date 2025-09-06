@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -139,7 +140,7 @@ export async function GET(
       content: formattedContent,
     });
   } catch (error) {
-    console.error("Business content API error:", error);
+    logger.error("Business content API error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -230,7 +231,7 @@ export async function PUT(
       content: updatedContent,
     });
   } catch (error) {
-    console.error("Content status update API error:", error);
+    logger.error("Content status update API error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

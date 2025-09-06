@@ -9,6 +9,7 @@ import { readFile, access } from "fs/promises";
 
 import { constants } from "fs";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export async function GET(
   request: NextRequest,
   { params }: { params: { path: string[] } },
@@ -18,11 +19,11 @@ export async function GET(
       ? params.path.join("/")
       : params.path;
 
-    console.log("File request:", { filePath, fullUrl: request.url });
+    logger.info("File request:", { filePath, fullUrl: request.url });
 
     // Vercel 환경에서는 파일 시스템 접근 불가
     if (process.env.VERCEL) {
-      console.log("Vercel environment: file serving not supported");
+      logger.info("Vercel environment: file serving not supported");
       return new NextResponse("File not found in deployment environment", {
         status: 404,
         headers: {
@@ -34,12 +35,12 @@ export async function GET(
     // 로컬 환경에서 파일 서빙
     const fullPath = join(process.cwd(), "public", "uploads", filePath);
 
-    console.log("Trying to serve file from:", fullPath);
+    logger.info("Trying to serve file from:", fullPath);
 
     try {
       await access(fullPath, constants.F_OK);
     } catch {
-      console.log("File not found:", fullPath);
+      logger.info("File not found:", fullPath);
       return new NextResponse("File not found", { status: 404 });
     }
 
@@ -71,14 +72,14 @@ export async function GET(
         break;
     }
 
-    return new NextResponse(fileBuffer as any, {
+    return new NextResponse(fileBuffer as unknown, {
       headers: {
         "Content-Type": contentType,
         "Cache-Control": "public, max-age=31536000", // 1년 캐시
       },
     });
   } catch (error) {
-    console.error("File serving error:", {
+    logger.error("File serving error:", {
       error: error instanceof Error ? error.message : String(error),
       path: params.path,
     });

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // Dynamic route configuration
 export const dynamic = "force-dynamic";
 export async function POST(request: NextRequest) {
@@ -38,9 +39,9 @@ export async function POST(request: NextRequest) {
 
     return response;
   } catch (error) {
-    console.error("Logout error:", error);
+    logger.error("Logout error:", error);
     return NextResponse.json(
-      { error: (error as any)?.message || "Logout failed" },
+      { error: (error as unknown)?.message || "Logout failed" },
       { status: 500 },
     );
   }

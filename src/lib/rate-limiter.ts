@@ -1,6 +1,7 @@
 import { Redis } from "ioredis";
 import { redis } from "@/lib/db/redis";
 
+import { logger } from './logger/production-logger';
 interface RateLimitOptions {
   windowMs: number; // 시간 창 (밀리초)
   max: number; // 최대 요청 수
@@ -112,7 +113,7 @@ class RateLimiter {
         };
       }
     } catch (error) {
-      console.error("Rate limiter error:", error);
+      logger.error("Rate limiter error:", error);
       // 에러 시 요청 허용 (fail open)
       return {
         success: true,

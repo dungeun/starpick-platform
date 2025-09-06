@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -143,7 +144,7 @@ export async function GET(request: NextRequest) {
     const recentEarnings = completedCampaigns.slice(0, 5).map((app) => {
       const approvedContent =
         app.contents && Array.isArray(app.contents)
-          ? app.contents.find((content: any) => content.status === "APPROVED")
+          ? app.contents.find((content: unknown) => content.status === "APPROVED")
           : null;
       return {
         id: app.id,
@@ -169,7 +170,7 @@ export async function GET(request: NextRequest) {
       recentEarnings,
     });
   } catch (error) {
-    console.error("인플루언서 통계 조회 오류:", error);
+    logger.error("인플루언서 통계 조회 오류:", error);
     return NextResponse.json(
       { error: "통계를 불러오는데 실패했습니다." },
       { status: 500 },

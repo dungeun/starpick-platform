@@ -1,3 +1,5 @@
+import { logger } from '../logger/production-logger';
+
 /**
  * 메모리 모니터링 유틸리티
  * 메모리 사용량을 효율적으로 추적하고 메모리 누수를 방지
@@ -49,12 +51,12 @@ class MemoryMonitor {
     const externalValue = parseInt(current.external);
 
     if (rssValue > this.alertThreshold || externalValue > this.alertThreshold) {
-      console.warn(`[MEMORY WARNING] High memory usage detected:`);
-      console.warn(`  RSS: ${current.rss}, External: ${current.external}`);
+      logger.warn(`[MEMORY WARNING] High memory usage detected:`);
+      logger.warn(`  RSS: ${current.rss}, External: ${current.external}`);
 
       // 가비지 컬렉션 강제 실행 (가능한 경우)
       if (global.gc) {
-        console.log("[MEMORY] Forcing garbage collection...");
+        logger.info("[MEMORY] Forcing garbage collection...");
         global.gc();
       }
     }
@@ -72,7 +74,7 @@ class MemoryMonitor {
     // 30초마다 체크
     if (this.interval) return;
 
-    console.log("[MEMORY] Starting optimized memory monitoring...");
+    logger.info("[MEMORY] Starting optimized memory monitoring...");
     this.interval = setInterval(() => {
       this.checkMemoryLeak();
     }, intervalMs);
@@ -82,7 +84,7 @@ class MemoryMonitor {
     if (this.interval) {
       clearInterval(this.interval);
       this.interval = null;
-      console.log("[MEMORY] Stopped memory monitoring");
+      logger.info("[MEMORY] Stopped memory monitoring");
     }
   }
 
@@ -96,18 +98,18 @@ class MemoryMonitor {
 
   public logCurrentUsage(): void {
     const current = this.getCurrentMemory();
-    console.log("[DEBUG] Memory Usage:", current);
+    logger.info("[DEBUG] Memory Usage:", current);
   }
 
   // 수동으로 메모리 정리 시도
   public cleanup(): void {
-    console.log("[MEMORY] Manual cleanup initiated...");
+    logger.info("[MEMORY] Manual cleanup initiated...");
 
     if (global.gc) {
       global.gc();
-      console.log("[MEMORY] Garbage collection completed");
+      logger.info("[MEMORY] Garbage collection completed");
     } else {
-      console.log("[MEMORY] Garbage collection not available");
+      logger.info("[MEMORY] Garbage collection not available");
     }
 
     // 새로운 메모리 상태 확인
@@ -122,9 +124,9 @@ export const memoryMonitor = MemoryMonitor.getInstance();
 // 개발 환경에서만 자동 시작
 if (process.env.NODE_ENV === "development") {
   // 시작 시 한 번만 실행
-  if (!(global as any).memoryMonitorStarted) {
+  if (!(global as unknown).memoryMonitorStarted) {
     memoryMonitor.start();
-    (global as any).memoryMonitorStarted = true;
+    (global as unknown).memoryMonitorStarted = true;
   }
 }
 

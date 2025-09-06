@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import AdminLayout from "@/components/admin/AdminLayout";
 import Link from "next/link";
 
+import { logger } from '../../../../lib/logger/production-logger';
 interface ContentDetail {
   id: string;
   title: string;
@@ -60,10 +61,10 @@ export default function ContentDetailPage({ params }: ContentDetailPageProps) {
         setContent(data.content);
         setFeedback(data.content.feedback || "");
       } else {
-        console.error("Content detail fetch failed:", response.status);
+        logger.error("Content detail fetch failed:", response.status);
       }
     } catch (error) {
-      console.error("Content detail fetch error:", error);
+      logger.error("Content detail fetch error:", error);
     } finally {
       setLoading(false);
     }
@@ -93,7 +94,7 @@ export default function ContentDetailPage({ params }: ContentDetailPageProps) {
         alert("상태 업데이트에 실패했습니다.");
       }
     } catch (error) {
-      console.error("Status update error:", error);
+      logger.error("Status update error:", error);
       alert("상태 업데이트 중 오류가 발생했습니다.");
     } finally {
       setUpdating(false);

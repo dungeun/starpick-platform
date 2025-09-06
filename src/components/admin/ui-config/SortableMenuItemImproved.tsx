@@ -2,20 +2,14 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { MenuItem } from "@/lib/stores/ui-config.store";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface SortableMenuItemProps {
   menu: MenuItem;
   onUpdate: (id: string, updates: Partial<MenuItem>) => void;
   onDelete: (id: string) => void;
-}
-
-interface LanguagePackData {
-  key: string;
-  ko: string;
-  en: string;
-  jp: string;
 }
 
 export function SortableMenuItemImproved({
@@ -23,9 +17,6 @@ export function SortableMenuItemImproved({
   onUpdate,
   onDelete,
 }: SortableMenuItemProps) {
-  const [languageData, setLanguageData] = useState<LanguagePackData | null>(
-    null,
-  );
   const [isEditing, setIsEditing] = useState(false);
   const [editedName, setEditedName] = useState("");
 
@@ -44,72 +35,6 @@ export function SortableMenuItemImproved({
     opacity: isDragging ? 0.5 : 1,
   };
 
-  useEffect(() => {
-    // 언어팩 데이터 가져오기
-    const fetchLanguageData = async () => {
-      const token =
-        localStorage.getItem("accessToken") ||
-        localStorage.getItem("auth-token");
-      if (!token) {
-        console.log("토큰이 없어서 언어팩 데이터를 가져올 수 없습니다.");
-        return;
-      }
-
-      try {
-        console.log(`언어팩 데이터 로드 시작: ${menu.label}`);
-        const response = await fetch(
-          `/api/admin/language-packs/${encodeURIComponent(menu.label)}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
-
-        console.log(`언어팩 API 응답: ${response.status}`);
-
-        if (response.ok) {
-          const data = await response.json();
-          console.log("언어팩 데이터:", data);
-
-          // 응답 데이터 구조에 맞게 처리
-          setLanguageData({
-            key: data.key || menu.label,
-            ko: data.ko || "",
-            en: data.en || "",
-            jp: data.jp || "",
-          });
-        } else {
-          console.error(
-            "언어팩 데이터 로드 실패:",
-            response.status,
-            response.statusText,
-          );
-          // 실패해도 기본값 설정
-          setLanguageData({
-            key: menu.label,
-            ko: menu.label.split(".").pop() || menu.label,
-            en: menu.label.split(".").pop() || menu.label,
-            jp: menu.label.split(".").pop() || menu.label,
-          });
-        }
-      } catch (error) {
-        console.error("언어팩 데이터 로드 실패:", error);
-        // 에러 발생시에도 기본값 설정
-        setLanguageData({
-          key: menu.label,
-          ko: menu.label.split(".").pop() || menu.label,
-          en: menu.label.split(".").pop() || menu.label,
-          jp: menu.label.split(".").pop() || menu.label,
-        });
-      }
-    };
-
-    if (menu.label.includes(".")) {
-      fetchLanguageData();
-    }
-  }, [menu.label]);
-
   const handleEditName = async () => {
     if (!editedName.trim()) {
       alert("메뉴 이름을 입력해주세요.");
@@ -125,117 +50,50 @@ export function SortableMenuItemImproved({
         return;
       }
 
-      console.log(`메뉴 이름 업데이트 시작: ${menu.label} → ${editedName}`);
+      logger.info(`메뉴 이름 업데이트 시작: ${menu.label} → ${editedName}`);
 
-      // 언어팩 업데이트 (자동 번역)
-      const response = await fetch(
-        `/api/admin/language-packs/${encodeURIComponent(menu.label)}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            ko: editedName,
-            autoTranslate: false, // 번역 서비스 문제로 일단 false
-          }),
+      // PostgreSQL 직접 업데이트 (언어팩 제거)
+      const response = await fetch("/api/admin/ui-menus", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-      );
+        body: JSON.stringify({
+          id: menu.id,
+          name: editedName,
+          label: editedName, // 한글 라벨 직접 업데이트
+        }),
+      });
 
-      console.log(`언어팩 업데이트 응답: ${response.status}`);
+      logger.info(`메뉴 업데이트 응답: ${response.status}`);
 
       if (!response.ok) {
         const errorData = await response.text();
-        console.error("언어팩 업데이트 실패:", response.status, errorData);
-
-        // 만약 언어팩이 없어서 실패했다면 직접 생성
-        if (response.status === 404) {
-          console.log("언어팩이 없어서 새로 생성합니다.");
-          const createResponse = await fetch(
-            "/api/admin/language-packs/simple-create",
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-              },
-              body: JSON.stringify({
-                key: menu.label,
-                ko: editedName,
-                category: "header",
-              }),
-            },
-          );
-
-          if (createResponse.ok) {
-            const createdData = await createResponse.json();
-            setLanguageData({
-              key: createdData.key || menu.label,
-              ko: createdData.ko || editedName,
-              en: createdData.en || editedName,
-              jp: createdData.jp || editedName,
-            });
-            setIsEditing(false);
-            alert("메뉴 이름이 생성되었습니다.");
-            return;
-          }
-        }
-
-        throw new Error(`언어팩 업데이트 실패: ${response.status}`);
+        logger.error("메뉴 업데이트 실패:", response.status, errorData);
+        throw new Error(`메뉴 업데이트 실패: ${response.status}`);
       }
 
       const updatedData = await response.json();
-      console.log("언어팩 업데이트 성공:", updatedData);
+      logger.info("메뉴 업데이트 성공:", updatedData);
 
-      // 응답 데이터 구조에 맞게 처리
-      setLanguageData({
-        key: updatedData.key || menu.label,
-        ko: updatedData.ko || editedName,
-        en: updatedData.en || editedName,
-        jp: updatedData.jp || editedName,
-      });
+      // UI 업데이트
+      onUpdate(menu.id, { label: editedName, name: editedName });
       setIsEditing(false);
 
       alert("메뉴 이름이 업데이트되었습니다.");
     } catch (error) {
-      console.error("메뉴 이름 업데이트 실패:", error);
+      logger.error("메뉴 이름 업데이트 실패:", error);
       alert(
         `메뉴 이름 업데이트 중 오류가 발생했습니다: ${error instanceof Error ? error.message : "알 수 없는 오류"}`,
       );
     }
   };
 
-  // 메뉴 이름 표시 로직 개선
+  // 메뉴 이름 표시 로직 단순화 - DB에서 가져온 한글 라벨 직접 사용
   const getDisplayName = () => {
-    // 1. UI 섹션의 content.name이 있으면 최우선 사용 (캠페인, 병원, 구매평)
-    if (menu.href && menu.href.startsWith("/category/")) {
-      // 카테고리 메뉴의 경우 실제 카테고리 이름 추출
-      const parts = menu.label.split(".");
-      const slug = parts[parts.length - 1]; // campaign, hospital, review
-      const nameMap: Record<string, string> = {
-        campaign: "캠페인",
-        hospital: "병원",
-        review: "구매평",
-      };
-      if (nameMap[slug]) {
-        return nameMap[slug];
-      }
-    }
-
-    // 2. 언어팩 데이터가 있으면 한국어 번역 사용
-    if (languageData?.ko) {
-      return languageData.ko;
-    }
-
-    // 3. 언어팩 키가 아닌 일반 텍스트인 경우 그대로 표시
-    if (!menu.label.includes(".")) {
-      return menu.label;
-    }
-
-    // 4. 언어팩 키인데 데이터가 없으면 키의 마지막 부분만 표시
-    const parts = menu.label.split(".");
-    return parts[parts.length - 1];
+    // PostgreSQL DB에서 가져온 label은 이미 한글이므로 그대로 사용
+    return menu.label;
   };
 
   const displayName = getDisplayName();
@@ -323,17 +181,12 @@ export function SortableMenuItemImproved({
               </button>
             </div>
           )}
-          {languageData && (
-            <div className="text-xs text-gray-500 mt-1">
-              EN: {languageData.en} | JP: {languageData.jp}
-            </div>
-          )}
         </div>
 
         {/* 언어팩 키 (내부용) */}
         <div className="col-span-3">
           <code className="text-xs bg-gray-100 px-2 py-1 rounded font-mono">
-            {menu.label}
+            {menu.id}
           </code>
         </div>
 

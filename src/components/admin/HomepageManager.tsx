@@ -22,7 +22,7 @@ interface HomepageData {
     {
       type: string;
       visible: boolean;
-      data: any;
+      data: unknown;
     }
   >;
 }
@@ -64,7 +64,7 @@ export function HomepageManager() {
   };
 
   // 섹션 순서 변경
-  const handleDragEnd = async (result: any) => {
+  const handleDragEnd = async (result: unknown) => {
     if (!result.destination || !homepageData) return;
 
     const newOrder = Array.from(homepageData.sectionOrder);
@@ -118,7 +118,7 @@ export function HomepageManager() {
   };
 
   // 섹션 업데이트 핸들러
-  const handleSectionUpdate = (sectionId: string, updatedData: any) => {
+  const handleSectionUpdate = (sectionId: string, updatedData: unknown) => {
     setHomepageData((prev) => {
       if (!prev) return null;
 

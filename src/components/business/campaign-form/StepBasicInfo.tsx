@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { ChevronRight } from "lucide-react";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface Category {
   id: string;
   name: string;
@@ -115,7 +116,7 @@ export default function StepBasicInfo({
         setCategories(organizeHierarchy(data.categories));
       }
     } catch (error) {
-      console.error("카테고리 로드 실패:", error);
+      logger.error("카테고리 로드 실패:", error);
     } finally {
       setLoading(false);
     }

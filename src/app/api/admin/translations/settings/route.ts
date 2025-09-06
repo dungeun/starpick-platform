@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import { requireAdminAuth } from "@/lib/admin-auth";
 import { googleTranslateService } from "@/lib/services/google-translate.service";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -68,7 +69,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error("API 설정 조회 오류:", {
+    logger.error("API 설정 조회 오류:", {
       message: error instanceof Error ? error.message : String(error),
       stack: error instanceof Error ? error.stack : undefined,
     });
@@ -140,11 +141,11 @@ export async function POST(request: NextRequest) {
       }
 
       try {
-        console.log("[API Settings] API 키 검증 시작...");
+        logger.info("[API Settings] API 키 검증 시작...");
         const isValid = await googleTranslateService.validateApiKey(apiKey);
 
         if (!isValid) {
-          console.log("[API Settings] API 키 검증 실패");
+          logger.info("[API Settings] API 키 검증 실패");
           return NextResponse.json(
             {
               error:
@@ -155,9 +156,9 @@ export async function POST(request: NextRequest) {
           );
         }
 
-        console.log("[API Settings] API 키 검증 성공");
+        logger.info("[API Settings] API 키 검증 성공");
       } catch (error) {
-        console.error("[API Settings] API 키 검증 오류:", error);
+        logger.error("[API Settings] API 키 검증 오류:", error);
         return NextResponse.json(
           {
             error: `API 키 검증 중 오류가 발생했습니다: ${error instanceof Error ? error.message : "알 수 없는 오류"}`,
@@ -216,7 +217,7 @@ export async function POST(request: NextRequest) {
       message: "API 설정이 성공적으로 저장되었습니다.",
     });
   } catch (error) {
-    console.error("API 설정 저장 오류:", {
+    logger.error("API 설정 저장 오류:", {
       message: error instanceof Error ? error.message : String(error),
       stack: error instanceof Error ? error.stack : undefined,
     });
@@ -255,7 +256,7 @@ export async function PUT(request: NextRequest) {
     process.env.GOOGLE_TRANSLATE_API_KEY = apiKey;
 
     try {
-      console.log("[API Test] API 키 테스트 시작...");
+      logger.info("[API Test] API 키 테스트 시작...");
 
       // 간단한 번역 테스트
       const testResult = await googleTranslateService.translateText(
@@ -264,13 +265,13 @@ export async function PUT(request: NextRequest) {
         "ko",
       );
 
-      console.log("[API Test] 번역 결과:", testResult);
+      logger.info("[API Test] 번역 결과:", testResult);
 
       // 원래 키 복원
       process.env.GOOGLE_TRANSLATE_API_KEY = originalKey;
 
       if (testResult && testResult.text) {
-        console.log("[API Test] 테스트 성공");
+        logger.info("[API Test] 테스트 성공");
         return NextResponse.json({
           success: true,
           message: "API 키가 정상적으로 작동합니다.",
@@ -281,7 +282,7 @@ export async function PUT(request: NextRequest) {
           },
         });
       } else {
-        console.log("[API Test] 번역 결과가 없음");
+        logger.info("[API Test] 번역 결과가 없음");
         return NextResponse.json(
           {
             error:
@@ -294,7 +295,7 @@ export async function PUT(request: NextRequest) {
       // 원래 키 복원
       process.env.GOOGLE_TRANSLATE_API_KEY = originalKey;
 
-      console.error("[API Test] 상세 오류 정보:", {
+      logger.error("[API Test] 상세 오류 정보:", {
         message: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : undefined,
         name: error instanceof Error ? error.name : undefined,
@@ -322,7 +323,7 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: errorMessage }, { status: 400 });
     }
   } catch (error) {
-    console.error("API 키 테스트 처리 오류:", {
+    logger.error("API 키 테스트 처리 오류:", {
       message: error instanceof Error ? error.message : String(error),
       stack: error instanceof Error ? error.stack : undefined,
     });

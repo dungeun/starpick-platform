@@ -1,5 +1,5 @@
 import { Redis } from "ioredis";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 // Redis 클라이언트 초기화
 const redis = process.env.REDIS_URL ? new Redis(process.env.REDIS_URL) : null;
@@ -14,7 +14,8 @@ const CACHE_TTL = {
 
 // 캐시 키 프리픽스
 const CACHE_PREFIX = {
-  CAMPAIGN: "campaign:",
+  ENTERTAINER: "entertainer:",
+  CAMPAIGN: "entertainer:", // 호환성을 위해 유지
   USER: "user:",
   UI_CONFIG: "ui_config:",
   LANGUAGE: "language:",
@@ -114,7 +115,7 @@ export class EnhancedCacheService {
   /**
    * 캠페인 목록 캐싱
    */
-  async getCampaigns(params: any, fetcher: () => Promise<any>): Promise<any> {
+  async getCampaigns(params: unknown, fetcher: () => Promise<unknown>): Promise<unknown> {
     const key = `${CACHE_PREFIX.CAMPAIGN}list:${JSON.stringify(params)}`;
     return this.withCache(key, fetcher, CACHE_TTL.SHORT);
   }
@@ -122,7 +123,7 @@ export class EnhancedCacheService {
   /**
    * UI 설정 캐싱
    */
-  async getUIConfig(lang: string, fetcher: () => Promise<any>): Promise<any> {
+  async getUIConfig(lang: string, fetcher: () => Promise<unknown>): Promise<unknown> {
     const key = `${CACHE_PREFIX.UI_CONFIG}${lang}`;
     return this.withCache(key, fetcher, CACHE_TTL.LONG);
   }
@@ -130,7 +131,7 @@ export class EnhancedCacheService {
   /**
    * 통계 데이터 캐싱
    */
-  async getStats(type: string, fetcher: () => Promise<any>): Promise<any> {
+  async getStats(type: string, fetcher: () => Promise<unknown>): Promise<unknown> {
     const key = `${CACHE_PREFIX.STATS}${type}`;
     return this.withCache(key, fetcher, CACHE_TTL.MEDIUM);
   }

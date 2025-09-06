@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { X, Eye, Settings } from "lucide-react";
 
+import { logger } from '../../lib/logger/production-logger';
 interface Category {
   id: string;
   name: string;
@@ -101,7 +102,7 @@ export default function CategoryPageModal({
         }
       }
     } catch (error) {
-      console.error("Error creating category page:", error);
+      logger.error("Error creating category page:", error);
       setErrors({ general: "생성 중 오류가 발생했습니다." });
     } finally {
       setLoading(false);

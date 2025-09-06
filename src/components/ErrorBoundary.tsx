@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { AlertCircle, RefreshCw, Home } from "lucide-react";
 import Link from "next/link";
 
+import { logger } from '../lib/logger/production-logger';
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
@@ -30,7 +31,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     // 에러 로깅 서비스로 에러 정보 전송
-    console.error("ErrorBoundary caught an error:", error, errorInfo);
+    logger.error("ErrorBoundary caught an error:", error, errorInfo);
 
     // 커스텀 에러 핸들러 호출
     if (this.props.onError) {
@@ -66,7 +67,7 @@ export class ErrorBoundary extends Component<Props, State> {
         }),
       }).catch(console.error);
     } catch (err) {
-      console.error("Failed to log error:", err);
+      logger.error("Failed to log error:", err);
     }
   }
 

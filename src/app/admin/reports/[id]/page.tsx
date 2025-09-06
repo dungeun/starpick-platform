@@ -1,5 +1,7 @@
 "use client";
 
+
+import { logger } from '../../../../lib/logger/production-logger';
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -77,7 +79,7 @@ export default function ReportDetailPage() {
         router.push("/admin/reports");
       }
     } catch (error) {
-      console.error("신고 조회 실패:", error);
+      logger.error("신고 조회 실패:", error);
       alert("신고 정보를 불러올 수 없습니다.");
       router.push("/admin/reports");
     } finally {
@@ -108,7 +110,7 @@ export default function ReportDetailPage() {
         alert("업데이트에 실패했습니다.");
       }
     } catch (error) {
-      console.error("업데이트 실패:", error);
+      logger.error("업데이트 실패:", error);
       alert("업데이트에 실패했습니다.");
     } finally {
       setUpdating(false);

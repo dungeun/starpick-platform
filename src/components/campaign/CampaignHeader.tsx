@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/badge";
 import { Users, Heart, Share2, Instagram, Youtube } from "lucide-react";
 
+import { logger } from '../../lib/logger/production-logger';
 // 플랫폼 아이콘 컴포넌트들
 const TikTokIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -120,7 +121,7 @@ export default function CampaignHeader({
                 sizes="100vw"
                 unoptimized={imageUrl.includes("blob.vercel-storage.com")}
                 onError={(e) => {
-                  console.error("Failed to load header image:", imageUrl);
+                  logger.error("Failed to load header image:", imageUrl);
                   // 이미지 로드 실패 시에도 기본 gradient 배경이 보이도록 함
                   (e.target as HTMLImageElement).style.opacity = "0";
                 }}

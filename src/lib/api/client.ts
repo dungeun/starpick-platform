@@ -1,3 +1,5 @@
+import { logger } from '../logger/production-logger';
+
 interface FetchOptions extends RequestInit {
   token?: string;
 }
@@ -6,14 +8,14 @@ export async function apiClient(url: string, options: FetchOptions = {}) {
   const token =
     localStorage.getItem("auth-token") || localStorage.getItem("accessToken");
 
-  console.log("[API Client] Making request to:", url);
-  console.log("[API Client] Token found:", !!token);
+  logger.info("[API Client] Making request to:", url);
+  logger.info("[API Client] Token found:", !!token);
 
   const headers = new Headers(options.headers || {});
 
   if (token && !headers.has("Authorization")) {
     headers.set("Authorization", `Bearer ${token}`);
-    console.log("[API Client] Added Authorization header");
+    logger.info("[API Client] Added Authorization header");
   }
 
   if (

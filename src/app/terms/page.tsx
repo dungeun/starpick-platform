@@ -5,7 +5,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { HTMLSanitizer } from "@/lib/utils/html-sanitizer";
-import { logger } from "@/lib/logger/structured-logger";
+import { logger } from "@/lib/logger/production-logger";
 
 export default function TermsPage() {
   const [content, setContent] = useState<string>("");

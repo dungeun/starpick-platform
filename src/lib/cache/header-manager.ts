@@ -7,8 +7,9 @@
 
 import fs from "fs/promises";
 import path from "path";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 import { LanguageCode } from "@/types/global";
+import { serviceConfig } from "@/config/service.config";
 
 export interface HeaderMenuItem {
   id: string;
@@ -66,6 +67,79 @@ const BACKUP_PATH = path.join(process.cwd(), "public/cache/backups/header");
 
 export class HeaderManager {
   /**
+   * 기본 헤더 데이터 생성 (serviceConfig 기반)
+   */
+  private createDefaultHeaderData(): HeaderData {
+    return {
+      metadata: {
+        version: "1.0.0",
+        lastUpdated: new Date().toISOString()
+      },
+      header: {
+        logo: {
+          text: serviceConfig.text.shortTitle, // serviceConfig에서 가져옴
+          imageUrl: null
+        },
+        menus: [
+          {
+            id: "admin-cmegin3zi0001qziyo18dtbkg",
+            label: {
+              ko: "병원",
+              en: "Hospital",
+              jp: "病院"
+            },
+            href: "/category/hospital",
+            order: 1,
+            visible: true
+          },
+          {
+            id: "admin-cmegin3y40000qziy0f3zokp0",
+            label: {
+              ko: "캠페인",
+              en: "Campaign", 
+              jp: "キャンペーン"
+            },
+            href: "/category/campaign",
+            order: 2,
+            visible: true
+          },
+          {
+            id: "admin-cmegin4160002qziymh70kpb6",
+            label: {
+              ko: "구매평",
+              en: "Review",
+              jp: "レビュー"
+            },
+            href: "/category/review",
+            order: 3,
+            visible: true
+          },
+          {
+            id: "admin-cmegj4wg80000irb0t7g8stf8",
+            label: {
+              ko: "커뮤니티", 
+              en: "Community",
+              jp: "コミュニティ"
+            },
+            href: "/community",
+            order: 4,
+            visible: true
+          }
+        ],
+        ctaButton: {
+          text: {
+            ko: "시작하기",
+            en: "Get Started",
+            jp: "始める"
+          },
+          href: "/register",
+          visible: true
+        }
+      }
+    };
+  }
+
+  /**
    * 헤더 데이터 로드
    */
   async loadHeader(): Promise<HeaderData | null> {
@@ -80,8 +154,11 @@ export class HeaderManager {
         `Failed to load header data: ${error instanceof Error ? error.message : String(error)}`,
       );
 
-      // 백업에서 복구 시도
-      return await this.restoreFromBackup();
+      // 파일이 없으면 기본 데이터 생성
+      const defaultData = this.createDefaultHeaderData();
+      await this.saveHeader(defaultData);
+      logger.info("Default header data created");
+      return defaultData;
     }
   }
 

@@ -4,13 +4,13 @@ interface VirtualizationOptions {
   itemHeight: number;
   containerHeight: number;
   overscan?: number;
-  items: any[];
+  items: unknown[];
 }
 
 interface VirtualizationResult {
   visibleItems: Array<{
     index: number;
-    item: any;
+    item: unknown;
     style: React.CSSProperties;
   }>;
   totalHeight: number;

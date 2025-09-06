@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
@@ -58,7 +59,7 @@ export async function GET(request: NextRequest) {
       totalCount: totalCampaigns,
     });
   } catch (error) {
-    console.error("Error fetching campaign statistics:", error);
+    logger.error("Error fetching campaign statistics:", error);
     return NextResponse.json(
       {
         success: false,

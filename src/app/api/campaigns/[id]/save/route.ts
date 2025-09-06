@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // POST /api/campaigns/[id]/save - 관심 캠페인 저장
 export async function POST(
   request: NextRequest,
@@ -73,7 +74,7 @@ export async function POST(
       saved: true,
     });
   } catch (error) {
-    console.error("캠페인 저장 오류:", error);
+    logger.error("캠페인 저장 오류:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -120,7 +121,7 @@ export async function DELETE(
       saved: false,
     });
   } catch (error) {
-    console.error("캠페인 저장 해제 오류:", error);
+    logger.error("캠페인 저장 해제 오류:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -166,7 +167,7 @@ export async function GET(
       saved: !!savedCampaign,
     });
   } catch (error) {
-    console.error("저장 상태 확인 오류:", error);
+    logger.error("저장 상태 확인 오류:", error);
     return NextResponse.json({ saved: false });
   }
 }

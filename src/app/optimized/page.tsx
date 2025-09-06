@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import fs from "fs/promises";
 import path from "path";
 
+import { logger } from '../../lib/logger/production-logger';
 // 검색엔진 수준 최적화: 정적 생성 + ISR (10분마다 갱신)
 export const revalidate = 600;
 
@@ -30,7 +31,7 @@ export default async function OptimizedPage() {
   const preloadedData = await preloadHomePageData();
 
   const loadTime = Date.now() - startTime;
-  console.log(
+  logger.info(
     `🚀 Optimized page loaded in ${loadTime}ms (cache: ${preloadedData.metadata.cached})`,
   );
 
@@ -97,7 +98,7 @@ export async function generateMetadata(): Promise<Metadata> {
       },
     };
   } catch (error) {
-    console.error("Error generating metadata:", error);
+    logger.error("Error generating metadata:", error as Error);
 
     return {
       title: "LinkPick - 인플루언서 마케팅 플랫폼",

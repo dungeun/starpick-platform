@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest) {
           }
         })
         .filter(Boolean)
-        .sort((a: any, b: any) => a.order - b.order);
+        .sort((a: unknown, b: unknown) => a.order - b.order);
 
       // FAQ가 없으면 기본 FAQ 반환
       if (faqItems.length === 0) {
@@ -109,7 +110,7 @@ export async function GET(request: NextRequest) {
           }
         })
         .filter(Boolean)
-        .sort((a: any, b: any) => a.order - b.order);
+        .sort((a: unknown, b: unknown) => a.order - b.order);
 
       // 기본 성공 사례가 없으면 기본값 반환
       if (testimonialItems.length === 0) {
@@ -174,7 +175,7 @@ export async function GET(request: NextRequest) {
       testimonials: testimonialResult.testimonials || [],
     });
   } catch (error) {
-    console.error("Failed to fetch content:", error);
+    logger.error("Failed to fetch content:", error);
     return NextResponse.json(
       { success: false, error: "Failed to fetch content" },
       { status: 500 },

@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { logger } from '../../../lib/logger/production-logger';
 // Dynamic import for sharp to avoid build issues
 let sharp: any;
 try {
   sharp = require("sharp");
 } catch (error) {
-  console.warn("Sharp module not available, using fallback");
+  logger.warn("Sharp module not available, using fallback");
 }
 
 export async function GET(request: NextRequest) {
@@ -151,7 +152,7 @@ export async function GET(request: NextRequest) {
       headers,
     });
   } catch (error) {
-    console.error("Image proxy error:", error);
+    logger.error("Image proxy error:", error as Error);
     return NextResponse.json(
       { error: "Failed to process image" },
       { status: 500 },

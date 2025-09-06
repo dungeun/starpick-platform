@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import AddressSearchModal from "./AddressSearchModal";
 
+import { logger } from '../../lib/logger/production-logger';
 export interface AddressData {
   type: "korea" | "international";
   korea?: {
@@ -53,7 +54,7 @@ export default function AddressInput({
     }
 
     // 이미 로드되어 있으면 스킵
-    if ((window as any).daum && (window as any).daum.Postcode) {
+    if ((window as unknown).daum && (window as unknown).daum.Postcode) {
       setIsScriptLoaded(true);
       return;
     }
@@ -66,12 +67,12 @@ export default function AddressInput({
       const maxAttempts = 50; // 5초 대기
       const checkLoaded = () => {
         attempts++;
-        if ((window as any).daum && (window as any).daum.Postcode) {
+        if ((window as unknown).daum && (window as unknown).daum.Postcode) {
           setIsScriptLoaded(true);
         } else if (attempts < maxAttempts) {
           setTimeout(checkLoaded, 100);
         } else {
-          console.error("카카오 우편번호 서비스 로드 타임아웃");
+          logger.error("카카오 우편번호 서비스 로드 타임아웃");
           setIsScriptLoaded(false);
         }
       };
@@ -88,17 +89,17 @@ export default function AddressInput({
     script.onload = () => {
       // 스크립트 로드 후 잠시 대기 (API 초기화 시간)
       setTimeout(() => {
-        if ((window as any).daum && (window as any).daum.Postcode) {
+        if ((window as unknown).daum && (window as unknown).daum.Postcode) {
           setIsScriptLoaded(true);
         } else {
-          console.error("카카오 우편번호 API 초기화 실패");
+          logger.error("카카오 우편번호 API 초기화 실패");
           setIsScriptLoaded(false);
         }
       }, 100);
     };
 
     script.onerror = () => {
-      console.error("카카오 우편번호 서비스 로드 실패");
+      logger.error("카카오 우편번호 서비스 로드 실패");
       setIsScriptLoaded(false);
     };
 
@@ -109,7 +110,7 @@ export default function AddressInput({
 
   // 우편번호 검색 모달 열기
   const handleOpenAddressSearch = () => {
-    if (!(window as any).daum || !(window as any).daum.Postcode) {
+    if (!(window as unknown).daum || !(window as unknown).daum.Postcode) {
       if (!isScriptLoaded) {
         alert(
           "우편번호 검색 서비스를 불러오는 중입니다. 잠시 후 다시 시도해주세요.",
@@ -123,7 +124,7 @@ export default function AddressInput({
   };
 
   // 우편번호 검색 완료 처리
-  const handleAddressComplete = (data: any) => {
+  const handleAddressComplete = (data: unknown) => {
     const newAddress: AddressData = {
       type: "korea",
       korea: {

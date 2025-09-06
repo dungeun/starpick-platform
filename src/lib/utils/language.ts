@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 
+import { logger } from '../logger/production-logger';
 export type SupportedLanguage = "ko" | "en" | "jp";
 
 /**
@@ -81,7 +82,7 @@ export function getTranslatedCampaignData(
   // 번역 테이블이 있는 경우
   if (
     campaign.campaignTranslations &&
-    (campaign.campaignTranslations as any).length > 0
+    (campaign.campaignTranslations as unknown).length > 0
   ) {
     const translation = (
       campaign.campaignTranslations as Array<{
@@ -124,7 +125,7 @@ export function getTranslatedCampaignData(
         };
       }
     } catch (e) {
-      console.error("Failed to parse translations:", e);
+      logger.error("Failed to parse translations:", e);
     }
   }
 
@@ -140,7 +141,7 @@ export function getTranslatedPostData(
   language: SupportedLanguage,
 ) {
   // 번역 테이블이 있는 경우
-  if (post.postTranslations && (post.postTranslations as any).length > 0) {
+  if (post.postTranslations && (post.postTranslations as unknown).length > 0) {
     const translation = (
       post.postTranslations as Array<{
         language: string;

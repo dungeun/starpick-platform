@@ -235,7 +235,7 @@ export class CampaignAggregate {
   /**
    * 팩토리 메서드 - 기존 데이터로부터 재구성
    */
-  static reconstitute(data: any): CampaignAggregate {
+  static reconstitute(data: unknown): CampaignAggregate {
     return new CampaignAggregate(
       new CampaignId(data.id),
       data.businessId,

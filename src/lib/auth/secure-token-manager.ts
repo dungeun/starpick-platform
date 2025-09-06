@@ -1,3 +1,5 @@
+import { logger } from '../logger/production-logger';
+
 /**
  * 보안 강화된 토큰 관리자
  * localStorage 대신 httpOnly 쿠키와 메모리 저장소를 사용
@@ -56,7 +58,7 @@ class SecureTokenManager {
         credentials: "include",
       });
     } catch (error) {
-      console.error("Failed to set secure tokens:", error);
+      logger.error("Failed to set secure tokens:", error);
       // 폴백: sessionStorage 사용 (localStorage보다 안전)
       this.setFallbackTokens(accessToken, refreshToken, expiresAt);
     }
@@ -136,7 +138,7 @@ class SecureTokenManager {
         credentials: "include",
       });
     } catch (error) {
-      console.error("Failed to clear secure tokens:", error);
+      logger.error("Failed to clear secure tokens:", error);
     }
 
     // 폴백 스토리지 클리어
@@ -196,7 +198,7 @@ class SecureTokenManager {
         return true;
       }
     } catch (error) {
-      console.error("Token refresh failed:", error);
+      logger.error("Token refresh failed:", error);
     }
 
     return false;

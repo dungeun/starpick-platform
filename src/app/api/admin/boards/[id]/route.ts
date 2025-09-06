@@ -1,3 +1,4 @@
+import { logger } from '../../../../../lib/logger/production-logger';
 import { NextRequest, NextResponse } from "next/server";
 
 // Dynamic route configuration
@@ -24,7 +25,7 @@ export async function DELETE(
       { status: 501 },
     );
   } catch (error) {
-    console.error("Error in board DELETE:", error);
+    logger.error("Error in board DELETE:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -48,7 +49,7 @@ export async function PUT(
       { status: 501 },
     );
   } catch (error) {
-    console.error("Error in board PUT:", error);
+    logger.error("Error in board PUT:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

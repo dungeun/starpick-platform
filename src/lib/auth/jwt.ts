@@ -23,7 +23,7 @@ export async function signJWT(
 
   // Ensure userId is set for JWTPayload
   if ("email" in payload && !("userId" in payload)) {
-    (payload as JWTPayload).userId = (payload as any).id;
+    (payload as JWTPayload).userId = (payload as unknown).id;
   }
 
   return jwt.sign(payload, secret, options);

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -121,7 +122,7 @@ export async function GET(request: NextRequest) {
       })),
     });
   } catch (error) {
-    console.error("Error fetching withdrawals:", error);
+    logger.error("Error fetching withdrawals:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -236,7 +237,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Error creating withdrawal:", error);
+    logger.error("Error creating withdrawal:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

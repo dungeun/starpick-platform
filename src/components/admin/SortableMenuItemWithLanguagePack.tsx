@@ -5,6 +5,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { useState, useEffect } from "react";
 import type { MenuItem } from "@/lib/stores/ui-config.store";
 
+import { logger } from '../../lib/logger/production-logger';
 interface SortableMenuItemProps {
   menu: MenuItem;
   onUpdate: (id: string, updates: Partial<MenuItem>) => void;
@@ -77,7 +78,7 @@ export function SortableMenuItemWithLanguagePack({
           }
         }
       } catch (error) {
-        console.error("언어팩 키 로드 실패:", error);
+        logger.error("언어팩 키 로드 실패:", error);
       }
     };
 

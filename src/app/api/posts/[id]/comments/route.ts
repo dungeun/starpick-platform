@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // POST /api/posts/[id]/comments - 댓글 작성
 export async function POST(
   request: NextRequest,
@@ -98,7 +99,7 @@ export async function POST(
       { status: 201 },
     );
   } catch (error) {
-    console.error("Error creating comment:", error);
+    logger.error("Error creating comment:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

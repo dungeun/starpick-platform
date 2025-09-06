@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { requireAdminAuth } from "@/lib/admin-auth";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 
 // GET /api/admin/api-config - API 설정 조회
@@ -29,7 +30,7 @@ export async function GET(request: NextRequest) {
       configs: maskedConfigs,
     });
   } catch (error) {
-    console.error("Get API configs error:", error);
+    logger.error("Get API configs error:", error);
     return NextResponse.json(
       { error: "Failed to get API configurations" },
       { status: 500 },
@@ -116,7 +117,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Save API config error:", error);
+    logger.error("Save API config error:", error);
     return NextResponse.json(
       { error: "Failed to save API configuration" },
       { status: 500 },
@@ -152,7 +153,7 @@ export async function DELETE(request: NextRequest) {
       message: "API configuration deleted successfully",
     });
   } catch (error) {
-    console.error("Delete API config error:", error);
+    logger.error("Delete API config error:", error);
     return NextResponse.json(
       { error: "Failed to delete API configuration" },
       { status: 500 },

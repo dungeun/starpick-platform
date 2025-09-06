@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import Link from "next/link";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface Content {
   id: string;
   title: string;
@@ -53,21 +54,21 @@ export default function AdminContentPage() {
   const fetchContents = async () => {
     try {
       setLoading(true);
-      console.log("Fetching content data...");
+      logger.info("Fetching content data...");
 
       const response = await fetch("/api/admin/content", {
         credentials: "include",
       });
 
-      console.log("Content response:", response.status, response.statusText);
+      logger.info("Content response:", response.status, "statusText:", response.statusText);
 
       if (response.ok) {
         const data = await response.json();
-        console.log("Content data received:", data);
+        logger.info("Content data received:", data);
         setContents(data.contents || []);
       } else {
         const errorData = await response.text();
-        console.error(
+        logger.error(
           "Content API failed:",
           response.status,
           response.statusText,
@@ -76,7 +77,7 @@ export default function AdminContentPage() {
         setContents([]);
       }
     } catch (error) {
-      console.error("콘텐츠 데이터 로드 실패:", error);
+      logger.error("콘텐츠 데이터 로드 실패:", error as Error);
       setContents([]);
     } finally {
       setLoading(false);
@@ -96,7 +97,7 @@ export default function AdminContentPage() {
         setPosts([]);
       }
     } catch (error) {
-      console.error("게시글 데이터 로드 실패:", error);
+      logger.error("게시글 데이터 로드 실패:", error as Error);
       setPosts([]);
     }
   };
@@ -144,7 +145,7 @@ export default function AdminContentPage() {
         );
       }
     } catch (error) {
-      console.error("상태 변경 실패:", error);
+      logger.error("상태 변경 실패:", error as Error);
     }
   };
 

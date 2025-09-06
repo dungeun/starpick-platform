@@ -1,37 +1,41 @@
-// Database connection and utilities
-import { PrismaClient } from "@prisma/client";
+// StarPick Database utilities - Mock implementation
 import { redis } from "./redis";
 
-// Global is used here to maintain a cached connection across hot reloads
-// in development. This prevents connections growing exponentially
-// during API Route usage.
-let prisma: PrismaClient;
+// StarPick Mock Prisma implementation
+const mockPrisma = {
+  user: {
+    findMany: () => Promise.resolve([]),
+    findFirst: () => Promise.resolve(null),
+    findUnique: () => Promise.resolve(null),
+    create: () => Promise.reject(new Error("StarPick: Database not implemented")),
+    update: () => Promise.reject(new Error("StarPick: Database not implemented")),
+    delete: () => Promise.reject(new Error("StarPick: Database not implemented")),
+    count: () => Promise.resolve(0),
+  },
+  campaign: {
+    findMany: () => Promise.resolve([]),
+    findFirst: () => Promise.resolve(null),
+    findUnique: () => Promise.resolve(null),
+    create: () => Promise.reject(new Error("StarPick: Database not implemented")),
+    update: () => Promise.reject(new Error("StarPick: Database not implemented")),
+    delete: () => Promise.reject(new Error("StarPick: Database not implemented")),
+    count: () => Promise.resolve(0),
+  },
+  $disconnect: () => Promise.resolve(),
+  $connect: () => Promise.resolve(),
+  $transaction: () => Promise.reject(new Error("StarPick: Transaction not implemented")),
+};
 
-if (process.env.NODE_ENV === "production") {
-  prisma = new PrismaClient();
-} else {
-  const globalWithPrisma = global as typeof globalThis & {
-    prisma?: PrismaClient;
-  };
-  if (!globalWithPrisma.prisma) {
-    globalWithPrisma.prisma = new PrismaClient();
-  }
-  prisma = globalWithPrisma.prisma;
-}
+const prisma = mockPrisma;
 
 export function getRedis() {
   return redis;
 }
 
 export async function withTransaction<T>(
-  fn: (
-    tx: Omit<
-      PrismaClient,
-      "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends"
-    >,
-  ) => Promise<T>,
+  fn: (tx: any) => Promise<T>,
 ): Promise<T> {
-  return await prisma.$transaction(fn);
+  throw new Error("StarPick: Transactions not implemented in mock mode");
 }
 
 export { prisma };

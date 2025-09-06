@@ -2,6 +2,7 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
 
+import { logger } from '../logger/production-logger';
 export interface YouTubeStats {
   followers: number;
   platform: string;
@@ -58,7 +59,7 @@ export class YouTubeScraperService {
       await this.delay(Math.random() * 2000 + 1000);
 
       let searchName = channelName.replace("@", "").trim();
-      console.log(`[NEW] YouTube: Getting stats for ${searchName}`);
+      logger.info(`[NEW] YouTube: Getting stats for ${searchName}`);
 
       // URL 생성
       const urls = [
@@ -70,7 +71,7 @@ export class YouTubeScraperService {
 
       for (const url of urls) {
         try {
-          console.log(`[NEW] YouTube: Trying ${url}`);
+          logger.info(`[NEW] YouTube: Trying ${url}`);
           const response = await axios.get(url, {
             headers: {
               "User-Agent": this.getRandomUserAgent(),
@@ -83,7 +84,7 @@ export class YouTubeScraperService {
           });
 
           const html = response.data;
-          console.log(`[NEW] YouTube: Got response, parsing...`);
+          logger.info(`[NEW] YouTube: Got response, parsing...`);
 
           // 방법 1: 구독자 수를 정확히 추출하는 로직
           let subscribers = 0;
@@ -95,14 +96,14 @@ export class YouTubeScraperService {
 
           while ((match = subscriberRegex.exec(html)) !== null) {
             const text = match[1] || match[2];
-            console.log(`[NEW] YouTube: Found subscriberCountText: "${text}"`);
+            logger.info(`[NEW] YouTube: Found subscriberCountText: "${text}"`);
 
             if (text && text.toLowerCase().includes("subscriber")) {
               // "4.66M subscribers" 또는 "466만 subscribers" 같은 형식에서 숫자 추출
               const numberMatch = text.match(/^([\d,\.]+[KMB만억]?)/);
               if (numberMatch) {
                 subscribers = this.parseFollowerCount(numberMatch[1]);
-                console.log(
+                logger.info(
                   `[NEW] YouTube: Extracted subscribers: ${subscribers} from "${text}"`,
                 );
                 break;
@@ -121,7 +122,7 @@ export class YouTubeScraperService {
               const directMatch = html.match(pattern);
               if (directMatch) {
                 subscribers = parseInt(directMatch[1], 10);
-                console.log(
+                logger.info(
                   `[NEW] YouTube: Found direct subscriber count: ${subscribers}`,
                 );
                 break;
@@ -141,7 +142,7 @@ export class YouTubeScraperService {
               const koreanMatch = html.match(pattern);
               if (koreanMatch) {
                 subscribers = this.parseFollowerCount(koreanMatch[1]);
-                console.log(
+                logger.info(
                   `[NEW] YouTube: Found Korean subscriber count: ${subscribers}`,
                 );
                 break;
@@ -165,7 +166,7 @@ export class YouTubeScraperService {
                     const number = this.parseFollowerCount(numberMatch[1]);
                     if (number > 0) {
                       subscribers = number;
-                      console.log(
+                      logger.info(
                         `[NEW] YouTube: Found subscribers with pattern: ${subscribers} from "${match}"`,
                       );
                       break;
@@ -178,7 +179,7 @@ export class YouTubeScraperService {
           }
 
           if (subscribers > 0) {
-            console.log(
+            logger.info(
               `[NEW] YouTube: SUCCESS - Found ${subscribers} subscribers for ${searchName}`,
             );
             return {
@@ -189,14 +190,14 @@ export class YouTubeScraperService {
             };
           }
         } catch (e) {
-          console.log(
+          logger.info(
             `[NEW] YouTube: Failed ${url}: ${e instanceof Error ? e.message : "Unknown error"}`,
           );
         }
       }
 
       // 모든 방법 실패시
-      console.log(`[NEW] YouTube: All methods failed for ${searchName}`);
+      logger.info(`[NEW] YouTube: All methods failed for ${searchName}`);
       return {
         followers: 1,
         platform: "youtube",
@@ -205,7 +206,7 @@ export class YouTubeScraperService {
         error: "Scraping failed - showing minimum value",
       };
     } catch (error) {
-      console.error(
+      logger.error(
         "[NEW] YouTube scraping error:",
         error instanceof Error ? error.message : "Unknown error",
       );

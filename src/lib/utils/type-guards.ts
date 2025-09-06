@@ -2,6 +2,7 @@
 
 import { ApiResponse, StandardCampaign, Platform, ApiError } from "@/types/api";
 
+import { logger } from '../logger/production-logger';
 // 기본 타입 체크 유틸리티
 export const isObject = (value: unknown): value is Record<string, unknown> => {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -61,7 +62,7 @@ export function isPlatform(value: unknown): value is Platform {
 export function isStandardCampaign(value: unknown): value is StandardCampaign {
   if (!isObject(value)) return false;
 
-  const campaign = value as any;
+  const campaign = value as unknown;
 
   // 필수 필드 검증
   const requiredFields = ["id", "title", "description", "status", "createdAt"];
@@ -94,32 +95,32 @@ export function validateCampaignResponse(
 ): StandardCampaign | null {
   try {
     if (!isApiResponse(data)) {
-      console.error("Invalid API response structure");
+      logger.error("Invalid API response structure");
       return null;
     }
 
     const response = data as ApiResponse<{ campaign: unknown }>;
 
     if (!response.success) {
-      console.error("API response indicates failure");
+      logger.error("API response indicates failure");
       return null;
     }
 
     if (!response.data || !isObject(response.data)) {
-      console.error("Missing or invalid response data");
+      logger.error("Missing or invalid response data");
       return null;
     }
 
-    const { campaign } = response.data as any;
+    const { campaign } = response.data as unknown;
 
     if (!isStandardCampaign(campaign)) {
-      console.error("Invalid campaign data structure");
+      logger.error("Invalid campaign data structure");
       return null;
     }
 
     return campaign;
   } catch (error) {
-    console.error("Campaign response validation error:", error);
+    logger.error("Campaign response validation error:", error);
     return null;
   }
 }
@@ -135,7 +136,7 @@ export interface UserInteractions {
 export function isUserInteractions(value: unknown): value is UserInteractions {
   if (!isObject(value)) return false;
 
-  const interactions = value as any;
+  const interactions = value as unknown;
 
   // 모든 필드는 선택적이므로 타입만 체크
   if ("hasApplied" in interactions && !isBoolean(interactions.hasApplied))
@@ -177,7 +178,7 @@ export function safeParseCampaign(data: unknown): StandardCampaign | null {
 
     return null;
   } catch (error) {
-    console.error("Failed to parse campaign data:", error);
+    logger.error("Failed to parse campaign data:", error);
     return null;
   }
 }
@@ -203,7 +204,7 @@ export function isErrorResponse(
 export function isPaginationInfo(value: unknown): boolean {
   if (!isObject(value)) return false;
 
-  const pagination = value as any;
+  const pagination = value as unknown;
 
   return (
     "page" in pagination &&

@@ -1,27 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
+import { DatabaseClient } from "@/lib/db/postgres";
+import { translateText } from "@/lib/services/translation.service";
+import { staticBackupManager } from "@/lib/cache/json-backup-manager";
+import { logger } from "@/lib/logger/production-logger";
+import { homepageManager } from "@/lib/cache/homepage-manager";
+import { revalidatePath } from "next/cache";
 
 // Dynamic route configuration
 export const dynamic = "force-dynamic";
-import { prisma } from "@/lib/db/prisma";
-
-// Dynamic route configuration
-import { translateText } from "@/lib/services/translation.service";
-import { staticBackupManager } from "@/lib/cache/json-backup-manager";
-import { logger } from "@/lib/logger";
-
 // GET: 모든 UI 섹션 가져오기
 export async function GET(request: NextRequest) {
   try {
-    const sections = await prisma.uISection.findMany({
-      orderBy: { order: "asc" },
-    });
+    logger.info("Database URL:", process.env.DATABASE_URL);
+    
+    const sections = await DatabaseClient.findMany<any>(
+      "ui_sections",
+      {},
+      {
+        orderBy: '"order" ASC'
+      }
+    );
 
     return NextResponse.json({
       sections,
       success: true,
     });
   } catch (error) {
-    console.error("Error fetching UI sections:", error);
+    logger.error("Error fetching UI sections:", error as Error);
     return NextResponse.json(
       {
         error: "Failed to fetch sections",
@@ -86,7 +91,7 @@ export async function POST(request: NextRequest) {
         content,
         order: order || 0,
         visible: visible !== false,
-        translations: translations as any,
+        translations: translations as unknown,
       },
     });
 
@@ -107,6 +112,11 @@ export async function POST(request: NextRequest) {
         "ui-sections",
       );
       logger.info(`UI sections backed up after creating section: ${sectionId}`);
+      
+      // DB → JSON 동기화 추가
+      await homepageManager.syncFromDatabase();
+      revalidatePath('/');
+      logger.info(`Homepage JSON synchronized after creating section: ${sectionId}`);
     } catch (backupError) {
       logger.error(
         `Failed to backup UI sections after create: ${backupError instanceof Error ? backupError.message : String(backupError)}`,
@@ -118,7 +128,7 @@ export async function POST(request: NextRequest) {
       success: true,
     });
   } catch (error) {
-    console.error("Error creating UI section:", error);
+    logger.error("Error creating UI section:", error as Error);
     return NextResponse.json(
       {
         error: "Failed to create section",
@@ -214,7 +224,7 @@ export async function PUT(request: NextRequest) {
         ...(content !== undefined && { content }),
         ...(order !== undefined && { order }),
         ...(visible !== undefined && { visible }),
-        translations: translations as any,
+        translations: translations as unknown,
       },
     });
 
@@ -237,6 +247,11 @@ export async function PUT(request: NextRequest) {
       logger.info(
         `UI sections backed up after updating section: ${id || sectionId}`,
       );
+      
+      // DB → JSON 동기화 추가
+      await homepageManager.syncFromDatabase();
+      revalidatePath('/');
+      logger.info(`Homepage JSON synchronized after updating section: ${id || sectionId}`);
     } catch (backupError) {
       logger.error(
         `Failed to backup UI sections after update: ${backupError instanceof Error ? backupError.message : String(backupError)}`,
@@ -248,7 +263,7 @@ export async function PUT(request: NextRequest) {
       success: true,
     });
   } catch (error) {
-    console.error("Error updating UI section:", error);
+    logger.error("Error updating UI section:", error as Error);
     return NextResponse.json(
       {
         error: "Failed to update section",
@@ -299,6 +314,11 @@ export async function DELETE(request: NextRequest) {
       logger.info(
         `UI sections backed up after deleting section: ${id || sectionId}`,
       );
+      
+      // DB → JSON 동기화 추가
+      await homepageManager.syncFromDatabase();
+      revalidatePath('/');
+      logger.info(`Homepage JSON synchronized after deleting section: ${id || sectionId}`);
     } catch (backupError) {
       logger.error(
         `Failed to backup UI sections after delete: ${backupError instanceof Error ? backupError.message : String(backupError)}`,
@@ -309,7 +329,7 @@ export async function DELETE(request: NextRequest) {
       success: true,
     });
   } catch (error) {
-    console.error("Error deleting UI section:", error);
+    logger.error("Error deleting UI section:", error as Error);
     return NextResponse.json(
       {
         error: "Failed to delete section",

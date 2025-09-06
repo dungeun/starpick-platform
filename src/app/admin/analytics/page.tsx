@@ -1,26 +1,24 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import {
+  useState,
+  useEffect,
+  lazy,
+  Suspense,
+  useCallback,
+  useMemo,
+} from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { apiGet } from "@/lib/api/client";
 import AdminLayout from "@/components/admin/AdminLayout";
-// Use lightweight recharts imports to reduce bundle size
-import {
-  LineChart,
-  Line,
-  BarChart,
-  Bar,
-  PieChart,
-  Pie,
-  Cell,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from "@/lib/charts/recharts-lite";
+import { Loader2 } from "lucide-react";
+
+import { logger } from '../../../lib/logger/production-logger';
+// Lazy load heavy chart components to reduce initial bundle and memory usage
+const ChartComponents = lazy(
+  () => import("@/components/admin/analytics/ChartComponents"),
+);
 
 interface AnalyticsData {
   overview: {
@@ -73,7 +71,49 @@ export default function AdminAnalyticsPage() {
   const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(
     null,
   );
+  const [error, setError] = useState<string | null>(null);
 
+  // Memoized auth check to prevent unnecessary re-renders
+  const isAuthorized = useMemo(() => {
+    return !authLoading && isAuthenticated && user?.type === "ADMIN";
+  }, [authLoading, isAuthenticated, user?.type]);
+
+  // Optimized fetch function with error handling and cleanup
+  const fetchAnalytics = useCallback(async () => {
+    if (!isAuthorized) return;
+
+    try {
+      setLoading(true);
+      setError(null);
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s timeout
+
+      const response = await apiGet(`/api/admin/analytics?range=${dateRange}`, {
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeoutId);
+
+      if (response.ok) {
+        const data = await response.json();
+        setAnalyticsData(data);
+      } else {
+        setError("통계 데이터 조회 실패");
+      }
+    } catch (error: Error | unknown) {
+      if (error.name === "AbortError") {
+        setError("요청 시간이 초과되었습니다. 페이지를 새로고침해주세요.");
+      } else {
+        setError("통계 데이터 조회 중 오류가 발생했습니다.");
+      }
+      logger.error("Analytics fetch error:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, [dateRange, isAuthorized]);
+
+  // Auth redirect effect
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || user?.type !== "ADMIN")) {
       router.push("/login");
@@ -81,48 +121,47 @@ export default function AdminAnalyticsPage() {
     }
   }, [authLoading, isAuthenticated, user, router]);
 
+  // Data fetching effect
   useEffect(() => {
-    if (!authLoading && isAuthenticated && user?.type === "ADMIN") {
-      fetchAnalytics();
-    }
-  }, [authLoading, isAuthenticated, user, dateRange]);
+    fetchAnalytics();
+  }, [fetchAnalytics]);
 
-  const fetchAnalytics = async () => {
-    try {
-      setLoading(true);
-      const response = await apiGet(`/api/admin/analytics?range=${dateRange}`);
-
-      if (response.ok) {
-        const data = await response.json();
-        setAnalyticsData(data);
-      } else {
-        console.error("통계 데이터 조회 실패");
-      }
-    } catch (error) {
-      console.error("통계 데이터 조회 오류:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (authLoading || loading || !analyticsData) {
+  // Loading state
+  if (authLoading || loading) {
     return (
       <AdminLayout>
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>
+        <div className="flex items-center justify-center h-96">
+          <div className="flex flex-col items-center">
+            <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+            <p className="mt-4 text-sm text-gray-600">
+              {authLoading ? "인증 확인 중..." : "통계 데이터 로딩 중..."}
+            </p>
+          </div>
         </div>
       </AdminLayout>
     );
   }
 
-  const COLORS = [
-    "#6366F1",
-    "#10B981",
-    "#F59E0B",
-    "#EF4444",
-    "#8B5CF6",
-    "#EC4899",
-  ];
+  // Error state
+  if (error || !analyticsData) {
+    return (
+      <AdminLayout>
+        <div className="text-center py-12">
+          <div className="bg-red-50 border border-red-200 rounded-lg p-6 max-w-md mx-auto">
+            <p className="text-red-800 mb-4">
+              {error || "데이터를 불러올 수 없습니다."}
+            </p>
+            <button
+              onClick={fetchAnalytics}
+              className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors"
+            >
+              다시 시도
+            </button>
+          </div>
+        </div>
+      </AdminLayout>
+    );
+  }
 
   return (
     <AdminLayout>
@@ -294,216 +333,95 @@ export default function AdminAnalyticsPage() {
           </div>
         </div>
 
-        {/* 차트 섹션 */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* 월별 매출 추이 */}
-          <div className="bg-white rounded-lg shadow p-6">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">
-              월별 매출 추이
-            </h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={analyticsData.revenueStats.byMonth}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" />
-                <YAxis />
-                <Tooltip
-                  formatter={(value: number) => `₩${value.toLocaleString()}`}
-                />
-                <Legend />
-                <Line
-                  type="monotone"
-                  dataKey="revenue"
-                  stroke="#6366F1"
-                  name="매출"
-                />
-                <Line
-                  type="monotone"
-                  dataKey="profit"
-                  stroke="#10B981"
-                  name="순이익"
-                />
-                <Line
-                  type="monotone"
-                  dataKey="settlements"
-                  stroke="#F59E0B"
-                  name="정산"
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-
-          {/* 사용자 증가 추이 */}
-          <div className="bg-white rounded-lg shadow p-6">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">
-              월별 사용자 증가
-            </h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={analyticsData.userStats.byMonth}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="influencers" fill="#6366F1" name="인플루언서" />
-                <Bar dataKey="businesses" fill="#10B981" name="비즈니스" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-
-          {/* 캠페인 카테고리별 분포 */}
-          <div className="bg-white rounded-lg shadow p-6">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">
-              캠페인 카테고리별 분포
-            </h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <PieChart>
-                <Pie
-                  data={analyticsData.campaignStats.byCategory}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={({
-                    name,
-                    percent,
-                  }: {
-                    name: string;
-                    percent?: number;
-                  }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`}
-                  outerRadius={80}
-                  fill="#8884d8"
-                  dataKey="count"
-                >
-                  {analyticsData.campaignStats.byCategory.map(
-                    (entry, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={COLORS[index % COLORS.length]}
-                      />
-                    ),
-                  )}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-
-          {/* 결제 방법별 매출 */}
-          <div className="bg-white rounded-lg shadow p-6">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">
-              결제 방법별 매출
-            </h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={analyticsData.revenueStats.byPaymentMethod}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="method" />
-                <YAxis />
-                <Tooltip
-                  formatter={(value: number) => `₩${value.toLocaleString()}`}
-                />
-                <Bar dataKey="amount" fill="#6366F1">
-                  {analyticsData.revenueStats.byPaymentMethod.map(
-                    (entry, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={COLORS[index % COLORS.length]}
-                      />
-                    ),
-                  )}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* 테이블 섹션 */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* TOP 인플루언서 */}
-          <div className="bg-white rounded-lg shadow">
-            <div className="px-6 py-4 border-b">
-              <h3 className="text-lg font-medium text-gray-900">
-                TOP 인플루언서
-              </h3>
+        {/* 차트 섹션 - 지연 로딩으로 메모리 사용량 최적화 */}
+        <Suspense
+          fallback={
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="bg-white rounded-lg shadow p-6">
+                  <div className="animate-pulse">
+                    <div className="h-4 bg-gray-200 rounded mb-4"></div>
+                    <div className="h-64 bg-gray-100 rounded"></div>
+                  </div>
+                </div>
+              ))}
             </div>
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      이름
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      캠페인
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      수익
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {analyticsData.topInfluencers.map((influencer) => (
-                    <tr key={influencer.id}>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-gray-900">
+          }
+        >
+          <ChartComponents data={analyticsData} />
+        </Suspense>
+
+        {/* 테이블 섹션 - 최적화된 렌더링 */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+          {/* TOP 인플루언서 */}
+          <div className="bg-white rounded-lg shadow p-6">
+            <h2 className="text-lg font-semibold mb-4">TOP 인플루언서</h2>
+            <div className="space-y-3">
+              {analyticsData.topInfluencers
+                .slice(0, 5)
+                .map((influencer, index) => (
+                  <div
+                    key={influencer.id}
+                    className="flex items-center justify-between py-2 border-b last:border-b-0"
+                  >
+                    <div className="flex items-center">
+                      <span className="text-lg font-bold text-gray-400 mr-3">
+                        {index + 1}
+                      </span>
+                      <div>
+                        <div className="font-medium text-sm">
                           {influencer.name}
                         </div>
-                        <div className="text-sm text-gray-500">
+                        <div className="text-xs text-gray-500">
                           {influencer.email}
                         </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {influencer.campaigns}개
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-medium text-sm">
                         ₩{influencer.earnings.toLocaleString()}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        {influencer.campaigns}개 캠페인
+                      </div>
+                    </div>
+                  </div>
+                ))}
             </div>
           </div>
 
           {/* TOP 캠페인 */}
-          <div className="bg-white rounded-lg shadow">
-            <div className="px-6 py-4 border-b">
-              <h3 className="text-lg font-medium text-gray-900">TOP 캠페인</h3>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      캠페인
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      지원자
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      매출
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {analyticsData.topCampaigns.map((campaign) => (
-                    <tr key={campaign.id}>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-gray-900">
-                          {campaign.title}
-                        </div>
-                        <div className="text-sm text-gray-500">
-                          {campaign.business}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {campaign.applications}명
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        ₩{campaign.revenue.toLocaleString()}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          <div className="bg-white rounded-lg shadow p-6">
+            <h2 className="text-lg font-semibold mb-4">TOP 캠페인</h2>
+            <div className="space-y-3">
+              {analyticsData.topCampaigns.slice(0, 5).map((campaign, index) => (
+                <div
+                  key={campaign.id}
+                  className="flex items-center justify-between py-2 border-b last:border-b-0"
+                >
+                  <div className="flex items-center">
+                    <span className="text-lg font-bold text-gray-400 mr-3">
+                      {index + 1}
+                    </span>
+                    <div>
+                      <div className="font-medium text-sm">
+                        {campaign.title}
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        {campaign.business}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-medium text-sm">
+                      ₩{campaign.revenue.toLocaleString()}
+                    </div>
+                    <div className="text-xs text-gray-500">
+                      {campaign.applications}개 지원
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { logger } from '../../../../../lib/logger/production-logger';
 import {
   ArrowLeft,
   Plus,
@@ -67,7 +68,7 @@ export default function MainPageSectionsPage() {
         setSections(data.sections || []);
       }
     } catch (error) {
-      console.error("Error loading sections:", error);
+      logger.error("Error loading sections:", error);
       alert("섹션 데이터를 불러오는데 실패했습니다.");
     } finally {
       setLoading(false);
@@ -166,7 +167,7 @@ export default function MainPageSectionsPage() {
       alert("모든 섹션이 저장되었습니다.");
       router.push("/admin/ui-config?tab=sections");
     } catch (error) {
-      console.error("Error saving sections:", error);
+      logger.error("Error saving sections:", error);
       alert("섹션 저장 중 오류가 발생했습니다.");
     } finally {
       setSaving(false);

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { withAuth } from "@/lib/auth/middleware";
 
+import { logger } from '../../../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -72,7 +73,7 @@ export async function PATCH(
       post,
     });
   } catch (error) {
-    console.error("Failed to update post status:", error);
+    logger.error("Failed to update post status:", error);
     return NextResponse.json(
       { success: false, error: "게시물 상태 변경 중 오류가 발생했습니다" },
       { status: 500 },

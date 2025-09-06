@@ -24,7 +24,7 @@ export class ResponseCompression {
   /**
    * JSON 응답 최적화
    */
-  static optimizeJsonResponse(data: any): any {
+  static optimizeJsonResponse(data: unknown): unknown {
     if (typeof data === "object" && data !== null) {
       // null 값 제거
       return this.removeNullValues(data);
@@ -35,13 +35,13 @@ export class ResponseCompression {
   /**
    * null/undefined 값 제거 (응답 크기 최적화)
    */
-  private static removeNullValues(obj: any): any {
+  private static removeNullValues(obj: unknown): unknown {
     if (Array.isArray(obj)) {
       return obj
         .map((item) => this.removeNullValues(item))
         .filter((item) => item !== null && item !== undefined);
     } else if (typeof obj === "object" && obj !== null) {
-      const result: any = {};
+      const result: unknown = {};
       for (const [key, value] of Object.entries(obj)) {
         if (value !== null && value !== undefined) {
           result[key] = this.removeNullValues(value);
@@ -55,7 +55,7 @@ export class ResponseCompression {
   /**
    * 응답 크기 최적화
    */
-  static minimizeResponse(data: any): any {
+  static minimizeResponse(data: unknown): unknown {
     const optimized = this.optimizeJsonResponse(data);
 
     // 문자열 압축 (중복 제거)
@@ -70,13 +70,13 @@ export class ResponseCompression {
    * 문자열 중복 제거
    */
   private static deduplicateStrings(
-    obj: any,
+    obj: unknown,
     stringMap: Map<string, string> = new Map(),
-  ): any {
+  ): unknown {
     if (Array.isArray(obj)) {
       return obj.map((item) => this.deduplicateStrings(item, stringMap));
     } else if (typeof obj === "object" && obj !== null) {
-      const result: any = {};
+      const result: unknown = {};
       for (const [key, value] of Object.entries(obj)) {
         if (typeof value === "string" && value.length > 10) {
           // 긴 문자열 중복 체크
@@ -100,7 +100,7 @@ export class ResponseCompression {
  * API 응답 래퍼 - 자동 압축 적용
  */
 export function createCompressedResponse(
-  data: any,
+  data: unknown,
   status: number = 200,
   headers: Record<string, string> = {},
 ): NextResponse {

@@ -1,5 +1,5 @@
 import prisma from "@/lib/db/prisma";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 import {
   UISection as GlobalUISection,
   UISectionContent,
@@ -214,10 +214,10 @@ export class UISectionService {
     try {
       const updated = await prisma.uISection.update({
         where: { sectionId },
-        data: data as any,
+        data: data as unknown,
       });
 
-      return updated as any;
+      return updated as unknown;
     } catch (error) {
       logger.error(
         `Error updating section ${sectionId}:`,
@@ -267,7 +267,7 @@ export class UISectionService {
         data: { visible: !section.visible },
       });
 
-      return updated as any;
+      return updated as unknown;
     } catch (error) {
       logger.error(
         `Error toggling section visibility ${sectionId}:`,

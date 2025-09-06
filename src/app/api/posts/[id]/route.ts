@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // GET /api/posts/[id] - 게시글 상세 조회
 export async function GET(
   request: NextRequest,
@@ -24,7 +25,7 @@ export async function GET(
         }
       } catch (error) {
         // 토큰이 잘못되어도 게시글은 볼 수 있음
-        console.log("Token validation error:", error);
+        logger.info("Token validation error:", error);
       }
     }
     const post = await prisma.post.findUnique({
@@ -151,7 +152,7 @@ export async function GET(
       })),
     });
   } catch (error) {
-    console.error("Error fetching post:", error);
+    logger.error("Error fetching post:", error as Error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -253,7 +254,7 @@ export async function PUT(
       },
     });
   } catch (error) {
-    console.error("Error updating post:", error);
+    logger.error("Error updating post:", error as Error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -307,7 +308,7 @@ export async function DELETE(
 
     return NextResponse.json({ message: "Post deleted successfully" });
   } catch (error) {
-    console.error("Error deleting post:", error);
+    logger.error("Error deleting post:", error as Error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

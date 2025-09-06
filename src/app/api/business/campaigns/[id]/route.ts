@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // API 라우트를 동적으로 설정 (정적 생성 방지)
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -11,7 +12,7 @@ export const runtime = "nodejs";
 async function authenticate(request: NextRequest) {
   const JWT_SECRET = process.env.JWT_SECRET;
   if (!JWT_SECRET) {
-    console.error("JWT_SECRET is not configured");
+    logger.error("JWT_SECRET is not configured");
     return null;
   }
 
@@ -169,7 +170,7 @@ export async function GET(
       campaign: formattedCampaign,
     });
   } catch (error) {
-    console.error("캠페인 조회 오류:", error);
+    logger.error("캠페인 조회 오류:", error);
     return NextResponse.json(
       { error: "캠페인 조회에 실패했습니다." },
       { status: 500 },
@@ -255,7 +256,7 @@ export async function PUT(
       campaign: updatedCampaign,
     });
   } catch (error) {
-    console.error("캠페인 수정 오류:", error);
+    logger.error("캠페인 수정 오류:", error);
     return NextResponse.json(
       { error: "캠페인 수정에 실패했습니다." },
       { status: 500 },
@@ -315,7 +316,7 @@ export async function DELETE(
       message: "캠페인이 성공적으로 삭제되었습니다.",
     });
   } catch (error) {
-    console.error("캠페인 삭제 오류:", error);
+    logger.error("캠페인 삭제 오류:", error);
     return NextResponse.json(
       { error: "캠페인 삭제에 실패했습니다." },
       { status: 500 },

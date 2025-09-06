@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
-import { logger } from "@/lib/logger/structured-logger";
+import { logger } from "@/lib/logger/production-logger";
 
 import dynamic from "next/dynamic";
 
@@ -192,7 +192,7 @@ export default function AdminDashboard() {
       };
 
       // 100ms 디바운싱으로 초기 렌더링 중복 방지
-      const timeoutId = setTimeout(loadDashboardData, 100);
+      const timeoutId = setTimeout(loadDashboardData, 100 as Error);
 
       return () => {
         isMounted = false;

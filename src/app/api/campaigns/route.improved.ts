@@ -22,7 +22,7 @@ import {
   isSortOption,
 } from "@/types/campaign.types";
 import { z } from "zod";
-import { logger } from "@/lib/utils/logger";
+import { logger } from "@/lib/logger/production-logger";
 import { ApiError, handleApiError } from "@/lib/utils/api-error";
 
 export const dynamic = "force-dynamic";
@@ -135,7 +135,7 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   const startTime = Date.now();
-  let user: any = null;
+  let user: User | null = null;
 
   try {
     // 인증 확인
@@ -232,7 +232,7 @@ export async function POST(request: NextRequest) {
  */
 export async function PUT(request: NextRequest) {
   const startTime = Date.now();
-  let user: any = null;
+  let user: User | null = null;
 
   try {
     // 인증 확인
@@ -303,7 +303,7 @@ export async function PUT(request: NextRequest) {
  */
 export async function DELETE(request: NextRequest) {
   const startTime = Date.now();
-  let user: any = null;
+  let user: User | null = null;
 
   try {
     // 인증 확인

@@ -8,6 +8,7 @@ import CategoryEditPanel from "@/components/admin/CategoryEditPanel";
 import CampaignEditModal from "@/components/admin/CampaignEditModal";
 import { adminApi } from "@/lib/admin-api";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface Campaign {
   id: string;
   title: string;
@@ -95,18 +96,18 @@ export default function AdminCampaignsPage() {
       const response = await adminApi.get(`/api/admin/campaigns?${params}`);
       if (response.ok) {
         const data = await response.json();
-        console.log("📊 Pagination data:", data.pagination);
+        logger.info("📊 Pagination data:", data.pagination);
         setCampaigns(data.campaigns || []);
         setTotalPages(data.pagination?.totalPages || 1);
         setTotalCount(data.pagination?.total || 0);
       } else {
-        console.error("Failed to fetch campaigns:", response.status);
+        logger.error("Failed to fetch campaigns:", response.status);
         const errorData = await response.json();
-        console.error("Error details:", errorData);
+        logger.error("Error details:", errorData as Error);
         setCampaigns([]);
       }
     } catch (error) {
-      console.error("캠페인 데이터 로드 실패:", error);
+      logger.error("캠페인 데이터 로드 실패:", error as Error);
     } finally {
       setLoading(false);
     }
@@ -208,7 +209,7 @@ export default function AdminCampaignsPage() {
         fetchCampaigns();
       }
     } catch (error) {
-      console.error("상태 변경 중 오류:", error);
+      logger.error("상태 변경 중 오류:", error as Error);
       alert("상태 변경 중 오류가 발생했습니다.");
       fetchCampaigns();
     }
@@ -239,7 +240,7 @@ export default function AdminCampaignsPage() {
         alert("캠페인 삭제에 실패했습니다.");
       }
     } catch (error) {
-      console.error("캠페인 삭제 실패:", error);
+      logger.error("캠페인 삭제 실패:", error as Error);
       alert("캠페인 삭제 중 오류가 발생했습니다.");
     }
   };
@@ -312,7 +313,7 @@ export default function AdminCampaignsPage() {
         alert(`승인 실패: ${errorData.error || "알 수 없는 오류"}`);
       }
     } catch (error) {
-      console.error("캠페인 승인 실패:", error);
+      logger.error("캠페인 승인 실패:", error as Error);
       alert("캠페인 승인 중 오류가 발생했습니다.");
     }
   };
@@ -350,7 +351,7 @@ export default function AdminCampaignsPage() {
         alert(`거절 실패: ${errorData.error || "알 수 없는 오류"}`);
       }
     } catch (error) {
-      console.error("캠페인 거절 실패:", error);
+      logger.error("캠페인 거절 실패:", error as Error);
       alert("캠페인 거절 중 오류가 발생했습니다.");
     }
   };
@@ -376,7 +377,7 @@ export default function AdminCampaignsPage() {
         alert("캠페인 복원에 실패했습니다.");
       }
     } catch (error) {
-      console.error("캠페인 복원 실패:", error);
+      logger.error("캠페인 복원 실패:", error as Error);
       alert("캠페인 복원 중 오류가 발생했습니다.");
     }
   };
@@ -405,7 +406,7 @@ export default function AdminCampaignsPage() {
         alert("캠페인 삭제에 실패했습니다.");
       }
     } catch (error) {
-      console.error("캠페인 삭제 실패:", error);
+      logger.error("캠페인 삭제 실패:", error as Error);
       alert("캠페인 삭제 중 오류가 발생했습니다.");
     }
   };
@@ -458,7 +459,7 @@ export default function AdminCampaignsPage() {
       setSelectedCampaigns([]);
       alert("선택한 캠페인이 휴지통으로 이동되었습니다.");
     } catch (error) {
-      console.error("일괄 삭제 실패:", error);
+      logger.error("일괄 삭제 실패:", error as Error);
       alert("일괄 삭제 중 오류가 발생했습니다.");
     }
   };
@@ -493,7 +494,7 @@ export default function AdminCampaignsPage() {
       setSelectedCampaigns([]);
       alert("선택한 캠페인이 복원되었습니다.");
     } catch (error) {
-      console.error("일괄 복원 실패:", error);
+      logger.error("일괄 복원 실패:", error as Error);
       alert("일괄 복원 중 오류가 발생했습니다.");
     }
   };
@@ -526,7 +527,7 @@ export default function AdminCampaignsPage() {
       setSelectedCampaigns([]);
       alert("선택한 캠페인이 영구적으로 삭제되었습니다.");
     } catch (error) {
-      console.error("일괄 삭제 실패:", error);
+      logger.error("일괄 삭제 실패:", error as Error);
       alert("일괄 삭제 중 오류가 발생했습니다.");
     }
   };

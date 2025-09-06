@@ -4,7 +4,7 @@
  */
 
 import * as Sentry from "@sentry/nextjs";
-import { logger } from "@/lib/utils/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 type Severity = "fatal" | "error" | "warning" | "log" | "info" | "debug";
 

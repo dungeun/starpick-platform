@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { jwtConfig } from "@/lib/auth/jwt-config";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // API 라우트를 동적으로 설정 (정적 생성 방지)
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -20,11 +21,11 @@ async function authenticate(request: NextRequest) {
   try {
     const secrets = jwtConfig.getSecrets();
     if (!secrets.isValid) {
-      console.error("JWT configuration error:", secrets.error);
+      logger.error("JWT configuration error:", secrets.error);
       return null;
     }
 
-    const decoded = jwt.verify(token, secrets.jwtSecret!) as any;
+    const decoded = jwt.verify(token, secrets.jwtSecret!) as unknown;
     return decoded;
   } catch (error) {
     return null;
@@ -70,7 +71,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(stats);
   } catch (error) {
-    console.error("Business stats error:", error);
+    logger.error("Business stats error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

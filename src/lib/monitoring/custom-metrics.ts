@@ -6,8 +6,9 @@
 import { metrics, BusinessMetrics } from "./datadog";
 import { PerformanceMonitor, ErrorBoundary } from "./sentry";
 import { EventEmitter } from "events";
-import { logger } from "@/lib/utils/logger";
+import { logger } from "@/lib/logger/production-logger";
 
+import { logger } from '../logger/production-logger';
 /**
  * Core Web Vitals 모니터링
  */
@@ -50,7 +51,7 @@ export class WebVitalsMonitor {
 
     // 콘솔 로깅 (개발 환경)
     if (process.env.NODE_ENV === "development") {
-      console.log(`Web Vital [${metric.name}]:`, {
+      logger.info(`Web Vital [${metric.name}]:`, {
         value: metric.value,
         rating: metric.rating,
         delta: metric.delta,
@@ -64,7 +65,7 @@ export class WebVitalsMonitor {
       // LCP Observer
       const lcpObserver = new PerformanceObserver((list) => {
         const entries = list.getEntries();
-        const lastEntry = entries[entries.length - 1] as any;
+        const lastEntry = entries[entries.length - 1] as unknown;
 
         const value = lastEntry.renderTime || lastEntry.loadTime;
         const rating = this.getRating("LCP", value);
@@ -82,10 +83,10 @@ export class WebVitalsMonitor {
 
       // CLS Observer
       let clsValue = 0;
-      let clsEntries: any[] = [];
+      let clsEntries: unknown[] = [];
 
       const clsObserver = new PerformanceObserver((list) => {
-        for (const entry of list.getEntries() as any) {
+        for (const entry of list.getEntries() as unknown) {
           if (!entry.hadRecentInput) {
             clsValue += entry.value;
             clsEntries.push(entry);
@@ -232,7 +233,7 @@ export class BusinessDashboard extends EventEmitter {
     };
   }
 
-  private sendKPIsToDataDog(kpis: Record<string, any>): void {
+  private sendKPIsToDataDog(kpis: Record<string, unknown>): void {
     // 캠페인 메트릭
     metrics.gauge("business.campaigns.active", kpis.campaigns.active);
     metrics.gauge(
@@ -269,7 +270,7 @@ export class BusinessDashboard extends EventEmitter {
     metrics.gauge("business.performance.uptime", kpis.performance.uptime);
   }
 
-  private checkThresholds(kpis: Record<string, any>): void {
+  private checkThresholds(kpis: Record<string, unknown>): void {
     const thresholds = {
       errorRate: { critical: 0.01, warning: 0.005 },
       responseTime: { critical: 500, warning: 300 },
@@ -313,12 +314,12 @@ export class BusinessDashboard extends EventEmitter {
   }
 
   // 공개 메서드
-  getKPI(key: string): any {
+  getKPI(key: string): unknown {
     return this.kpiCache.get(key);
   }
 
-  getAllKPIs(): Record<string, any> {
-    const result: Record<string, any> = {};
+  getAllKPIs(): Record<string, unknown> {
+    const result: Record<string, unknown> = {};
     this.kpiCache.forEach((value, key) => {
       result[key] = value;
     });
@@ -361,7 +362,7 @@ export class UserBehaviorAnalytics {
     action: string,
     category: string,
     value?: number,
-    metadata?: Record<string, any>,
+    metadata?: Record<string, unknown>,
   ): void {
     metrics.increment(`user.action.${action}`, 1, [`category:${category}`]);
 
@@ -371,7 +372,7 @@ export class UserBehaviorAnalytics {
 
     // Sentry 브레드크럼
     if (typeof window !== "undefined") {
-      (window as any).Sentry?.addBreadcrumb({
+      (window as unknown).Sentry?.addBreadcrumb({
         category: "user-action",
         message: action,
         level: "info",
@@ -466,7 +467,7 @@ export class AlertingSystem {
     metric?: string;
     value?: number;
     threshold?: number;
-    metadata?: Record<string, any>;
+    metadata?: Record<string, unknown>;
   }): Promise<void> {
     // DataDog 이벤트 생성
     metrics.increment(`alert.${alert.level}`, 1, [
@@ -496,7 +497,7 @@ export class AlertingSystem {
     logger.warn({ alert }, "Alert triggered");
   }
 
-  private static async sendSlackAlert(alert: any): Promise<void> {
+  private static async sendSlackAlert(alert: unknown): Promise<void> {
     const colorMap: Record<string, string> = {
       info: "#36a64f",
       warning: "#ff9900",
@@ -548,7 +549,7 @@ export class AlertingSystem {
     }
   }
 
-  private static async sendPagerDutyAlert(alert: any): Promise<void> {
+  private static async sendPagerDutyAlert(alert: unknown): Promise<void> {
     const payload = {
       routing_key: this.ALERT_CHANNELS.PAGERDUTY,
       event_action: "trigger",

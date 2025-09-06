@@ -104,17 +104,17 @@ export class CampaignCache {
   private static readonly CACHE_PREFIX = "campaigns:";
   private static readonly TTL = 1 * 60 * 1000; // 1분으로 단축 (더 빠른 데이터 갱신)
 
-  static generateKey(filters: any, pagination: any): string {
+  static generateKey(filters: unknown, pagination: unknown): string {
     const key = `${this.CACHE_PREFIX}${JSON.stringify({ filters, pagination })}`;
     return Buffer.from(key).toString("base64"); // 안전한 키 생성
   }
 
-  static async get(filters: any, pagination: any) {
+  static async get(filters: unknown, pagination: unknown) {
     const key = this.generateKey(filters, pagination);
     return memoryCache.get(key);
   }
 
-  static async set(filters: any, pagination: any, data: any) {
+  static async set(filters: unknown, pagination: unknown, data: unknown) {
     const key = this.generateKey(filters, pagination);
     memoryCache.set(key, data, this.TTL);
   }
@@ -123,7 +123,7 @@ export class CampaignCache {
     memoryCache.deletePattern(`${this.CACHE_PREFIX}*`);
   }
 
-  static async invalidateFilters(filterPattern: any) {
+  static async invalidateFilters(filterPattern: unknown) {
     const pattern = `${this.CACHE_PREFIX}*${JSON.stringify(filterPattern)}*`;
     memoryCache.deletePattern(pattern);
   }
@@ -140,7 +140,7 @@ export class CategoryStatsCache {
     return memoryCache.get(this.CACHE_KEY);
   }
 
-  static async set(data: any) {
+  static async set(data: unknown) {
     memoryCache.set(this.CACHE_KEY, data, this.TTL);
   }
 

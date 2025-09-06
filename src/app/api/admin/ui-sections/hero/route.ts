@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { translateText } from "@/lib/services/translation.service";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // Dynamic route configuration
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export async function GET() {
       success: true,
     });
   } catch (error) {
-    console.error("Error fetching hero section:", error);
+    logger.error("Error fetching hero section:", error);
     return NextResponse.json(
       {
         error: "Failed to fetch hero section",
@@ -50,12 +51,12 @@ export async function PUT(request: NextRequest) {
     });
 
     // 자동 번역 처리
-    let translations: Record<string, any> = {};
+    let translations: Record<string, unknown> = {};
 
     if (autoTranslate && content.slides) {
       // 영어 번역
       const enSlides = await Promise.all(
-        content.slides.map(async (slide: any) => {
+        content.slides.map(async (slide: unknown) => {
           const translatedSlide = { ...slide };
 
           if (slide.title) {
@@ -87,7 +88,7 @@ export async function PUT(request: NextRequest) {
 
       // 일본어 번역
       const jpSlides = await Promise.all(
-        content.slides.map(async (slide: any) => {
+        content.slides.map(async (slide: unknown) => {
           const translatedSlide = { ...slide };
 
           if (slide.title) {
@@ -130,10 +131,10 @@ export async function PUT(request: NextRequest) {
       section = await prisma.uISection.update({
         where: { id: existingSection.id },
         data: {
-          content: content as any,
+          content: content as unknown,
           visible: visible !== undefined ? visible : true,
           translations: autoTranslate
-            ? (translations as any)
+            ? (translations as unknown)
             : existingSection.translations,
         },
       });
@@ -145,10 +146,10 @@ export async function PUT(request: NextRequest) {
           type: "hero",
           title: "Hero Section",
           subtitle: "Main banner slides",
-          content: content as any,
+          content: content as unknown,
           visible: visible !== undefined ? visible : true,
           order: 1,
-          translations: autoTranslate ? (translations as any) : {},
+          translations: autoTranslate ? (translations as unknown) : {},
         },
       });
     }
@@ -158,7 +159,7 @@ export async function PUT(request: NextRequest) {
       success: true,
     });
   } catch (error) {
-    console.error("Error updating hero section:", error);
+    logger.error("Error updating hero section:", error);
     return NextResponse.json(
       {
         error: "Failed to update hero section",

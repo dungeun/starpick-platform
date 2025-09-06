@@ -7,6 +7,7 @@ import { verifyJWT } from "@/lib/auth/jwt";
 // Dynamic route configuration
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // GET: 사용자의 소셜 계정 연동 상태 조회
 export async function GET(req: NextRequest) {
   try {
@@ -49,7 +50,7 @@ export async function GET(req: NextRequest) {
       connectedProviders: socialAccounts.map((acc) => acc.provider),
     });
   } catch (error) {
-    console.error("Failed to get social accounts:", error);
+    logger.error("Failed to get social accounts:", error);
     return NextResponse.json(
       { error: "Failed to get social accounts" },
       { status: 500 },
@@ -127,7 +128,7 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Failed to save social account:", error);
+    logger.error("Failed to save social account:", error);
     return NextResponse.json(
       { error: "Failed to save social account" },
       { status: 500 },
@@ -173,7 +174,7 @@ export async function DELETE(req: NextRequest) {
       message: `${provider} 계정 연동이 해제되었습니다.`,
       deletedProvider: deletedAccount.provider,
     });
-  } catch (error: any) {
+  } catch (error: Error | unknown) {
     if (error?.code === "P2025") {
       return NextResponse.json(
         { error: "연동되지 않은 계정입니다." },
@@ -181,7 +182,7 @@ export async function DELETE(req: NextRequest) {
       );
     }
 
-    console.error("Failed to disconnect social account:", error);
+    logger.error("Failed to disconnect social account:", error);
     return NextResponse.json(
       { error: "Failed to disconnect social account" },
       { status: 500 },

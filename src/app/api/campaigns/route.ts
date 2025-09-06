@@ -1,5 +1,10 @@
+/**
+ * @deprecated 이 API는 /api/v2/campaigns로 마이그레이션되었습니다.
+ * 새로운 통합 API를 사용해주세요.
+ * Migration Date: 2024-08
+ */
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db/prisma";
+import { database } from "@/lib/db/index-new";
 import {
   requireAuth,
   createAuthResponse,
@@ -21,6 +26,12 @@ import { CampaignCache, CategoryStatsCache } from "@/lib/utils/redis-cache";
 import { PerformanceTimer, QueryPerformance } from "@/lib/utils/performance";
 import { versionedRouter } from "@/lib/api/versioning";
 import { cachedCampaignService } from "@/services/campaign/CachedCampaignService";
+import { logger } from '../../../lib/logger/production-logger';
+import {
+  CampaignDataMapper,
+  UnifiedCampaign,
+  RawCampaignFromDB,
+} from "@/types/campaign-unified";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -42,7 +53,7 @@ interface CampaignWithBusiness {
   imageId: string | null;
   headerImageUrl: string | null;
   thumbnailImageUrl: string | null;
-  productImages: any;
+  productImages: unknown;
   status: string;
   isPaid: boolean;
   maxApplicants: number;
@@ -72,9 +83,9 @@ interface CampaignWithBusiness {
 
 // 최적화된 캠페인 쿼리 함수
 async function getOptimizedCampaigns(
-  filters: any,
-  pagination: any,
-  orderBy: any,
+  filters: unknown,
+  pagination: unknown,
+  orderBy: unknown,
 ) {
   const timer = new PerformanceTimer("campaigns.optimized_query");
 
@@ -83,69 +94,31 @@ async function getOptimizedCampaigns(
     const campaigns = await QueryPerformance.measure(
       "campaign.findManyWithBusiness",
       async () => {
-        return await prisma.campaign.findMany({
+        return await database.campaign.findMany({
           where: filters,
-          select: {
-            id: true,
-            businessId: true,
-            title: true,
-            description: true,
-            platform: true,
-            budget: true,
-            targetFollowers: true,
-            startDate: true,
-            endDate: true,
-            requirements: true,
-            hashtags: true,
-            imageUrl: true,
-            imageId: true,
-            headerImageUrl: true,
-            thumbnailImageUrl: true,
-            productImages: true,
-            status: true,
-            isPaid: true,
-            maxApplicants: true,
-            rewardAmount: true,
-            createdAt: true,
-            updatedAt: true,
-            categories: {
-              select: {
-                category: {
-                  select: {
-                    id: true,
-                    name: true,
-                    slug: true,
-                  },
-                },
-                isPrimary: true,
-              },
-            },
-            _count: {
-              select: {
-                applications: {
-                  where: {
-                    deletedAt: null,
-                  },
-                },
-              },
-            },
-            // 비즈니스 정보 JOIN
-            business: {
-              select: {
-                id: true,
-                name: true,
-                businessProfile: {
-                  select: {
-                    companyName: true,
-                    businessCategory: true,
-                  },
-                },
-              },
-            },
-          },
           orderBy,
-          skip: pagination.offset,
-          take: pagination.limit,
+          offset: pagination.offset,
+          limit: pagination.limit,
+          select: [
+            "id",
+            "businessId",
+            "title",
+            "description",
+            "platforms",
+            "budget",
+            "targetFollowers",
+            "startDate",
+            "endDate",
+            "requirements",
+            "hashtags",
+            "imageUrl",
+            "thumbnailUrl",
+            "status",
+            "feeRate",
+            "applicationCount",
+            "createdAt",
+            "updatedAt",
+          ],
         });
       },
       { filters, pagination },
@@ -154,7 +127,7 @@ async function getOptimizedCampaigns(
     // 2. 전체 개수 조회 (별도 쿼리이지만 인덱스 최적화됨)
     const total = await QueryPerformance.measure(
       "campaign.count",
-      () => prisma.campaign.count({ where: filters }),
+      () => database.campaign.count({ where: filters }),
       { filters },
     );
 
@@ -172,27 +145,28 @@ async function getOptimizedCategoryStats() {
     "category.stats.optimized",
     async () => {
       // 단일 쿼리로 카테고리별 통계 조회 (인덱스 활용)
-      const rawStats = await prisma.$queryRaw<
-        Array<{
-          categoryId: string;
-          slug: string;
-          name: string;
-          campaignCount: bigint;
-        }>
-      >`
+      const rawStats = (await database.helper.findWithRelations(
+        `
         SELECT 
-          cc."categoryId",
+          c.id as "categoryId",
           c.slug,
           c.name,
-          COUNT(*)::bigint as "campaignCount"
-        FROM "campaign_categories" cc
-        INNER JOIN "categories" c ON cc."categoryId" = c.id
-        INNER JOIN "campaigns" camp ON cc."campaignId" = camp.id
+          COUNT(DISTINCT camp.id)::bigint as "campaignCount"
+        FROM categories c
+        LEFT JOIN campaigns camp ON c.id = camp."categoryId"
         WHERE camp.status = 'ACTIVE' 
           AND camp."deletedAt" IS NULL
-        GROUP BY cc."categoryId", c.slug, c.name
+        GROUP BY c.id, c.slug, c.name
+        HAVING COUNT(camp.id) > 0
         ORDER BY "campaignCount" DESC
-      `;
+        `,
+        [],
+      )) as Array<{
+        categoryId: string;
+        slug: string;
+        name: string;
+        campaignCount: bigint;
+      }>;
 
       // BigInt를 number로 변환
       const stats: Record<string, number> = {};
@@ -206,67 +180,73 @@ async function getOptimizedCategoryStats() {
   );
 }
 
-// 응답 데이터 포맷팅 함수
+// 응답 데이터 포맷팅 함수 - UnifiedCampaign 기반
 function formatCampaignResponse(
-  campaign: any,
+  campaign: CampaignWithBusiness,
   index?: number,
   isRanking?: boolean,
-): any {
-  const today = new Date();
-  const endDate = new Date(campaign.endDate);
-  const timeDiff = endDate.getTime() - today.getTime();
-  const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
-
-  return {
+): unknown {
+  // UnifiedCampaign으로 변환
+  const unified = CampaignDataMapper.fromRawDB({
     id: campaign.id,
     title: campaign.title,
-    brand:
-      campaign.business?.businessProfile?.companyName ||
-      campaign.business?.name ||
-      "Unknown",
-    brand_name:
-      campaign.business?.businessProfile?.companyName ||
-      campaign.business?.name ||
-      "Unknown",
-    description: campaign.description || "",
-    budget: campaign.budget,
-    deadline: Math.max(0, daysDiff),
+    description: campaign.description,
+    budget: campaign.budget || 0,
+    startDate: campaign.startDate.toISOString(),
+    endDate: campaign.endDate.toISOString(),
+    applicationDeadline: campaign.endDate.toISOString(),
+    maxApplicants: campaign.maxApplicants,
+    thumbnailImageUrl: campaign.thumbnailImageUrl,
     category:
-      campaign.categories?.find((c: any) => c.isPrimary)?.category?.slug ||
-      campaign.categories?.[0]?.category?.slug ||
-      "other",
-    categoryName:
-      campaign.categories?.find((c: any) => c.isPrimary)?.category?.name ||
+      campaign.categories?.find((c) => c.isPrimary)?.category?.name ||
       campaign.categories?.[0]?.category?.name ||
       "Other",
     platforms: [campaign.platform?.toLowerCase() || "unknown"],
-    required_followers: campaign.targetFollowers,
-    location: "전국",
-    view_count: 0,
-    applicants: campaign._count.applications,
-    applicant_count: campaign._count.applications,
-    maxApplicants: campaign.maxApplicants,
-    rewardAmount: campaign.rewardAmount,
-    imageUrl:
-      campaign.thumbnailImageUrl ||
-      campaign.headerImageUrl ||
-      campaign.imageUrl ||
-      "/images/campaigns/default.jpg",
-    image_url:
-      campaign.thumbnailImageUrl ||
-      campaign.headerImageUrl ||
-      campaign.imageUrl ||
-      "/images/campaigns/default.jpg",
+    requiredFollowers: campaign.targetFollowers || 0,
+    status: campaign.status,
+    viewCount: 0, // 임시값 - 실제 조회수 필드 없음
+    createdAt: campaign.createdAt.toISOString(),
+    updatedAt: campaign.updatedAt.toISOString(),
+    business: {
+      id: campaign.business.id,
+      name: campaign.business.name,
+      businessProfile: campaign.business.businessProfile,
+    },
+    _count: {
+      applications: campaign._count.applications,
+    },
     tags: parseHashtags(campaign.hashtags),
-    status: campaign.status?.toLowerCase() || "unknown",
-    created_at: campaign.createdAt?.toISOString() || new Date().toISOString(),
-    createdAt: campaign.createdAt?.toISOString() || new Date().toISOString(),
-    start_date: campaign.startDate,
-    end_date: campaign.endDate,
-    requirements: campaign.requirements || "",
-    application_deadline: campaign.endDate,
+    requirements: campaign.requirements,
+    location: "전국", // 기본값
+  } as RawCampaignFromDB);
+
+  // 하위 호환성을 위해 레거시 필드명도 포함
+  const legacyFormat = {
+    ...unified,
+    // 레거시 필드명 지원
+    brand_name: unified.brand,
+    applicant_count: unified.applicants,
+    required_followers: unified.requiredFollowers,
+    view_count: unified.viewCount,
+    image_url: unified.imageUrl,
+    created_at: unified.createdAt,
+    start_date: unified.startDate,
+    end_date: unified.endDate,
+    application_deadline: unified.applicationDeadline,
+    deadline: unified.daysLeft,
+    category:
+      campaign.categories?.find((c) => c.isPrimary)?.category?.slug ||
+      campaign.categories?.[0]?.category?.slug ||
+      "other",
+    categoryName:
+      campaign.categories?.find((c) => c.isPrimary)?.category?.name ||
+      campaign.categories?.[0]?.category?.name ||
+      "Other",
+    rewardAmount: campaign.rewardAmount,
     ...(isRanking && typeof index === "number" && { rank: index + 1 }),
   };
+
+  return legacyFormat;
 }
 
 // 해시태그 파싱 최적화
@@ -342,7 +322,7 @@ async function handleGetV1(request: NextRequest) {
     }
 
     // 기존 최적화된 로직 유지
-    const where: any = {
+    const where: unknown = {
       deletedAt: null,
       status: status?.toUpperCase() || "ACTIVE",
     };
@@ -361,7 +341,7 @@ async function handleGetV1(request: NextRequest) {
       where.platform = platform.toUpperCase();
     }
 
-    let orderBy: any[] = [{ createdAt: "desc" }];
+    let orderBy: unknown[] = [{ createdAt: "desc" }];
 
     if (ranking || recommended) {
       if (sort === "deadline") {
@@ -393,7 +373,7 @@ async function handleGetV1(request: NextRequest) {
         orderBy,
       );
 
-      const formattedCampaigns = campaigns.map((campaign: any, index: number) =>
+      const formattedCampaigns = campaigns.map((campaign: unknown, index: number) =>
         formatCampaignResponse(campaign, index, ranking),
       );
 
@@ -432,7 +412,7 @@ async function handleGetV1(request: NextRequest) {
       timer.end();
       return result;
     } catch (queryError) {
-      console.error("V1 query error:", queryError);
+      logger.error("V1 query error:", queryError);
       timer.end();
       return {
         campaigns: [],
@@ -479,7 +459,7 @@ async function handleGetV2(request: NextRequest) {
           description: campaign.description,
           status: campaign.status,
           category:
-            campaign.categories?.find((c: any) => c.isPrimary)?.category
+            campaign.categories?.find((c: unknown) => c.isPrimary)?.category
               ?.slug || "other",
           targetAmount: campaign.budget,
           currentAmount: campaign.currentAmount || 0,
@@ -566,7 +546,7 @@ export async function GET(request: NextRequest) {
       v2: handleGetV2,
     });
   } catch (error) {
-    console.error("Campaigns API Error Details:", {
+    logger.error("Campaigns API Error Details:", {
       message: error instanceof Error ? error.message : String(error),
       stack: error instanceof Error ? error.stack : undefined,
       name: error instanceof Error ? error.name : typeof error,
@@ -578,7 +558,7 @@ export async function GET(request: NextRequest) {
 // v1 POST 핸들러 - 기존 형식 유지
 async function handlePostV1(request: NextRequest) {
   const timer = new PerformanceTimer("api.campaigns.POST.v1");
-  let user: any = null;
+  let user: User | null = null;
 
   try {
     const authResult = await requireAuth(request, ["BUSINESS"]);
@@ -623,25 +603,28 @@ async function handlePostV1(request: NextRequest) {
     const campaign = await QueryPerformance.measure(
       "campaign.create",
       () =>
-        prisma.campaign.create({
+        database.campaign.create({
           data: {
             businessId: user.id,
             title: validatedData.title,
             description: validatedData.description,
-            platform: validatedData.platform,
+            platforms: [validatedData.platform],
             budget: validatedData.budget,
             targetFollowers: validatedData.targetFollowers,
             startDate: new Date(validatedData.startDate),
             endDate: new Date(validatedData.endDate),
+            applicationDeadline: new Date(validatedData.endDate),
             requirements: validatedData.requirements,
-            hashtags: validatedData.hashtags
-              ? JSON.stringify(validatedData.hashtags)
-              : undefined,
-            maxApplicants: validatedData.maxApplicants,
-            rewardAmount: validatedData.rewardAmount,
-            location: validatedData.location,
+            hashtags: validatedData.hashtags || [],
+            keywords: validatedData.hashtags || [],
+            applicationCount: validatedData.maxApplicants,
+            feeRate: validatedData.rewardAmount
+              ? validatedData.rewardAmount / validatedData.budget
+              : 0.1,
             status: "DRAFT",
-            isPaid: false,
+            isPromoted: false,
+            createdAt: new Date(),
+            updatedAt: new Date(),
           },
         }),
       { userId: user.id, platform: validatedData.platform },
@@ -669,7 +652,7 @@ async function handlePostV1(request: NextRequest) {
 // v2 POST 핸들러 - JSON:API 형식 + Event-Driven
 async function handlePostV2(request: NextRequest) {
   const timer = new PerformanceTimer("api.campaigns.POST.v2");
-  let user: any = null;
+  let user: User | null = null;
 
   try {
     const authResult = await requireAuth(request, ["BUSINESS"]);

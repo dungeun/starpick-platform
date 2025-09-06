@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { X } from "lucide-react";
 
+import { logger } from '../../lib/logger/production-logger';
 interface Category {
   id: string;
   name: string;
@@ -127,7 +128,7 @@ export default function CategoryFormModal({
         }
       }
     } catch (error) {
-      console.error("Error saving category:", error);
+      logger.error("Error saving category:", error);
       setErrors({ general: "저장 중 오류가 발생했습니다." });
     } finally {
       setLoading(false);

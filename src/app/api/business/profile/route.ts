@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
     try {
       user = await verifyJWT(token);
     } catch (jwtError) {
-      console.error("JWT verification error:", jwtError);
+      logger.error("JWT verification error:", jwtError);
       return NextResponse.json({ error: "Invalid token" }, { status: 401 });
     }
 
@@ -69,7 +70,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(profileData);
   } catch (error) {
-    console.error("Business profile fetch error:", error);
+    logger.error("Business profile fetch error:", error);
     return NextResponse.json(
       { error: "Failed to fetch business profile" },
       { status: 500 },
@@ -92,7 +93,7 @@ export async function PUT(request: NextRequest) {
     try {
       user = await verifyJWT(token);
     } catch (jwtError) {
-      console.error("JWT verification error:", jwtError);
+      logger.error("JWT verification error:", jwtError);
       return NextResponse.json({ error: "Invalid token" }, { status: 401 });
     }
 
@@ -162,7 +163,7 @@ export async function PUT(request: NextRequest) {
       profile: profileData,
     });
   } catch (error) {
-    console.error("Business profile update error:", error);
+    logger.error("Business profile update error:", error);
     return NextResponse.json(
       { error: "Failed to update business profile" },
       { status: 500 },

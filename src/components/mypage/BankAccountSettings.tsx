@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLanguage } from "@/hooks/useLanguage";
 import BankingInfo from "./BankingInfo";
 
+import { logger } from '../../lib/logger/production-logger';
 interface BankInfo {
   accountType: "domestic" | "international";
   domestic: {
@@ -271,19 +272,19 @@ export default function BankAccountSettings({
 
                   if (data.accountType === "domestic") {
                     if (
-                      !(accountData as any).bankName ||
-                      !(accountData as any).accountNumber ||
-                      !(accountData as any).accountHolder
+                      !(accountData as unknown).bankName ||
+                      !(accountData as unknown).accountNumber ||
+                      !(accountData as unknown).accountHolder
                     ) {
                       alert("모든 필수 정보를 입력해주세요.");
                       return;
                     }
                   } else {
                     if (
-                      !(accountData as any).englishName ||
-                      !(accountData as any).accountNumber ||
-                      !(accountData as any).bankEnglishName ||
-                      !(accountData as any).swiftCode
+                      !(accountData as unknown).englishName ||
+                      !(accountData as unknown).accountNumber ||
+                      !(accountData as unknown).bankEnglishName ||
+                      !(accountData as unknown).swiftCode
                     ) {
                       alert("모든 필수 정보를 입력해주세요.");
                       return;
@@ -309,7 +310,7 @@ export default function BankAccountSettings({
                       setBankInfo(data);
                       // 출금 폼에도 반영
                       if (data.accountType === "domestic") {
-                        (setWithdrawalForm as any)((prev: any) => ({
+                        (setWithdrawalForm as unknown)((prev: unknown) => ({
                           ...prev,
                           bankName: data.domestic.bankName,
                           accountNumber: data.domestic.accountNumber,
@@ -322,7 +323,7 @@ export default function BankAccountSettings({
                       alert("계좌 정보 저장에 실패했습니다.");
                     }
                   } catch (error) {
-                    console.error("계좌 정보 저장 오류:", error);
+                    logger.error("계좌 정보 저장 오류:", error);
                     alert("계좌 정보 저장 중 오류가 발생했습니다.");
                   }
                 }}

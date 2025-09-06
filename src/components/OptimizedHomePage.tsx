@@ -8,7 +8,7 @@ import { AuthService, User } from "@/lib/auth";
 import { useUIConfigStore } from "@/lib/stores/ui-config.store";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import CampaignCard from "@/components/CampaignCard";
@@ -17,7 +17,7 @@ import CampaignCard from "@/components/CampaignCard";
 import {
   StaticUITexts,
   createTranslationFunction,
-} from "@/lib/cache/json-loader";
+} from "@/types/cache";
 
 // Lucide 픽토그램 아이콘 import
 import {
@@ -84,12 +84,12 @@ interface Campaign {
   brand?: string;
   applicants?: number;
   maxApplicants?: number;
-  deadline?: any;
+  deadline?: unknown;
   category?: string;
   platforms?: string[];
   description?: string;
   createdAt?: string;
-  budget?: any;
+  budget?: unknown;
   imageUrl?: string;
   thumbnailUrl?: string;
   reward?: number;
@@ -170,7 +170,7 @@ function OptimizedHomePage({
         (slide) =>
           slide &&
           typeof slide === "object" &&
-          (slide as any).visible !== false,
+          (slide as unknown).visible !== false,
       );
     }
     return config.mainPage?.heroSlides?.filter((slide) => slide.visible) || [];
@@ -184,7 +184,7 @@ function OptimizedHomePage({
     ) {
       return categorySection.content.categories.filter(
         (cat) =>
-          cat && typeof cat === "object" && (cat as any).visible !== false,
+          cat && typeof cat === "object" && (cat as unknown).visible !== false,
       );
     }
     return config.mainPage?.categoryMenus?.filter((menu) => menu.visible) || [];
@@ -245,7 +245,7 @@ function OptimizedHomePage({
   }, []);
 
   // 카테고리 아이콘 매핑
-  const categoryIcons: Record<string, any> = {
+  const categoryIcons: Record<string, unknown> = {
     뷰티: Sparkles,
     패션: Shirt,
     음식: UtensilsCrossed,
@@ -314,42 +314,42 @@ function OptimizedHomePage({
         <section className="relative h-[400px] overflow-hidden">
           {bannerSlides.map((slide, index) => (
             <div
-              key={(slide as any)?.id || index}
+              key={(slide as unknown)?.id || index}
               className={`absolute inset-0 transition-opacity duration-500 ${
                 index === currentSlide ? "opacity-100" : "opacity-0"
               }`}
               style={{
                 background:
-                  (slide as any)?.bgColor ||
+                  (slide as unknown)?.bgColor ||
                   "linear-gradient(to right, #3B82F6, #8B5CF6)",
               }}
             >
               <div className="container mx-auto px-4 h-full flex items-center">
                 <div className="text-white max-w-2xl">
-                  {(slide as any)?.tag && (
+                  {(slide as unknown)?.tag && (
                     <span className="inline-block px-3 py-1 bg-white/20 rounded-full text-sm mb-4">
-                      {(slide as any)?.tag}
+                      {(slide as unknown)?.tag}
                     </span>
                   )}
                   <h1 className="text-4xl font-bold mb-4">
-                    {(slide as any)?.title ||
+                    {(slide as unknown)?.title ||
                       t(
                         "home.hero.title",
                         "브랜드와 인플루언서를 연결하는 플랫폼",
                       )}
                   </h1>
                   <p className="text-xl mb-8">
-                    {(slide as any)?.subtitle ||
+                    {(slide as unknown)?.subtitle ||
                       t(
                         "home.hero.subtitle",
                         "최고의 마케팅 캠페인을 경험해보세요",
                       )}
                   </p>
                   <Link
-                    href={(slide as any)?.link || "/campaigns"}
+                    href={(slide as unknown)?.link || "/campaigns"}
                     className="inline-block bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition"
                   >
-                    {(slide as any)?.buttonText ||
+                    {(slide as unknown)?.buttonText ||
                       t("home.hero.cta", "캠페인 둘러보기")}
                   </Link>
                 </div>
@@ -398,18 +398,18 @@ function OptimizedHomePage({
         <div className="container mx-auto px-4">
           <div className="flex gap-6 overflow-x-auto pb-2">
             {menuCategories.map((category, index) => {
-              const Icon = categoryIcons[(category as any)?.name] || Home;
+              const Icon = categoryIcons[(category as unknown)?.name] || Home;
               return (
                 <Link
                   key={index}
-                  href={`/categories/${(category as any)?.slug || (category as any)?.name}`}
+                  href={`/categories/${(category as unknown)?.slug || (category as unknown)?.name}`}
                   className="flex flex-col items-center min-w-[80px] group"
                 >
                   <div className="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mb-2 group-hover:bg-blue-100 transition">
                     <Icon className="w-6 h-6 text-gray-600 group-hover:text-blue-600" />
                   </div>
                   <span className="text-sm text-gray-700 group-hover:text-blue-600">
-                    {(category as any)?.name}
+                    {(category as unknown)?.name}
                   </span>
                 </Link>
               );

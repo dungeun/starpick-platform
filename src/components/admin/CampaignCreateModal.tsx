@@ -5,6 +5,7 @@ import { X, Upload } from "lucide-react";
 import { adminApi } from "@/lib/admin-api";
 import { ImageUpload } from "@/components/ui/ImageUpload";
 
+import { logger } from '../../lib/logger/production-logger';
 interface CampaignCreateModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -99,7 +100,7 @@ export default function CampaignCreateModal({
         setError(data.error || "캠페인 생성에 실패했습니다.");
       }
     } catch (error) {
-      console.error("캠페인 생성 오류:", error);
+      logger.error("캠페인 생성 오류:", error);
       setError("캠페인 생성 중 오류가 발생했습니다.");
     } finally {
       setLoading(false);

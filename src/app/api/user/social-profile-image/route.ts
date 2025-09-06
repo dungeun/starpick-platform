@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyJWT } from "@/lib/auth/jwt";
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // GET: 소셜 로그인 프로필 이미지 가져오기
 export async function GET(req: NextRequest) {
   try {
@@ -125,7 +126,7 @@ export async function GET(req: NextRequest) {
           });
         }
       } catch (apiError) {
-        console.error(`Failed to fetch ${provider} profile image:`, apiError);
+        logger.error(`Failed to fetch ${provider} profile image:`, apiError);
         // API 호출이 실패해도 에러를 반환하지 않고, 저장된 이미지나 기본값 사용
       }
     }
@@ -156,7 +157,7 @@ export async function GET(req: NextRequest) {
       { status: 200 },
     );
   } catch (error) {
-    console.error("Failed to get social profile image:", error);
+    logger.error("Failed to get social profile image:", error);
     return NextResponse.json(
       { error: "Failed to get social profile image" },
       { status: 500 },

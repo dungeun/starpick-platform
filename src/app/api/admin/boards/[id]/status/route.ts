@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/lib/auth/middleware";
 
+import { logger } from '../../../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -34,7 +35,7 @@ export async function PATCH(
       { status: 501 },
     );
   } catch (error) {
-    console.error("Failed to update board status:", error);
+    logger.error("Failed to update board status:", error);
     return NextResponse.json(
       { success: false, error: "상태 변경 중 오류가 발생했습니다" },
       { status: 500 },

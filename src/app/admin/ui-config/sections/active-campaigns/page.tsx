@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, Save, Globe } from "lucide-react";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 interface ActiveCampaignsSection {
   title: string;
   subtitle?: string;
@@ -51,7 +52,7 @@ export default function ActiveCampaignsSectionEditPage() {
         }
       }
     } catch (error) {
-      console.error("Error loading section:", error);
+      logger.error("Error loading section:", error);
     } finally {
       setLoading(false);
     }
@@ -89,7 +90,7 @@ export default function ActiveCampaignsSectionEditPage() {
         throw new Error("Save failed");
       }
     } catch (error) {
-      console.error("Error saving section:", error);
+      logger.error("Error saving section:", error);
       alert("저장 중 오류가 발생했습니다.");
     } finally {
       setSaving(false);

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Eye, EyeOff, Plus, Trash2, Save, TestTube } from "lucide-react";
 
+import { logger } from '../../lib/logger/production-logger';
 interface ApiConfig {
   id?: string;
   service: string;
@@ -107,7 +108,7 @@ export function ApiConfigSection() {
         setEditingConfigs(editing);
       }
     } catch (error) {
-      console.error("Failed to load API configs:", error);
+      logger.error("Failed to load API configs:", error);
     } finally {
       setLoading(false);
     }
@@ -156,7 +157,7 @@ export function ApiConfigSection() {
         throw new Error("Failed to save");
       }
     } catch (error) {
-      console.error("Save error:", error);
+      logger.error("Save error:", error);
       alert("API 설정 저장에 실패했습니다.");
     } finally {
       setSaving(null);
@@ -185,7 +186,7 @@ export function ApiConfigSection() {
         alert("API 설정이 삭제되었습니다.");
       }
     } catch (error) {
-      console.error("Delete error:", error);
+      logger.error("Delete error:", error);
       alert("API 설정 삭제에 실패했습니다.");
     }
   };

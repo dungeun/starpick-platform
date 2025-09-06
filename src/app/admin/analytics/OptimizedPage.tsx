@@ -7,6 +7,7 @@ import { apiGet } from "@/lib/api/client";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { Loader2 } from "lucide-react";
 
+import { logger } from '../../../lib/logger/production-logger';
 // Lazy load heavy chart components
 const ChartComponents = lazy(
   () => import("@/components/admin/analytics/ChartComponents"),
@@ -74,7 +75,7 @@ export default function OptimizedAnalyticsPage() {
       const data = await response.json();
       setData(data);
     } catch (error) {
-      console.error("Failed to fetch analytics:", error);
+      logger.error("Failed to fetch analytics:", error as Error);
     } finally {
       setLoading(false);
     }

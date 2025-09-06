@@ -5,6 +5,7 @@
 
 import { z } from "zod";
 
+import { logger } from '../logger/production-logger';
 // 환경 변수 스키마 정의
 const envSchema = z.object({
   // Node Environment
@@ -70,9 +71,9 @@ class ConfigManager {
       }
     } catch (error) {
       if (error instanceof z.ZodError) {
-        console.error("❌ 환경 변수 검증 실패:");
+        logger.error("❌ 환경 변수 검증 실패:");
         error.issues.forEach((err) => {
-          console.error(`  - ${err.path.join(".")}: ${err.message}`);
+          logger.error(`  - ${err.path.join(".")}: ${err.message}`);
         });
         throw new Error("환경 변수 설정이 올바르지 않습니다.");
       }

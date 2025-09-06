@@ -1,15 +1,15 @@
 import { headers } from "next/headers";
 import HomePage from "@/components/HomePage";
-import { LanguageCode, isLanguageCode } from "@/types/global";
+import { LanguageCode } from "@/types/global";
 import { homepageManager } from "@/lib/cache/homepage-manager";
 import { loadStaticUITexts } from "@/lib/cache/json-loader";
 import { preloadHomePageData } from "@/lib/cache/preload-service";
 import { getSeoConfig } from "@/lib/seo-config";
-import { prisma } from "@/lib/db/prisma";
+import { serviceConfig } from "@/config/service.config";
 import type { Metadata, Viewport } from "next";
 
-// 검색엔진 수준 최적화: 정적 생성 + ISR (10분마다 갱신)
-export const revalidate = 600;
+// 검색엔진 수준 최적화: 정적 생성 + ISR (개발모드: 즉시, 프로덕션: 10분마다 갱신)
+export const revalidate = process.env.NODE_ENV === "development" ? 0 : 600;
 
 // Viewport 설정 (theme-color 포함)
 export const viewport: Viewport = {
@@ -33,16 +33,12 @@ export default async function Page() {
     initialLanguage = "jp";
   }
 
-  // 하이브리드 접근: JSON + 캠페인 데이터
+  // 하이브리드 접근: JSON + 연예인 데이터
   const [sectionsData, staticTexts, fullData] = await Promise.all([
     homepageManager.getSectionsByLanguage(initialLanguage),
     loadStaticUITexts(initialLanguage),
-    preloadHomePageData(), // 캠페인, 언어팩, 카테고리 통계 포함
+    preloadHomePageData(), // 연예인, 언어팩, 카테고리 통계 포함
   ]);
-
-  console.log(
-    `Page loaded in ${Date.now() - startTime}ms, hybrid: sections=${sectionsData.length}, campaigns=${fullData.campaigns.length}`,
-  );
 
   // 클라이언트 컴포넌트에 하이브리드 데이터 전달
   return (
@@ -50,7 +46,7 @@ export default async function Page() {
       initialSections={sectionsData}
       initialLanguage={initialLanguage}
       staticUITexts={staticTexts}
-      initialCampaigns={fullData.campaigns}
+      initialEntertainers={fullData.entertainers || []}
       initialLanguagePacks={fullData.languagePacks}
       initialCategoryStats={fullData.categoryStats}
       preloadMetadata={{
@@ -65,26 +61,19 @@ export default async function Page() {
 // 동적 메타데이터 생성
 export async function generateMetadata(): Promise<Metadata> {
   try {
-    // 사이트 설정 불러오기
-    const siteSettings = await prisma.siteConfig.findFirst({
-      where: { key: "site_title" },
-    });
-
     // SEO 설정 불러오기
     const seoConfig = await getSeoConfig();
 
     // 동적 title과 description 생성
-    const siteName = siteSettings?.value || seoConfig.title || "LinkPick";
-    const siteDescription =
-      seoConfig.description || "브랜드와 인플루언서를 연결하는 마케팅 플랫폼";
+    const siteName = serviceConfig.text.shortTitle;
+    const siteDescription = serviceConfig.text.description;
 
     // SEO 설정에서 메타 제목을 가져오거나 기본값 생성
-    const title = seoConfig.title || `${siteName} - 인플루언서 마케팅 플랫폼`;
+    const title = seoConfig.title || `${siteName} - 연예인 매칭 플랫폼`;
 
     // 웹사이트 SEO 설정에서 메타데이터 정보 가져오기
     const metaDescription = siteDescription;
-    const metaKeywords =
-      seoConfig.keywords || "인플루언서, 마케팅, 브랜드, 광고, 소셜미디어";
+    const metaKeywords = serviceConfig.text.keywords;
     const ogImage = "/og-image.png";
     const ogTitle = title;
     const ogDescription = metaDescription;
@@ -107,8 +96,8 @@ export async function generateMetadata(): Promise<Metadata> {
         title: ogTitle,
         description: ogDescription,
         images: [ogImage],
-        site: "@linkpick_kr",
-        creator: "@linkpick_kr",
+        site: "@starpick_kr",
+        creator: "@starpick_kr",
       },
       robots: seoConfig.robots || "index, follow",
       authors: [{ name: seoConfig.author || siteName }],
@@ -118,12 +107,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
     // 폴백 메타데이터
     return {
-      title: "LinkPick - 인플루언서 마케팅 플랫폼",
-      description: "브랜드와 인플루언서를 연결하는 마케팅 플랫폼",
-      keywords: ["인플루언서", "마케팅", "브랜드", "광고", "소셜미디어"],
+      title: "StarPick - 연예인 매칭 플랫폼",
+      description: "연예인과 행사 주최자를 연결하는 혁신적인 플랫폼",
+      keywords: ["연예인", "매칭", "행사", "이벤트", "엔터테인먼트"],
       openGraph: {
-        title: "LinkPick - 인플루언서 마케팅 플랫폼",
-        description: "브랜드와 인플루언서를 연결하는 마케팅 플랫폼",
+        title: "StarPick - 연예인 매칭 플랫폼",
+        description: "연예인과 행사 주최자를 연결하는 혁신적인 플랫폼",
         images: ["/og-image.png"],
       },
     };

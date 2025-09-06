@@ -20,7 +20,7 @@ interface LanguagePack {
 }
 
 async function generateStaticLanguagePacks() {
-  console.log("🔄 언어팩 정적 파일 생성 시작...");
+  logger.info("🔄 언어팩 정적 파일 생성 시작...");
 
   try {
     // DB에서 모든 언어팩 가져오기
@@ -34,7 +34,7 @@ async function generateStaticLanguagePacks() {
         category: true,
       },
     });
-    console.log(
+    logger.info(
       `✅ ${packs.length}개 언어팩 로드 완료 (${Date.now() - startTime}ms)`,
     );
 
@@ -69,7 +69,7 @@ async function generateStaticLanguagePacks() {
       path.join(outputDir, "all-packs.json"),
       JSON.stringify(allPacks, null, 2),
     );
-    console.log("✅ all-packs.json 생성 완료");
+    logger.info("✅ all-packs.json 생성 완료");
 
     // 2. 언어별 파일 생성 (더 작은 번들 사이즈)
     const languages = ["ko", "en", "jp"] as const;
@@ -83,7 +83,7 @@ async function generateStaticLanguagePacks() {
         path.join(outputDir, `${lang}.json`),
         JSON.stringify(langPack, null, 2),
       );
-      console.log(`✅ ${lang}.json 생성 완료`);
+      logger.info(`✅ ${lang}.json 생성 완료`);
     }
 
     // 3. 카테고리별 파일 생성
@@ -93,7 +93,7 @@ async function generateStaticLanguagePacks() {
         JSON.stringify(categoryPacks, null, 2),
       );
     }
-    console.log(
+    logger.info(
       `✅ ${Object.keys(categorized).length}개 카테고리 파일 생성 완료`,
     );
 
@@ -118,7 +118,7 @@ export type LanguagePackKey = ${packs.map((p) => `'${p.key}'`).join(" | ")};
 `;
 
     await fs.writeFile(path.join(outputDir, "types.ts"), typeDefinition);
-    console.log("✅ TypeScript 타입 정의 생성 완료");
+    logger.info("✅ TypeScript 타입 정의 생성 완료");
 
     // 5. 메타데이터 생성
     const metadata = {
@@ -139,7 +139,7 @@ export type LanguagePackKey = ${packs.map((p) => `'${p.key}'`).join(" | ")};
       path.join(outputDir, "metadata.json"),
       JSON.stringify(metadata, null, 2),
     );
-    console.log("✅ 메타데이터 생성 완료");
+    logger.info("✅ 메타데이터 생성 완료");
 
     // 6. 빠른 액세스를 위한 인덱스 파일 생성
     const indexContent = `// Auto-generated index file
@@ -149,6 +149,7 @@ import en from './en.json';
 import jp from './jp.json';
 import metadata from './metadata.json';
 
+import { logger } from '../logger/production-logger';
 export { allPacks, ko, en, jp, metadata };
 
 export type { LanguagePack, LanguagePacks, LanguageCode, LanguagePackKey } from './types';
@@ -170,17 +171,17 @@ export function getLanguagePack(key: string): { ko: string; en: string; jp: stri
 `;
 
     await fs.writeFile(path.join(outputDir, "index.ts"), indexContent);
-    console.log("✅ 인덱스 파일 생성 완료");
+    logger.info("✅ 인덱스 파일 생성 완료");
 
-    console.log("\n📊 생성 완료 통계:");
-    console.log(`  - 총 언어팩: ${packs.length}개`);
-    console.log(
+    logger.info("\n📊 생성 완료 통계:");
+    logger.info(`  - 총 언어팩: ${packs.length}개`);
+    logger.info(
       `  - 전체 크기: ${(JSON.stringify(allPacks).length / 1024).toFixed(2)}KB`,
     );
-    console.log(`  - 출력 경로: ${outputDir}`);
-    console.log("\n🎉 언어팩 정적 파일 생성 완료!");
+    logger.info(`  - 출력 경로: ${outputDir}`);
+    logger.info("\n🎉 언어팩 정적 파일 생성 완료!");
   } catch (error) {
-    console.error("❌ 언어팩 생성 실패:", error);
+    logger.error("❌ 언어팩 생성 실패:", error);
     process.exit(1);
   } finally {
     await prisma.$disconnect();

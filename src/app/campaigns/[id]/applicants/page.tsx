@@ -29,6 +29,7 @@ import {
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
+import { logger } from '../../../../lib/logger/production-logger';
 interface Applicant {
   id: string;
   name: string;
@@ -183,7 +184,7 @@ export default function CampaignApplicantsPage() {
         if (response.ok) {
           const data = await response.json();
           // API 응답을 현재 UI 형식에 맞게 변환
-          const formattedApplicants = data.applications.map((app: any) => ({
+          const formattedApplicants = data.applications.map((app: unknown) => ({
             id: app.id,
             name: app.influencer?.name || "",
             email: app.influencer?.email || "",
@@ -233,12 +234,12 @@ export default function CampaignApplicantsPage() {
           setFilteredApplicants(formattedApplicants);
         } else {
           // 에러 처리 - mock 데이터 사용
-          console.error("Failed to fetch applicants, using mock data");
+          logger.error("Failed to fetch applicants, using mock data");
           setApplicants(mockApplicants);
           setFilteredApplicants(mockApplicants);
         }
       } catch (error) {
-        console.error("Error fetching applicants:", error);
+        logger.error("Error fetching applicants:", error);
         // 에러 시 mock 데이터 사용
         setApplicants(mockApplicants);
         setFilteredApplicants(mockApplicants);
@@ -335,7 +336,7 @@ export default function CampaignApplicantsPage() {
         alert(error.error || "상태 변경에 실패했습니다.");
       }
     } catch (error) {
-      console.error("상태 변경 오류:", error);
+      logger.error("상태 변경 오류:", error);
       alert("상태 변경 중 오류가 발생했습니다.");
     }
   };
@@ -387,7 +388,7 @@ export default function CampaignApplicantsPage() {
       setSelectedApplicants([]);
       setShowBulkActions(false);
     } catch (error) {
-      console.error("일괄 처리 오류:", error);
+      logger.error("일괄 처리 오류:", error);
       alert("일괄 처리 중 오류가 발생했습니다.");
     }
   };

@@ -1,5 +1,7 @@
 "use client";
 
+
+import { logger } from '../../../lib/logger/production-logger';
 import { useState, useEffect, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -7,8 +9,9 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserData } from "@/contexts/UserDataContext";
-import { useCampaignData } from "@/hooks/useSharedData";
-import { invalidateCache } from "@/hooks/useCachedData";
+import { useCampaign, useCampaignLike } from "@/hooks/queries/useCampaigns";
+import { useQueryClient } from "@tanstack/react-query";
+import { CAMPAIGN_KEYS } from "@/hooks/queries/useCampaigns";
 import PageLayout from "@/components/layouts/PageLayout";
 import CampaignApplyModal from "@/components/campaign/CampaignApplyModal";
 import CampaignSidebar from "@/components/campaign/CampaignSidebar";
@@ -132,17 +135,21 @@ export default function CampaignDetailPage() {
   const { toast } = useToast();
   const { user } = useAuth();
   const { profileData } = useUserData();
+  const queryClient = useQueryClient();
 
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
 
   const {
-    data: campaign,
+    data: campaignResponse,
     isLoading,
     error,
     refetch: refetchCampaign,
-  } = useCampaignData(params.id as string);
+  } = useCampaign(params.id as string);
+
+  const campaign = campaignResponse?.data;
+  const likeMutation = useCampaignLike(params.id as string);
 
   useEffect(() => {
     if (campaign) {
@@ -162,50 +169,35 @@ export default function CampaignDetailPage() {
       return;
     }
 
-    try {
-      const response = await fetch(`/api/campaigns/${params.id}/like`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("accessToken") || ""}`,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to toggle like");
-      }
-
-      const data = await response.json();
-      setIsLiked(data.saved !== false);
-      setLikeCount(data.likeCount || 0);
-
-      invalidateCache(`campaign_${params.id}_${user?.id}`);
-
-      for (let page = 1; page <= 10; page++) {
-        invalidateCache(`saved_campaigns_${user?.id}_${page}_20`);
-      }
-
-      toast({
-        title: data.saved !== false ? "관심 캠페인 추가" : "관심 캠페인 제거",
-        description:
-          data.saved !== false ? "마이페이지에서 확인할 수 있습니다." : "",
-      });
-    } catch (error) {
-      console.error("Error toggling like:", error);
-      toast({
-        title: "오류",
-        description:
-          error instanceof Error
-            ? error.message
-            : "좋아요 처리 중 문제가 발생했습니다.",
-        variant: "destructive",
-      });
-    }
+    likeMutation.mutate(undefined, {
+      onSuccess: (data) => {
+        // 낙관적 업데이트가 이미 적용되어 있음
+        toast({
+          title: campaign?.isLiked ? "관심 캠페인 제거" : "관심 캠페인 추가",
+          description: !campaign?.isLiked
+            ? "마이페이지에서 확인할 수 있습니다."
+            : "",
+        });
+      },
+      onError: (error) => {
+        logger.error("Error toggling like:", error);
+        toast({
+          title: "오류",
+          description:
+            error instanceof Error
+              ? error.message
+              : "좋아요 처리 중 문제가 발생했습니다.",
+          variant: "destructive",
+        });
+      },
+    });
   };
 
   const handleApplySuccess = () => {
     setShowApplyModal(false);
-    invalidateCache(`campaign_${params.id}_${user?.id}`);
+    queryClient.invalidateQueries({
+      queryKey: CAMPAIGN_KEYS.detail(params.id as string),
+    });
     refetchCampaign();
   };
 
@@ -220,7 +212,7 @@ export default function CampaignDetailPage() {
           url: url,
         });
       } catch (error) {
-        console.error("Error sharing:", error);
+        logger.error("Error sharing:", error);
       }
     } else {
       navigator.clipboard.writeText(url);

@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { logger } from "@/lib/utils/structured-logger";
+import { logger } from "@/lib/logger/production-logger";
 
 export interface MenuItem {
   id: string;

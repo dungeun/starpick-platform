@@ -7,13 +7,13 @@
 
 import fs from "fs/promises";
 import path from "path";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 import { LanguageCode } from "@/types/global";
 
 export interface HomepageSection {
   type: string;
   visible: boolean;
-  data: any;
+  data: unknown;
 }
 
 export interface HomepageData {
@@ -31,7 +31,7 @@ export interface SectionUpdateData {
   sectionId: string;
   type: string;
   visible?: boolean;
-  data: any;
+  data: unknown;
 }
 
 const HOMEPAGE_JSON_PATH = path.join(
@@ -49,8 +49,10 @@ export class HomepageManager {
     try {
       logger.info("Starting comprehensive database → JSON synchronization");
 
-      // 데이터베이스에서 전체 UI Config 가져오기 (올바른 관리자 API 포트 사용)
-      const response = await fetch("http://localhost:3000/api/ui-config", {
+      // 데이터베이스에서 전체 UI Config 가져오기 (동적 포트 사용)
+      const { getInternalApiUrl } = await import("@/lib/utils/api-url");
+      const apiUrl = getInternalApiUrl();
+      const response = await fetch(`${apiUrl}/api/ui-config`, {
         headers: {
           "User-Agent": "HomePage-Sync-Service/1.0.0",
           "Content-Type": "application/json",
@@ -79,7 +81,7 @@ export class HomepageManager {
       // 1. QuickLinks 동기화
       if (mainPageConfig.quickLinks && homepage.sections.quicklinks) {
         const updatedLinks = await Promise.all(
-          mainPageConfig.quickLinks.map(async (link: any) => ({
+          mainPageConfig.quickLinks.map(async (link: unknown) => ({
             id: link.id,
             title: await this.generateMultiLanguageText(link.title),
             url: link.link,
@@ -96,7 +98,7 @@ export class HomepageManager {
       // 2. Hero Slides 동기화
       if (mainPageConfig.heroSlides && homepage.sections.hero) {
         const updatedSlides = await Promise.all(
-          mainPageConfig.heroSlides.map(async (slide: any) => ({
+          mainPageConfig.heroSlides.map(async (slide: unknown) => ({
             id: slide.id,
             title: await this.generateMultiLanguageText(slide.title),
             subtitle: await this.generateMultiLanguageText(slide.subtitle),
@@ -118,7 +120,7 @@ export class HomepageManager {
       // 3. Category Menus 동기화
       if (mainPageConfig.categoryMenus && homepage.sections.category) {
         const updatedCategories = await Promise.all(
-          mainPageConfig.categoryMenus.map(async (cat: any) => ({
+          mainPageConfig.categoryMenus.map(async (cat: unknown) => ({
             id: cat.id,
             name: await this.generateMultiLanguageText(cat.name),
             slug: cat.categoryId,
@@ -166,7 +168,7 @@ export class HomepageManager {
         Array.isArray(mainPageConfig.sectionOrder)
       ) {
         const newOrder = mainPageConfig.sectionOrder.map(
-          (section: any) => section.id || section.type,
+          (section: unknown) => section.id || section.type,
         );
         homepage.sectionOrder = newOrder;
         hasUpdates = true;
@@ -258,7 +260,7 @@ export class HomepageManager {
    * 언어팩에서 번역 찾기
    */
   private findTranslation(
-    languagePacks: any[],
+    languagePacks: unknown[],
     key: string,
     language: string,
   ): string | null {
@@ -397,9 +399,9 @@ export class HomepageManager {
    */
   async generateSectionTranslation(
     sectionId: string,
-    sourceData: any,
+    sourceData: unknown,
     targetLanguage: "en" | "jp",
-  ): Promise<any> {
+  ): Promise<unknown> {
     try {
       // Google Translate API 호출하여 번역 생성
       const translatedData = await this.translateSectionTexts(
@@ -424,10 +426,10 @@ export class HomepageManager {
    * 섹션 텍스트 자동 번역
    */
   private async translateSectionTexts(
-    data: any,
+    data: unknown,
     from: string,
     to: string,
-  ): Promise<any> {
+  ): Promise<unknown> {
     // 이 부분은 기존 UI Sections API의 translateContentTexts 함수 로직 활용
     // Google Translate API 호출하여 실제 번역 수행
 
@@ -436,7 +438,7 @@ export class HomepageManager {
     const result = JSON.parse(JSON.stringify(data));
 
     // 재귀적으로 한국어 텍스트를 찾아서 번역
-    const translateObject = async (obj: any): Promise<any> => {
+    const translateObject = async (obj: unknown): Promise<unknown> => {
       if (!obj || typeof obj !== "object") return obj;
 
       if (Array.isArray(obj)) {
@@ -447,7 +449,7 @@ export class HomepageManager {
         return translated;
       }
 
-      const translatedObj: any = {};
+      const translatedObj: unknown = {};
       for (const [key, value] of Object.entries(obj)) {
         if (typeof value === "string" && value.trim()) {
           // 문자열이면 번역 수행 (실제로는 Google Translate API 호출)
@@ -655,7 +657,7 @@ export class HomepageManager {
   /**
    * 섹션 데이터 다국어 변환 - 클라이언트에서 언어 선택 가능하도록 원본 다국어 객체 유지
    */
-  private translateSectionData(data: any, language: LanguageCode): any {
+  private translateSectionData(data: unknown, language: LanguageCode): unknown {
     if (!data) return data;
 
     // 원본 다국어 데이터를 그대로 유지하여 클라이언트에서 언어 변경 가능

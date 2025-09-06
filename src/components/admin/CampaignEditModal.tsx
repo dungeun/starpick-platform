@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { adminApi } from "@/lib/admin-api";
 
+import { logger } from '../../lib/logger/production-logger';
 interface CampaignDetail {
   id: string;
   title: string;
@@ -101,7 +102,7 @@ export default function CampaignEditModal({
 
   // selectedBusinessId가 변경될 때마다 로그 출력 (디버깅용)
   useEffect(() => {
-    console.log("selectedBusinessId 상태 변경:", selectedBusinessId);
+    logger.info("selectedBusinessId 상태 변경:", selectedBusinessId);
   }, [selectedBusinessId]);
 
   const fetchCampaignDetail = async () => {
@@ -114,7 +115,7 @@ export default function CampaignEditModal({
 
       if (response.ok) {
         const data = await response.json();
-        console.log("캠페인 상세 데이터 로드:", data.campaign);
+        logger.info("캠페인 상세 데이터 로드:", data.campaign);
 
         const campaignData = data.campaign;
         const businessId = campaignData.business?.id || "";
@@ -134,12 +135,12 @@ export default function CampaignEditModal({
           ...(campaignData.business?.businessProfile || {}),
         });
 
-        console.log("상태 동기화 완료 - businessId:", businessId);
+        logger.info("상태 동기화 완료 - businessId:", businessId);
       } else {
         setError("캠페인 정보를 불러올 수 없습니다.");
       }
     } catch (error) {
-      console.error("캠페인 상세 조회 실패:", error);
+      logger.error("캠페인 상세 조회 실패:", error);
       setError("오류가 발생했습니다.");
     } finally {
       setLoading(false);
@@ -151,16 +152,16 @@ export default function CampaignEditModal({
       const response = await adminApi.get("/api/admin/businesses");
       if (response.ok) {
         const data = await response.json();
-        console.log("업체 목록 응답:", data); // 전체 응답 확인
-        console.log("업체 목록:", data.businesses); // 디버깅용
+        logger.info("업체 목록 응답:", data); // 전체 응답 확인
+        logger.info("업체 목록:", data.businesses); // 디버깅용
         setBusinesses(data.businesses || []);
       } else {
-        console.error("업체 목록 조회 실패 - 응답 코드:", response.status);
+        logger.error("업체 목록 조회 실패 - 응답 코드:", response.status);
         const errorData = await response.json();
-        console.error("에러 메시지:", errorData);
+        logger.error("에러 메시지:", errorData);
       }
     } catch (error) {
-      console.error("업체 목록 조회 실패:", error);
+      logger.error("업체 목록 조회 실패:", error);
     }
   };
 
@@ -184,11 +185,11 @@ export default function CampaignEditModal({
         businessId: businessIdToSend,
       };
 
-      console.log("=== 캠페인 저장 시작 ===");
-      console.log("저장할 데이터:", updateData);
-      console.log("최종 업체 ID:", businessIdToSend);
-      console.log("원래 업체 ID:", campaign?.business?.id);
-      console.log(
+      logger.info("=== 캠페인 저장 시작 ===");
+      logger.info("저장할 데이터:", updateData);
+      logger.info("최종 업체 ID:", businessIdToSend);
+      logger.info("원래 업체 ID:", campaign?.business?.id);
+      logger.info(
         "업체 변경 여부:",
         businessIdToSend !== campaign?.business?.id,
       );
@@ -200,7 +201,7 @@ export default function CampaignEditModal({
 
       if (response.ok) {
         const responseData = await response.json();
-        console.log("저장 성공:", responseData);
+        logger.info("저장 성공:", responseData);
 
         // 성공 메시지 표시
         setSuccessMessage("캠페인이 성공적으로 수정되었습니다.");
@@ -214,12 +215,12 @@ export default function CampaignEditModal({
         onSave?.();
       } else {
         const data = await response.json();
-        console.error("저장 실패:", data);
+        logger.error("저장 실패:", data);
         setError(data.error || "캠페인 수정에 실패했습니다.");
         setSuccessMessage("");
       }
     } catch (error) {
-      console.error("캠페인 수정 실패:", error);
+      logger.error("캠페인 수정 실패:", error);
       setError("캠페인 수정 중 오류가 발생했습니다.");
       setSuccessMessage("");
     } finally {
@@ -247,22 +248,22 @@ export default function CampaignEditModal({
         alert(data.error || "업체 정보 수정에 실패했습니다.");
       }
     } catch (error) {
-      console.error("업체 정보 수정 실패:", error);
+      logger.error("업체 정보 수정 실패:", error);
       alert("업체 정보 수정 중 오류가 발생했습니다.");
     } finally {
       setSaving(false);
     }
   };
 
-  const handleInputChange = (field: string, value: any) => {
+  const handleInputChange = (field: string, value: unknown) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,
     }));
   };
 
-  const handleBusinessInputChange = (field: string, value: any) => {
-    setBusinessFormData((prev: any) => ({
+  const handleBusinessInputChange = (field: string, value: unknown) => {
+    setBusinessFormData((prev: unknown) => ({
       ...prev,
       [field]: value,
     }));
@@ -776,9 +777,9 @@ export default function CampaignEditModal({
                           value={selectedBusinessId}
                           onChange={(e) => {
                             const newBusinessId = e.target.value;
-                            console.log("=== 업체 선택 변경 ===");
-                            console.log("새로운 업체 ID:", newBusinessId);
-                            console.log("이전 업체 ID:", selectedBusinessId);
+                            logger.info("=== 업체 선택 변경 ===");
+                            logger.info("새로운 업체 ID:", newBusinessId);
+                            logger.info("이전 업체 ID:", selectedBusinessId);
 
                             // 상태 업데이트
                             setSelectedBusinessId(newBusinessId);
@@ -795,7 +796,7 @@ export default function CampaignEditModal({
                                 (b) => b.id === newBusinessId,
                               );
                               if (selectedBusiness?.businessProfile) {
-                                console.log(
+                                logger.info(
                                   "업체 프로필 로드:",
                                   selectedBusiness.businessProfile,
                                 );
@@ -803,13 +804,13 @@ export default function CampaignEditModal({
                                   ...selectedBusiness.businessProfile,
                                 });
                               } else {
-                                console.log(
+                                logger.info(
                                   "업체 프로필 없음 - 기본값으로 초기화",
                                 );
                                 setBusinessFormData({});
                               }
                             } else {
-                              console.log("빈 업체 ID - 프로필 초기화");
+                              logger.info("빈 업체 ID - 프로필 초기화");
                               setBusinessFormData({});
                             }
                           }}

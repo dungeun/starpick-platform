@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { logger } from '../../../../../lib/logger/production-logger';
 import {
   ArrowLeft,
   Plus,
@@ -65,7 +66,7 @@ export default function HeroSectionEditPage() {
           // JSON 데이터를 Admin 형식으로 변환
           if (heroSection.data?.slides) {
             const convertedSlides = heroSection.data.slides.map(
-              (slide: any) => ({
+              (slide: unknown) => ({
                 id: slide.id,
                 title: slide.title?.ko || slide.title || "",
                 titleEn: slide.title?.en || "",
@@ -96,10 +97,10 @@ export default function HeroSectionEditPage() {
           setSectionVisible(heroSection.visible !== false);
         }
       } else {
-        console.error("Failed to load section");
+        logger.error("Failed to load section");
       }
     } catch (error) {
-      console.error("Error loading section:", error);
+      logger.error("Error loading section:", error);
       alert("섹션 데이터를 불러오는데 실패했습니다.");
     } finally {
       setLoading(false);
@@ -143,7 +144,7 @@ export default function HeroSectionEditPage() {
         handleUpdateSlide(slideId, { backgroundImage: data.url });
       }
     } catch (error) {
-      console.error("Image upload failed:", error);
+      logger.error("Image upload failed:", error);
       alert("이미지 업로드에 실패했습니다.");
     }
   };
@@ -188,7 +189,7 @@ export default function HeroSectionEditPage() {
         img.src = data.url;
       }
     } catch (error) {
-      console.error("Full image upload failed:", error);
+      logger.error("Full image upload failed:", error);
       alert("전체 이미지 업로드에 실패했습니다.");
     }
   };
@@ -253,7 +254,7 @@ export default function HeroSectionEditPage() {
       setSlides(translatedSlides);
       alert("번역이 완료되었습니다.");
     } catch (error) {
-      console.error("Translation error:", error);
+      logger.error("Translation error:", error);
       alert("번역 중 오류가 발생했습니다.");
     } finally {
       setTranslating(false);
@@ -334,7 +335,7 @@ export default function HeroSectionEditPage() {
         throw new Error("Save failed");
       }
     } catch (error) {
-      console.error("Error saving section:", error);
+      logger.error("Error saving section:", error);
       alert("저장 중 오류가 발생했습니다.");
     } finally {
       setSaving(false);

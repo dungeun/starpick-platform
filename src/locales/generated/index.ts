@@ -21,11 +21,11 @@ export function getTranslation(
 ): string {
   switch (lang) {
     case "ko":
-      return (ko as any)[key] || key;
+      return (ko as unknown)[key] || key;
     case "en":
-      return (en as any)[key] || key;
+      return (en as unknown)[key] || key;
     case "jp":
-      return (jp as any)[key] || key;
+      return (jp as unknown)[key] || key;
     default:
       return key;
   }
@@ -35,5 +35,5 @@ export function getTranslation(
 export function getLanguagePack(
   key: string,
 ): { ko: string; en: string; jp: string } | null {
-  return (allPacks as any)[key] || null;
+  return (allPacks as unknown)[key] || null;
 }

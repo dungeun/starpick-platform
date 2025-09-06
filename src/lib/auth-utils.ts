@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import jwt from "jsonwebtoken";
 import { getJWTSecret } from "@/lib/auth/constants";
 
+import { logger } from './logger/production-logger';
 export interface AuthResult {
   isAuthenticated: boolean;
   user?: {
@@ -58,7 +59,7 @@ export async function verifyAuth(req: NextRequest): Promise<AuthResult> {
       },
     };
   } catch (error) {
-    console.error(
+    logger.error(
       "Auth verification error:",
       error instanceof Error ? error.message : String(error),
     );

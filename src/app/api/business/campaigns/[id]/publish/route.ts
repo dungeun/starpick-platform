@@ -55,8 +55,8 @@ export async function POST(
       campaign: updatedCampaign,
     });
   } catch (error) {
-    const { logError } = await import("@/lib/utils/logger");
-    logError(error, "캠페인 활성화 오류");
+    const { logger } = await import("@/lib/logger/production-logger");
+    logger.error("캠페인 활성화 오류", error);
     return NextResponse.json(
       { error: "캠페인 활성화에 실패했습니다." },
       { status: 500 },

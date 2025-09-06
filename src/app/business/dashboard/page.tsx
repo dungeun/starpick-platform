@@ -11,6 +11,7 @@ import ApplicantManagementTab from "@/components/business/ApplicantManagementTab
 import { BarChart3, Users, TrendingUp, DollarSign } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
 
+import { logger } from '../../../lib/logger/production-logger';
 function BusinessDashboardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -47,25 +48,25 @@ function BusinessDashboardContent() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        console.log("=== Business Dashboard 인증 체크 ===");
+        logger.info("=== Business Dashboard 인증 체크 ===");
 
         // AuthService에서 먼저 확인
         let currentUser = AuthService.getCurrentUser();
-        console.log("AuthService user:", currentUser);
+        logger.info("AuthService user:", currentUser);
 
         // AuthService에 없으면 localStorage 확인
         if (!currentUser) {
           const storedUser = localStorage.getItem("user");
-          console.log("Stored user:", storedUser);
+          logger.info("Stored user:", storedUser);
 
           if (!storedUser) {
-            console.log("No user in localStorage - 로그인 페이지로 리다이렉트");
+            logger.info("No user in localStorage - 로그인 페이지로 리다이렉트");
             router.push("/login");
             return;
           }
 
           const parsedUser = JSON.parse(storedUser);
-          console.log("Parsed user:", parsedUser);
+          logger.info("Parsed user:", parsedUser);
 
           // AuthService is deprecated - using parsedUser directly instead
           // AuthService.login(parsedUser.type, parsedUser)
@@ -73,23 +74,21 @@ function BusinessDashboardContent() {
         }
 
         const userType = currentUser?.type?.toUpperCase();
-        console.log("User type:", userType);
+        logger.info("User type:", userType);
 
         if (userType !== "BUSINESS" && userType !== "ADMIN") {
-          console.log(
-            "User type not allowed:",
-            userType,
-            "- 로그인 페이지로 리다이렉트",
-          );
+          logger.info(
+            "User type not allowed:", userType,
+            "- 로그인 페이지로 리다이렉트",);
           router.push("/login");
           return;
         }
 
-        console.log("인증 성공 - 페이지 로드");
+        logger.info("인증 성공 - 페이지 로드");
         setUser(currentUser);
         setIsLoading(false);
       } catch (error) {
-        console.error("Auth check error:", error);
+        logger.error("Auth check error:", error as Error);
         router.push("/login");
       }
     };
@@ -127,7 +126,7 @@ function BusinessDashboardContent() {
           });
         }
       } catch (error) {
-        console.error("Failed to fetch growth data:", error);
+        logger.error("Failed to fetch growth data:", error as Error);
       } finally {
         setGrowthLoading(false);
       }
@@ -183,25 +182,34 @@ function BusinessDashboardContent() {
                 )}
               </p>
               <div className="flex flex-wrap gap-3 sm:gap-4">
-                <Link
-                  href="/business/campaigns/new"
-                  className="inline-flex items-center px-4 sm:px-6 py-2.5 sm:py-3 bg-white text-indigo-600 rounded-lg font-medium hover:bg-gray-100 transition-colors text-sm sm:text-base"
-                >
-                  <svg
-                    className="w-4 h-4 sm:w-5 sm:h-5 mr-2"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+                <div className="flex gap-3">
+                  <Link
+                    href="/business/campaigns/new"
+                    className="inline-flex items-center px-4 sm:px-6 py-2.5 sm:py-3 bg-white text-indigo-600 rounded-lg font-medium hover:bg-gray-100 transition-colors text-sm sm:text-base"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M12 4v16m8-8H4"
-                    />
-                  </svg>
-                  {t("business.dashboard.new_campaign", "새 캠페인 만들기")}
-                </Link>
+                    <svg
+                      className="w-4 h-4 sm:w-5 sm:h-5 mr-2"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 4v16m8-8H4"
+                      />
+                    </svg>
+                    {t("business.dashboard.new_campaign", "새 캠페인 만들기")}
+                  </Link>
+                  <Link
+                    href="/business/influencers"
+                    className="inline-flex items-center px-4 sm:px-6 py-2.5 sm:py-3 bg-cyan-600 text-white rounded-lg font-medium hover:bg-cyan-700 transition-colors text-sm sm:text-base"
+                  >
+                    <Users className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
+                    {t("business.dashboard.find_influencers", "인플루언서 찾기")}
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

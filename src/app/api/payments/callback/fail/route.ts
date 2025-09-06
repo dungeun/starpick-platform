@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // GET /api/payments/callback/fail - 토스페이먼츠 결제 실패 콜백
 export async function GET(request: NextRequest) {
   try {
@@ -46,7 +47,7 @@ export async function GET(request: NextRequest) {
       ),
     );
   } catch (error) {
-    console.error("Payment fail callback error:", error);
+    logger.error("Payment fail callback error:", error);
     return NextResponse.redirect(
       new URL("/business/campaigns/new?error=callback_error", request.url),
     );

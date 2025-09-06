@@ -118,12 +118,54 @@ export default function InfluencerDetailPage() {
 
   const ContactModal = () => {
     const [step, setStep] = useState(1);
+    const [isLoading, setIsLoading] = useState(false);
     const [contactData, setContactData] = useState({
       campaignTitle: "",
       message: "",
       budget: "",
       timeline: "",
     });
+
+    const sendCollaborationRequest = async () => {
+      setIsLoading(true);
+      try {
+        // 토큰 가져오기
+        const token = localStorage.getItem("token");
+        if (!token) {
+          alert("로그인이 필요합니다.");
+          router.push("/login");
+          return;
+        }
+
+        const response = await fetch("/api/collaboration-requests", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            influencerId: params.id,
+            campaignTitle: contactData.campaignTitle,
+            message: contactData.message,
+            budget: contactData.budget,
+            timeline: contactData.timeline,
+          }),
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+          setStep(2);
+        } else {
+          alert(result.error || "협업 요청 전송에 실패했습니다.");
+        }
+      } catch (error) {
+        console.error("Collaboration request error:", error);
+        alert("협업 요청 전송 중 오류가 발생했습니다.");
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
@@ -228,10 +270,11 @@ export default function InfluencerDetailPage() {
                     취소
                   </button>
                   <button
-                    onClick={() => setStep(2)}
-                    className="flex-1 px-6 py-3 bg-cyan-600 text-white rounded-lg font-medium hover:bg-cyan-700"
+                    onClick={sendCollaborationRequest}
+                    disabled={isLoading || !contactData.campaignTitle || !contactData.message}
+                    className="flex-1 px-6 py-3 bg-cyan-600 text-white rounded-lg font-medium hover:bg-cyan-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
                   >
-                    메시지 보내기
+                    {isLoading ? "전송 중..." : "메시지 보내기"}
                   </button>
                 </div>
               </div>

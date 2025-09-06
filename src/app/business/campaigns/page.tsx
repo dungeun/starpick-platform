@@ -7,6 +7,7 @@ import { AuthService } from "@/lib/auth";
 import { apiGet } from "@/lib/api/client";
 import { useBusinessCampaigns } from "@/hooks/useSharedData";
 import { invalidateCache } from "@/hooks/useCachedData";
+import { logger } from '../../../lib/logger/production-logger';
 import {
   Plus,
   Search,
@@ -66,7 +67,7 @@ export default function BusinessCampaignsPage() {
 
         setIsLoading(false);
       } catch (error) {
-        console.error("Auth check error:", error);
+        logger.error("Auth check error:", error);
         router.push("/login");
       }
     };
@@ -99,12 +100,12 @@ export default function BusinessCampaignsPage() {
         alert(error.error || "캠페인 삭제에 실패했습니다.");
       }
     } catch (error) {
-      console.error("캠페인 삭제 오류:", error);
+      logger.error("캠페인 삭제 오류:", error);
       alert("캠페인 삭제 중 오류가 발생했습니다.");
     }
   };
 
-  const filteredCampaigns = campaigns.filter((campaign: any) => {
+  const filteredCampaigns = campaigns.filter((campaign: unknown) => {
     const matchesSearch = campaign.title
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
@@ -211,7 +212,7 @@ export default function BusinessCampaignsPage() {
               </div>
             </div>
           ) : (
-            filteredCampaigns.map((campaign: any) => (
+            filteredCampaigns.map((campaign: unknown) => (
               <div
                 key={campaign.id}
                 className="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow"

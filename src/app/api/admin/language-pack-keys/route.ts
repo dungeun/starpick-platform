@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import jwt from "jsonwebtoken";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // GET /api/admin/language-pack-keys - 언어팩 키 목록 조회
 export async function GET(request: NextRequest) {
   try {
@@ -63,7 +64,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("언어팩 키 조회 오류:", error);
+    logger.error("언어팩 키 조회 오류:", error);
     return NextResponse.json({ error: "언어팩 키 조회 실패" }, { status: 500 });
   } finally {
     await prisma.$disconnect();

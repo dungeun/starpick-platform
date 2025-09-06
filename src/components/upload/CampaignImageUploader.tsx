@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import ImageUploadWithWebP from "./ImageUploadWithWebP";
 import { AlertCircle, CheckCircle2, Image, FileImage } from "lucide-react";
 
+import { logger } from '../../lib/logger/production-logger';
 interface CampaignImageUploaderProps {
   campaignId?: string;
   onUploadComplete?: (urls: string[]) => void;
@@ -56,7 +57,7 @@ export default function CampaignImageUploader({
       const data = await response.json();
       return data.urls as string[];
     } catch (error) {
-      console.error("Upload error:", error);
+      logger.error("Upload error:", error);
       throw error;
     }
   };
@@ -76,7 +77,7 @@ export default function CampaignImageUploader({
       setTimeout(() => setUploadStatus("idle"), 3000);
     } catch (error) {
       setUploadStatus("error");
-      console.error("Thumbnail upload failed:", error);
+      logger.error("Thumbnail upload failed:", error);
     } finally {
       setIsUploading(false);
     }
@@ -101,7 +102,7 @@ export default function CampaignImageUploader({
       setTimeout(() => setUploadStatus("idle"), 3000);
     } catch (error) {
       setUploadStatus("error");
-      console.error("Detail upload failed:", error);
+      logger.error("Detail upload failed:", error);
     } finally {
       setIsUploading(false);
     }

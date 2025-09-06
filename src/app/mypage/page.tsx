@@ -41,6 +41,7 @@ import { invalidateCache } from "@/hooks/useCachedData";
 // 기존 컴포넌트 임포트
 import InfluencerMyPage from "@/components/mypage/InfluencerMyPage";
 
+import { logger } from '../../lib/logger/production-logger';
 function MyPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -162,7 +163,7 @@ function MyPageContent() {
         setConnectedPlatforms(updatedPlatforms);
       }
     } catch (error) {
-      console.error("SNS 연결 정보 조회 오류:", error);
+      logger.error("SNS 연결 정보 조회 오류:", error);
     }
   };
 
@@ -226,8 +227,8 @@ function MyPageContent() {
         setProfileImage(profileData.profile.profileImage);
       }
 
-      if ((profileData.profile as any)?.bankingInfo) {
-        setBankInfo((profileData.profile as any).bankingInfo);
+      if ((profileData.profile as unknown)?.bankingInfo) {
+        setBankInfo((profileData.profile as unknown).bankingInfo);
       }
     }
 
@@ -324,7 +325,7 @@ function MyPageContent() {
         alert(t("mypage.profile.saveError", "프로필 저장에 실패했습니다."));
       }
     } catch (error) {
-      console.error("프로필 저장 오류:", error);
+      logger.error("프로필 저장 오류:", error);
       alert(
         t("mypage.profile.saveError", "프로필 저장 중 오류가 발생했습니다."),
       );
@@ -375,7 +376,7 @@ function MyPageContent() {
         alert("출금 신청에 실패했습니다.");
       }
     } catch (error) {
-      console.error("출금 신청 오류:", error);
+      logger.error("출금 신청 오류:", error);
       alert("출금 신청 중 오류가 발생했습니다.");
     } finally {
       setSubmittingWithdrawal(false);
@@ -549,7 +550,7 @@ function MyPageContent() {
               </button>
             </div>
             <div className="space-y-3">
-              {applications.slice(0, 3).map((application: any) => (
+              {applications.slice(0, 3).map((application: unknown) => (
                 <div
                   key={application.id}
                   className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
@@ -619,7 +620,7 @@ function MyPageContent() {
                 <h4 className="text-sm font-medium text-gray-700">
                   {t("dashboard.recent_settlements", "최근 정산 내역")}
                 </h4>
-                {withdrawals.settlements.slice(0, 3).map((settlement: any) => (
+                {withdrawals.settlements.slice(0, 3).map((settlement: unknown) => (
                   <div
                     key={settlement.id}
                     className="flex items-center justify-between p-2 border border-gray-200 rounded"
@@ -740,7 +741,7 @@ function MyPageContent() {
                 <p className="text-sm text-gray-600">승인됨</p>
                 <p className="text-2xl font-bold text-green-600">
                   {
-                    applications.filter((app: any) => app.status === "APPROVED")
+                    applications.filter((app: unknown) => app.status === "APPROVED")
                       .length
                   }
                 </p>
@@ -755,7 +756,7 @@ function MyPageContent() {
                 <p className="text-sm text-gray-600">심사중</p>
                 <p className="text-2xl font-bold text-yellow-600">
                   {
-                    applications.filter((app: any) => app.status === "PENDING")
+                    applications.filter((app: unknown) => app.status === "PENDING")
                       .length
                   }
                 </p>
@@ -771,7 +772,7 @@ function MyPageContent() {
                 <p className="text-2xl font-bold text-blue-600">
                   {
                     applications.filter(
-                      (app: any) => app.status === "COMPLETED",
+                      (app: unknown) => app.status === "COMPLETED",
                     ).length
                   }
                 </p>
@@ -797,7 +798,7 @@ function MyPageContent() {
               </div>
             ) : applications.length > 0 ? (
               <div className="space-y-4">
-                {applications.map((application: any) => (
+                {applications.map((application: unknown) => (
                   <div
                     key={application.id}
                     className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow"
@@ -1006,8 +1007,8 @@ function MyPageContent() {
                 <p className="text-2xl font-bold text-yellow-600">
                   ₩
                   {withdrawals.settlements
-                    .filter((s: any) => s.status === "PENDING")
-                    .reduce((sum: number, s: any) => sum + s.totalAmount, 0)
+                    .filter((s: unknown) => s.status === "PENDING")
+                    .reduce((sum: number, s: unknown) => sum + s.totalAmount, 0)
                     .toLocaleString()}
                 </p>
               </div>
@@ -1081,7 +1082,7 @@ function MyPageContent() {
           <div className="p-6">
             {withdrawals.settlements.length > 0 ? (
               <div className="space-y-4">
-                {withdrawals.settlements.map((settlement: any) => (
+                {withdrawals.settlements.map((settlement: unknown) => (
                   <div
                     key={settlement.id}
                     className="border border-gray-200 rounded-lg p-4"
@@ -1223,7 +1224,7 @@ function MyPageContent() {
                 </div>
               ) : savedCampaigns.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {savedCampaigns.map((campaign: any) => (
+                  {savedCampaigns.map((campaign: unknown) => (
                     <div
                       key={campaign.id}
                       className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow"
@@ -1428,7 +1429,7 @@ function MyPageContent() {
               <SNSIntegrationSettings
                 connectedPlatforms={connectedPlatforms}
                 onPlatformUpdate={(platforms) =>
-                  setConnectedPlatforms(platforms as any)
+                  setConnectedPlatforms(platforms as unknown)
                 }
                 userId={user?.id || ""}
                 refreshConnections={refreshSNSConnections}

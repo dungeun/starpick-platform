@@ -8,6 +8,7 @@ import { verifyJWT } from "@/lib/auth/jwt";
 // Dynamic route configuration
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export async function GET(
   request: NextRequest,
   { params }: { params: { id: string } },
@@ -64,7 +65,7 @@ export async function GET(
       data: settlement,
     });
   } catch (error) {
-    console.error("정산 상세 조회 오류:", error);
+    logger.error("정산 상세 조회 오류:", error);
     return NextResponse.json(
       { error: "정산 조회 중 오류가 발생했습니다." },
       { status: 500 },

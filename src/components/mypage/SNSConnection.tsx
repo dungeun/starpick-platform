@@ -14,6 +14,7 @@ import {
 import { apiGet, apiPost, apiPut } from "@/lib/api/client";
 import { useLanguage } from "@/hooks/useLanguage";
 
+import { logger } from '../../lib/logger/production-logger';
 interface SNSAccount {
   platform: string;
   username: string | null;
@@ -82,7 +83,7 @@ export default function SNSConnection({
         }
       }
     } catch (error) {
-      console.error("Failed to load SNS accounts:", error);
+      logger.error("Failed to load SNS accounts:", error);
     } finally {
       setLoading(false);
     }
@@ -157,7 +158,7 @@ export default function SNSConnection({
         }
       }
     } catch (error) {
-      console.error("Failed to connect SNS:", error);
+      logger.error("Failed to connect SNS:", error);
       alert("SNS 계정 연동에 실패했습니다.");
     } finally {
       setConnecting(false);
@@ -208,7 +209,7 @@ export default function SNSConnection({
         alert("SNS 계정 연동이 해제되었습니다.");
       }
     } catch (error) {
-      console.error("Failed to disconnect SNS:", error);
+      logger.error("Failed to disconnect SNS:", error);
       alert("연동 해제에 실패했습니다.");
     }
   };
@@ -287,7 +288,7 @@ export default function SNSConnection({
         }
       }
     } catch (error) {
-      console.error("Failed to refresh followers:", error);
+      logger.error("Failed to refresh followers:", error);
       alert("팔로워 수 업데이트에 실패했습니다.");
     } finally {
       setRefreshing(null);

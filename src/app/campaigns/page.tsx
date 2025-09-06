@@ -1,12 +1,13 @@
 "use client";
 
+
 import Link from "next/link";
 import { useState, useEffect, useCallback } from "react";
 import PageLayout from "@/components/layouts/PageLayout";
 import { AuthService } from "@/lib/auth";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 interface Campaign {
   id: string;
@@ -169,7 +170,7 @@ export default function CampaignsPage() {
           `Campaigns loaded: count=${data.items?.length || 0}, cursor=${data.nextCursor}, hasMore=${data.hasMore}`,
         );
       } catch (err) {
-        console.error("캠페인 데이터 조회 오류:", err);
+        logger.error("캠페인 데이터 조회 오류:", err);
         setError(
           err instanceof Error
             ? err.message
@@ -209,7 +210,7 @@ export default function CampaignsPage() {
         }
       }
     } catch (error) {
-      console.error("Error fetching category stats:", error);
+      logger.error("Error fetching category stats:", error);
     }
   }, []);
 
@@ -236,7 +237,7 @@ export default function CampaignsPage() {
         setFavorites(likedCampaignIds);
       }
     } catch (error) {
-      console.error("Error fetching liked campaigns:", error);
+      logger.error("Error fetching liked campaigns:", error);
     }
   };
 
@@ -297,7 +298,7 @@ export default function CampaignsPage() {
         }
       } else {
         const error = await response.json();
-        console.error("Like error:", error);
+        logger.error("Like error:", error);
         alert(
           t(
             "error.like_processing_failed",
@@ -306,7 +307,7 @@ export default function CampaignsPage() {
         );
       }
     } catch (error) {
-      console.error("Error toggling favorite:", error);
+      logger.error("Error toggling favorite:", error);
       alert("좋아요 처리 중 오류가 발생했습니다.");
     }
   };

@@ -61,8 +61,8 @@ export async function POST(request: NextRequest) {
       amount,
       orderId,
       orderName,
-      customerName: customerName || (user as any).name || "고객",
-      customerEmail: customerEmail || (user as any).email || "",
+      customerName: customerName || (user as unknown).name || "고객",
+      customerEmail: customerEmail || (user as unknown).email || "",
       successUrl: `${process.env.NEXT_PUBLIC_BASE_URL}/api/payments/callback/success`,
       failUrl: `${process.env.NEXT_PUBLIC_BASE_URL}/api/payments/callback/fail`,
       clientKey: TOSS_CLIENT_KEY,
@@ -97,8 +97,8 @@ export async function POST(request: NextRequest) {
       paymentId: payment.id,
     });
   } catch (error) {
-    const { logError } = await import("@/lib/utils/logger");
-    logError(error, "결제 준비 오류");
+    const { logger } = await import("@/lib/logger/production-logger");
+    logger.error("결제 준비 오류", error);
     return NextResponse.json(
       { error: "결제 준비에 실패했습니다." },
       { status: 500 },

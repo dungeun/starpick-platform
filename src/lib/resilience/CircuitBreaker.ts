@@ -1,3 +1,5 @@
+import { logger } from '../logger/production-logger';
+
 /**
  * Circuit Breaker Pattern Implementation
  * 외부 서비스 장애 시 시스템 보호
@@ -148,7 +150,7 @@ export class CircuitBreaker<T = any> {
     const oldState = this.state;
     this.state = newState;
 
-    console.log(
+    logger.info(
       `[${this.options.name}] State transition: ${oldState} -> ${newState}`,
     );
 
@@ -289,7 +291,7 @@ export class RetryWithBackoff {
         }
 
         // 지수 백오프로 대기
-        console.log(
+        logger.info(
           `[Retry] Attempt ${attempt + 1} failed, retrying in ${delay}ms...`,
         );
 

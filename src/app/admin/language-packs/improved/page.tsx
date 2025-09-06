@@ -1,5 +1,7 @@
 "use client";
 
+
+import { logger } from '../../../../lib/logger/production-logger';
 import { useState, useEffect } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import {
@@ -162,14 +164,14 @@ export default function ImprovedLanguagePacksPage() {
       if (response.ok) {
         const data = await response.json();
         // API 응답 데이터 형식 변환 (ja -> ja)
-        const transformedData = data.map((pack: any) => ({
+        const transformedData = data.map((pack: unknown) => ({
           ...pack,
           ja: pack.jp || pack.ja, // jp 필드를 ja로 변환
         }));
         setLanguagePacks(transformedData);
       }
     } catch (error) {
-      console.error("Failed to load language packs:", error);
+      logger.error("Failed to load language packs:", error);
     } finally {
       setLoading(false);
     }
@@ -193,7 +195,7 @@ export default function ImprovedLanguagePacksPage() {
         alert(`오류: ${error.error}`);
       }
     } catch (error) {
-      console.error("샘플 데이터 초기화 오류:", error);
+      logger.error("샘플 데이터 초기화 오류:", error);
       alert("샘플 데이터 초기화에 실패했습니다.");
     }
   };
@@ -240,7 +242,7 @@ export default function ImprovedLanguagePacksPage() {
         return data.translatedText;
       }
     } catch (error) {
-      console.error("Translation failed:", error);
+      logger.error("Translation failed:", error);
     }
     return text;
   };

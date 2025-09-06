@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 
+import { logger } from '../lib/logger/production-logger';
 interface SiteSettings {
   general: {
     siteName: string;
@@ -162,11 +163,11 @@ export function useSiteSettings() {
         setSettings(mergedSettings);
       } else {
         // 오류 발생 시 기본값 사용
-        console.warn("Failed to load site settings, using defaults");
+        logger.warn("Failed to load site settings, using defaults");
       }
     } catch (err) {
       // 오류 발생 시 기본값 사용
-      console.error("Error loading site settings:", err);
+      logger.error("Error loading site settings:", err);
       setError("설정을 불러오는데 실패했습니다");
     } finally {
       setLoading(false);

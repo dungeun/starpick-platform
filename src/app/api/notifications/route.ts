@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { withAuth } from "@/lib/auth/middleware";
 
+import { logger } from '../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -50,7 +51,7 @@ export async function GET(request: NextRequest) {
       hasMore: offset + limit < total,
     });
   } catch (error) {
-    console.error("Failed to get notifications:", error);
+    logger.error("Failed to get notifications:", error);
     return NextResponse.json(
       { success: false, error: "알림을 불러오는 중 오류가 발생했습니다" },
       { status: 500 },
@@ -99,7 +100,7 @@ export async function POST(request: NextRequest) {
       message: "알림이 읽음 처리되었습니다",
     });
   } catch (error) {
-    console.error("Failed to mark notifications as read:", error);
+    logger.error("Failed to mark notifications as read:", error);
     return NextResponse.json(
       { success: false, error: "알림 처리 중 오류가 발생했습니다" },
       { status: 500 },
@@ -138,7 +139,7 @@ export async function DELETE(request: NextRequest) {
       message: "알림이 삭제되었습니다",
     });
   } catch (error) {
-    console.error("Failed to delete notification:", error);
+    logger.error("Failed to delete notification:", error);
     return NextResponse.json(
       { success: false, error: "알림 삭제 중 오류가 발생했습니다" },
       { status: 500 },

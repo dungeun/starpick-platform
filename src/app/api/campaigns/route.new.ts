@@ -67,7 +67,7 @@ const campaignCreateSchema = z.object({
 export const GET = ApiPatterns.list(
   async (req: NextRequest, context: ApiContext) => {
     const { page, limit, platform, status, search } = (context.validated
-      ?.query || {}) as any;
+      ?.query || {}) as unknown;
 
     const where: Record<string, unknown> = {
       ...(platform && { platform }),
@@ -134,7 +134,7 @@ export const GET = ApiPatterns.list(
  */
 export const POST = ApiPatterns.create(
   async (req: NextRequest, context: ApiContext) => {
-    const campaignData = (context.validated?.body || {}) as any;
+    const campaignData = (context.validated?.body || {}) as unknown;
     const user = context.user;
 
     if (!user) {

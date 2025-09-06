@@ -27,6 +27,7 @@ import QuestionPreview from "@/components/business/campaign-form/QuestionPreview
 import QuestionEditorModal from "@/components/business/campaign-form/QuestionEditorModal";
 import { DynamicQuestion } from "@/components/business/campaign-form/DynamicQuestions";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // 플랫폼 아이콘 컴포넌트들
 const InstagramIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -162,9 +163,9 @@ export default function NewCampaignPage() {
 
   // 디버깅용 - 템플릿 데이터 확인 및 초기 로드
   useEffect(() => {
-    console.log("Templates data:", templatesData);
-    console.log("Templates:", templates);
-    console.log("Loading templates:", loadingTemplates);
+    logger.info("Templates data:", templatesData);
+    logger.info("Templates:", templates);
+    logger.info("Loading templates:", loadingTemplates);
 
     // 초기 로드 시 템플릿 목록 가져오기
     if (!templatesData && !loadingTemplates) {
@@ -225,7 +226,7 @@ export default function NewCampaignPage() {
         refetchTemplates();
       }
     } catch (error) {
-      console.error("Failed to save template:", error);
+      logger.error("Failed to save template:", error as Error);
       toast({
         title: "템플릿 저장에 실패했습니다.",
         variant: "destructive",
@@ -234,7 +235,7 @@ export default function NewCampaignPage() {
   };
 
   const loadTemplate = (templateId: string) => {
-    const template = templates.find((t: any) => t.id === templateId);
+    const template = templates.find((t: unknown) => t.id === templateId);
     if (template && template.data) {
       // Parse template data if it's a string
       const templateData =
@@ -291,7 +292,7 @@ export default function NewCampaignPage() {
         refetchTemplates();
       }
     } catch (error) {
-      console.error("Failed to delete template:", error);
+      logger.error("Failed to delete template:", error as Error);
       toast({
         title: "템플릿 삭제에 실패했습니다.",
         variant: "destructive",
@@ -444,13 +445,9 @@ export default function NewCampaignPage() {
 
     try {
       // Create campaign
-      console.log("Form data before submit:", formData);
-      console.log(
-        "Budget type:",
-        formData.budgetType,
-        "Budget:",
-        formData.budget,
-      );
+      logger.info("Form data before submit:", formData);
+      logger.info(
+        "Budget type:", formData.budgetType, "budget:", formData.budget);
 
       // 신청 마감일 기본값 설정: applicationEndDate가 없으면 기본값 설정
       let defaultApplicationEndDate = formData.applicationEndDate;
@@ -489,13 +486,11 @@ export default function NewCampaignPage() {
         additionalNotes: formData.additionalNotes || null,
       };
 
-      console.log("Campaign data to send:", campaignData);
-      console.log(
-        "Campaign budget value:",
-        campaignData.budget,
-        "Type:",
-        typeof campaignData.budget,
-      );
+      logger.info("Campaign data to send:", campaignData);
+      logger.info("Campaign budget value:", { 
+        budget: campaignData.budget, 
+        type: typeof campaignData.budget 
+      });
 
       const response = await fetch("/api/business/campaigns", {
         method: "POST",
@@ -691,7 +686,7 @@ export default function NewCampaignPage() {
                       저장된 템플릿이 없습니다.
                     </div>
                   ) : (
-                    templates.map((template: any) => (
+                    templates.map((template: unknown) => (
                       <div key={template.id} className="relative group">
                         <SelectItem value={template.id}>
                           <div className="pr-8">
@@ -764,7 +759,7 @@ export default function NewCampaignPage() {
           {currentStep === 1 && (
             <StepBasicInfo
               formData={formData}
-              setFormData={(data: any) => setFormData({ ...formData, ...data })}
+              setFormData={(data: unknown) => setFormData({ ...formData, ...data })}
               platformIcons={platformIcons}
             />
           )}
@@ -773,7 +768,7 @@ export default function NewCampaignPage() {
             <>
               <StepDetails
                 formData={formData}
-                setFormData={(data: any) =>
+                setFormData={(data: unknown) =>
                   setFormData({ ...formData, ...data })
                 }
               />
@@ -794,7 +789,7 @@ export default function NewCampaignPage() {
           {currentStep === 3 && (
             <StepMedia
               formData={formData}
-              setFormData={(data: any) => setFormData({ ...formData, ...data })}
+              setFormData={(data: unknown) => setFormData({ ...formData, ...data })}
               productImages={productImages}
               setProductImages={setProductImages}
             />

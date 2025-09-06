@@ -14,7 +14,9 @@ import {
 import AdminLayout from "@/components/admin/AdminLayout";
 import CategoryFormModal from "@/components/admin/CategoryFormModal";
 import CategoryPageModal from "@/components/admin/CategoryPageModal";
+import { HeaderConfigDB } from "@/components/admin/ui-config/HeaderConfigDB";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface Category {
   id: string;
   name: string;
@@ -34,6 +36,7 @@ interface Category {
 }
 
 function CategoriesPageContent() {
+  const [activeTab, setActiveTab] = useState<"categories" | "header">("categories");
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
@@ -62,7 +65,7 @@ function CategoriesPageContent() {
         setExpandedCategories(new Set(allCategoriesWithChildren));
       }
     } catch (error) {
-      console.error("Error fetching categories:", error);
+      logger.error("Error fetching categories:", error);
     } finally {
       setLoading(false);
     }
@@ -104,7 +107,7 @@ function CategoriesPageContent() {
         alert(data.error || "삭제에 실패했습니다.");
       }
     } catch (error) {
-      console.error("Error deleting category:", error);
+      logger.error("Error deleting category:", error);
       alert("삭제 중 오류가 발생했습니다.");
     }
   };
@@ -165,7 +168,7 @@ function CategoriesPageContent() {
       id: null, // 새 카테고리를 만들기 위해 id를 null로 설정
       parentId: parentCategory.id,
       level: parentCategory.level + 1,
-    } as any);
+    } as unknown);
     setShowCategoryModal(true);
   };
 
@@ -330,81 +333,114 @@ function CategoriesPageContent() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">카테고리 관리</h1>
           <p className="text-gray-600 mt-1">
-            캠페인 카테고리 계층 구조를 관리합니다.
+            캠페인 카테고리 및 헤더 메뉴를 관리합니다.
           </p>
         </div>
 
+        {activeTab === "categories" && (
+          <button
+            onClick={() => {
+              setSelectedCategory(null);
+              setShowCategoryModal(true);
+            }}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            <Plus className="w-4 h-4" />새 카테고리
+          </button>
+        )}
+      </div>
+
+      {/* 탭 메뉴 */}
+      <div className="flex space-x-1 mb-8">
         <button
-          onClick={() => {
-            setSelectedCategory(null);
-            setShowCategoryModal(true);
-          }}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          onClick={() => setActiveTab("categories")}
+          className={`px-6 py-3 rounded-lg font-medium transition-colors ${
+            activeTab === "categories"
+              ? "bg-blue-600 text-white"
+              : "bg-white text-gray-700 hover:bg-gray-100"
+          }`}
         >
-          <Plus className="w-4 h-4" />새 카테고리
+          카테고리 관리
+        </button>
+        <button
+          onClick={() => setActiveTab("header")}
+          className={`px-6 py-3 rounded-lg font-medium transition-colors ${
+            activeTab === "header"
+              ? "bg-blue-600 text-white"
+              : "bg-white text-gray-700 hover:bg-gray-100"
+          }`}
+        >
+          헤더 메뉴 설정
         </button>
       </div>
 
-      {/* 통계 */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white p-4 rounded-lg border">
-          <div className="text-2xl font-bold text-blue-600">
-            {categories.length}
+      {/* 탭 컨텐츠 */}
+      {activeTab === "categories" ? (
+        <>
+          {/* 통계 */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div className="bg-white p-4 rounded-lg border">
+              <div className="text-2xl font-bold text-blue-600">
+                {categories.length}
+              </div>
+              <div className="text-sm text-gray-600">전체 카테고리</div>
+            </div>
+            <div className="bg-white p-4 rounded-lg border">
+              <div className="text-2xl font-bold text-green-600">
+                {categories.filter((cat) => cat.level === 1).length}
+              </div>
+              <div className="text-sm text-gray-600">대분류</div>
+            </div>
+            <div className="bg-white p-4 rounded-lg border">
+              <div className="text-2xl font-bold text-yellow-600">
+                {categories.filter((cat) => cat.level === 2).length}
+              </div>
+              <div className="text-sm text-gray-600">중분류</div>
+            </div>
+            <div className="bg-white p-4 rounded-lg border">
+              <div className="text-2xl font-bold text-purple-600">
+                {categories.filter((cat) => cat.level === 3).length}
+              </div>
+              <div className="text-sm text-gray-600">소분류</div>
+            </div>
           </div>
-          <div className="text-sm text-gray-600">전체 카테고리</div>
-        </div>
-        <div className="bg-white p-4 rounded-lg border">
-          <div className="text-2xl font-bold text-green-600">
-            {categories.filter((cat) => cat.level === 1).length}
-          </div>
-          <div className="text-sm text-gray-600">대분류</div>
-        </div>
-        <div className="bg-white p-4 rounded-lg border">
-          <div className="text-2xl font-bold text-yellow-600">
-            {categories.filter((cat) => cat.level === 2).length}
-          </div>
-          <div className="text-sm text-gray-600">중분류</div>
-        </div>
-        <div className="bg-white p-4 rounded-lg border">
-          <div className="text-2xl font-bold text-purple-600">
-            {categories.filter((cat) => cat.level === 3).length}
-          </div>
-          <div className="text-sm text-gray-600">소분류</div>
-        </div>
-      </div>
 
-      {/* 카테고리 트리 */}
-      <div className="bg-white rounded-lg border overflow-hidden">
-        <div className="p-4 border-b bg-gray-50 flex items-center justify-between">
-          <h2 className="font-semibold text-gray-900">카테고리 계층 구조</h2>
-          <div className="flex gap-2">
-            <button
-              onClick={expandAll}
-              className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
-            >
-              모두 펼치기
-            </button>
-            <button
-              onClick={collapseAll}
-              className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
-            >
-              모두 접기
-            </button>
-          </div>
-        </div>
+          {/* 카테고리 트리 */}
+          <div className="bg-white rounded-lg border overflow-hidden">
+            <div className="p-4 border-b bg-gray-50 flex items-center justify-between">
+              <h2 className="font-semibold text-gray-900">카테고리 계층 구조</h2>
+              <div className="flex gap-2">
+                <button
+                  onClick={expandAll}
+                  className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                >
+                  모두 펼치기
+                </button>
+                <button
+                  onClick={collapseAll}
+                  className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                >
+                  모두 접기
+                </button>
+              </div>
+            </div>
 
-        {hierarchicalCategories.length > 0 ? (
-          <div>
-            {hierarchicalCategories
-              .sort((a, b) => (a.menuOrder || 0) - (b.menuOrder || 0))
-              .map((category) => renderCategoryItem(category))}
+            {hierarchicalCategories.length > 0 ? (
+              <div>
+                {hierarchicalCategories
+                  .sort((a, b) => (a.menuOrder || 0) - (b.menuOrder || 0))
+                  .map((category) => renderCategoryItem(category))}
+              </div>
+            ) : (
+              <div className="p-8 text-center text-gray-500">
+                생성된 카테고리가 없습니다.
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="p-8 text-center text-gray-500">
-            생성된 카테고리가 없습니다.
-          </div>
-        )}
-      </div>
+        </>
+      ) : (
+        <HeaderConfigDB />
+      )}
 
       {/* 모달들 */}
       {showCategoryModal && (

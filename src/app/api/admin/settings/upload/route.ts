@@ -4,6 +4,7 @@ import { requireAdminAuth } from "@/lib/admin-auth";
 import { writeFile } from "fs/promises";
 import path from "path";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -98,7 +99,7 @@ export async function POST(request: NextRequest) {
       where: { key: "metadata" },
     });
 
-    let metadata: Record<string, any> = {};
+    let metadata: Record<string, unknown> = {};
     if (metadataConfig) {
       try {
         metadata = JSON.parse(metadataConfig.value);
@@ -130,7 +131,7 @@ export async function POST(request: NextRequest) {
       message: `${type} uploaded successfully`,
     });
   } catch (error) {
-    console.error("Upload file error:", error);
+    logger.error("Upload file error:", error);
     return NextResponse.json(
       { error: "Failed to upload file" },
       { status: 500 },

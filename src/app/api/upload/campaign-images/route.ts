@@ -3,6 +3,7 @@ import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../lib/logger/production-logger';
 /**
  * 캠페인 이미지 업로드 API
  * WebP 형식으로 변환된 이미지를 저장
@@ -66,7 +67,7 @@ export async function POST(request: NextRequest) {
       count: uploadedUrls.length,
     });
   } catch (error) {
-    console.error("Upload error:", error);
+    logger.error("Upload error:", error);
     return NextResponse.json({ error: "Upload failed" }, { status: 500 });
   }
 }

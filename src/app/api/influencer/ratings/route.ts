@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { withAuth } from "@/lib/auth/middleware";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      summary: (ratings as any)[0] || {
+      summary: (ratings as unknown)[0] || {
         total_ratings: 0,
         average_score: 0,
         avg_communication: 0,
@@ -60,7 +61,7 @@ export async function GET(request: NextRequest) {
       recentRatings,
     });
   } catch (error) {
-    console.error("Failed to get ratings:", error);
+    logger.error("Failed to get ratings:", error);
     return NextResponse.json(
       { success: false, error: "평가 정보를 불러오는 중 오류가 발생했습니다" },
       { status: 500 },
@@ -106,7 +107,7 @@ export async function POST(request: NextRequest) {
         AND campaign_id = ${campaignId}
     `;
 
-    if ((existingRating as any).length > 0) {
+    if ((existingRating as unknown).length > 0) {
       return NextResponse.json(
         { success: false, error: "이미 평가를 등록하셨습니다" },
         { status: 400 },
@@ -160,7 +161,7 @@ export async function POST(request: NextRequest) {
       message: "평가가 성공적으로 등록되었습니다",
     });
   } catch (error) {
-    console.error("Failed to create rating:", error);
+    logger.error("Failed to create rating:", error);
     return NextResponse.json(
       { success: false, error: "평가 등록 중 오류가 발생했습니다" },
       { status: 500 },

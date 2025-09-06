@@ -1,11 +1,11 @@
-import { prisma } from "@/lib/db/prisma";
+import { database } from "@/lib/db/index-new";
 import { cache, CACHE_TTL, CACHE_PREFIX } from "@/lib/cache/enhanced-cache";
 import {
   ValidationError,
   NotFoundError,
   AuthorizationError,
 } from "@/lib/errors/application-errors";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 /**
  * 캠페인 서비스 - 비즈니스 로직 캡슐화
@@ -51,7 +51,7 @@ export class CampaignService {
     }
 
     // 쿼리 조건 생성
-    const where: any = {};
+    const where: unknown = {};
 
     if (status) where.status = status;
     if (category) where.category = category;
@@ -64,34 +64,26 @@ export class CampaignService {
 
     // 데이터베이스 조회
     const [campaigns, total] = await Promise.all([
-      prisma.campaign.findMany({
+      database.campaign.findMany({
         where,
-        skip: (page - 1) * limit,
-        take: limit,
-        include: {
-          business: {
-            select: {
-              id: true,
-              name: true,
-              businessProfile: {
-                select: {
-                  companyName: true,
-                  businessCategory: true,
-                },
-              },
-            },
-          },
-          _count: {
-            select: {
-              applications: true,
-            },
-          },
-        },
+        offset: (page - 1) * limit,
+        limit,
         orderBy: {
           createdAt: "desc",
         },
+        select: [
+          "id",
+          "title",
+          "description",
+          "status",
+          "budget",
+          "businessId",
+          "categoryId",
+          "createdAt",
+          "updatedAt",
+        ],
       }),
-      prisma.campaign.count({ where }),
+      database.campaign.count({ where }),
     ]);
 
     const result = {
@@ -123,20 +115,22 @@ export class CampaignService {
       return cached;
     }
 
-    const campaign = await prisma.campaign.findUnique({
+    const campaign = await database.campaign.findUnique({
       where: { id },
-      include: {
-        business: {
-          include: {
-            businessProfile: true,
-          },
-        },
-        applications: {
-          include: {
-            influencer: true,
-          },
-        },
-      },
+      select: [
+        "id",
+        "title",
+        "description",
+        "status",
+        "budget",
+        "businessId",
+        "categoryId",
+        "requirements",
+        "targetAudience",
+        "deliverables",
+        "createdAt",
+        "updatedAt",
+      ],
     });
 
     if (!campaign) {
@@ -152,16 +146,16 @@ export class CampaignService {
   /**
    * 캠페인 생성
    */
-  async createCampaign(data: any, businessId: string) {
+  async createCampaign(data: unknown, businessId: string) {
     // 유효성 검사
     this.validateCampaignData(data);
 
     // 캠페인 생성
-    const campaign = await prisma.campaign.create({
+    const campaign = await database.campaign.create({
       data: {
         ...data,
         businessId,
-        status: "draft",
+        status: "DRAFT",
       },
     });
 
@@ -176,10 +170,11 @@ export class CampaignService {
   /**
    * 캠페인 업데이트
    */
-  async updateCampaign(id: string, data: any, userId: string) {
+  async updateCampaign(id: string, data: unknown, userId: string) {
     // 캠페인 존재 확인
-    const campaign = await prisma.campaign.findUnique({
+    const campaign = await database.campaign.findUnique({
       where: { id },
+      select: ["id", "businessId"],
     });
 
     if (!campaign) {
@@ -192,7 +187,7 @@ export class CampaignService {
     }
 
     // 업데이트
-    const updated = await prisma.campaign.update({
+    const updated = await database.campaign.update({
       where: { id },
       data,
     });
@@ -210,8 +205,9 @@ export class CampaignService {
    */
   async deleteCampaign(id: string, userId: string) {
     // 캠페인 존재 확인
-    const campaign = await prisma.campaign.findUnique({
+    const campaign = await database.campaign.findUnique({
       where: { id },
+      select: ["id", "businessId"],
     });
 
     if (!campaign) {
@@ -224,7 +220,7 @@ export class CampaignService {
     }
 
     // 진행 중인 신청이 있는지 확인
-    const activeApplications = await prisma.campaignApplication.count({
+    const activeApplications = await database.campaignApplication.count({
       where: {
         campaignId: id,
         status: { in: ["PENDING", "APPROVED"] },
@@ -238,7 +234,7 @@ export class CampaignService {
     }
 
     // 삭제
-    await prisma.campaign.delete({
+    await database.campaign.delete({
       where: { id },
     });
 
@@ -251,7 +247,7 @@ export class CampaignService {
   /**
    * 캠페인 데이터 유효성 검사
    */
-  private validateCampaignData(data: any) {
+  private validateCampaignData(data: unknown) {
     const errors: Record<string, string> = {};
 
     if (!data.title || data.title.length < 5) {
@@ -286,14 +282,17 @@ export class CampaignService {
     if (cached) return cached;
 
     const [total, active, completed, totalApplications] = await Promise.all([
-      prisma.campaign.count({ where: { businessId } }),
-      prisma.campaign.count({ where: { businessId, status: "active" } }),
-      prisma.campaign.count({ where: { businessId, status: "completed" } }),
-      prisma.campaignApplication.count({
-        where: {
-          campaign: { businessId },
-        },
-      }),
+      database.campaign.count({ where: { businessId } }),
+      database.campaign.count({ where: { businessId, status: "ACTIVE" } }),
+      database.campaign.count({ where: { businessId, status: "COMPLETED" } }),
+      database.helper
+        .findWithRelations(
+          `SELECT COUNT(*) as count FROM campaign_applications ca 
+         JOIN campaigns c ON ca."campaignId" = c.id 
+         WHERE c."businessId" = $1`,
+          [businessId],
+        )
+        .then((result) => parseInt(result[0]?.count || "0")),
     ]);
 
     const stats = {

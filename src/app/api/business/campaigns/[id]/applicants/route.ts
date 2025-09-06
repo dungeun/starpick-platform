@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { getServerSession } from "@/lib/auth/session";
 
+import { logger } from '../../../../../../lib/logger/production-logger';
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } },
@@ -110,7 +111,7 @@ export async function GET(
       total: applicants.length,
     });
   } catch (error) {
-    console.error("Error fetching applicants:", error);
+    logger.error("Error fetching applicants:", error);
     return NextResponse.json(
       { error: "지원자 목록을 불러오는데 실패했습니다." },
       { status: 500 },
@@ -118,7 +119,7 @@ export async function GET(
   }
 }
 
-function calculateTotalFollowers(profile: any): number {
+function calculateTotalFollowers(profile: unknown): number {
   if (!profile) return 0;
 
   let total = 0;

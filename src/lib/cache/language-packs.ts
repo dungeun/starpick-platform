@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db/prisma";
 import { LanguagePack } from "@/types/global";
 
+import { logger } from '../logger/production-logger';
 // 메모리 캐시
 let cachedLanguagePacks: Record<string, LanguagePack> | null = null;
 let cacheTimestamp: number = 0;
@@ -35,7 +36,7 @@ export async function getCachedLanguagePacks(): Promise<
       },
     });
 
-    const packs = (await Promise.race([packsPromise, timeoutPromise])) as any[];
+    const packs = (await Promise.race([packsPromise, timeoutPromise])) as unknown[];
 
     // 키-값 형태로 변환
     const languagePacks = packs.reduce(
@@ -60,7 +61,7 @@ export async function getCachedLanguagePacks(): Promise<
 
     return languagePacks;
   } catch (error) {
-    console.error("Failed to load language packs:", error);
+    logger.error("Failed to load language packs:", error);
 
     // DB 실패 시 빈 객체 반환
     const fallbackPacks: Record<string, LanguagePack> = {};

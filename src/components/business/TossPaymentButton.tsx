@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { CreditCard, Smartphone } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
+import { logger } from '../../lib/logger/production-logger';
 interface TossPaymentButtonProps {
   amount: number;
   orderId: string;
@@ -12,7 +13,7 @@ interface TossPaymentButtonProps {
   customerName: string;
   customerEmail: string;
   onSuccess?: () => void;
-  onError?: (error: any) => void;
+  onError?: (error: Error | unknown) => void;
 }
 
 export default function TossPaymentButton({
@@ -45,7 +46,7 @@ export default function TossPaymentButton({
 
     try {
       // TossPayments 객체 확인
-      const tossPayments = (window as any).TossPayments;
+      const tossPayments = (window as unknown).TossPayments;
       if (!tossPayments) {
         throw new Error("TossPayments SDK가 로드되지 않았습니다.");
       }
@@ -75,8 +76,8 @@ export default function TossPaymentButton({
       if (onSuccess) {
         onSuccess();
       }
-    } catch (error: any) {
-      console.error("Payment error:", error);
+    } catch (error: Error | unknown) {
+      logger.error("Payment error:", error);
       toast({
         title: "결제 실패",
         description: error.message || "결제 처리 중 오류가 발생했습니다.",

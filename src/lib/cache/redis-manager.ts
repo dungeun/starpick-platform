@@ -4,7 +4,7 @@
  */
 
 import Redis from "ioredis";
-import { logger } from "@/lib/utils/logger";
+import { logger } from "@/lib/logger/production-logger";
 import { EventEmitter } from "events";
 
 // 캐시 전략 타입
@@ -118,7 +118,7 @@ class CircuitBreaker {
 export class RedisCacheManager extends EventEmitter {
   private static instance: RedisCacheManager;
   private redis: Redis;
-  private localCache: Map<string, { value: any; expiry: number }> = new Map();
+  private localCache: Map<string, { value: unknown; expiry: number }> = new Map();
   private stats: CacheStats = {
     hits: 0,
     misses: 0,
@@ -357,7 +357,7 @@ export class RedisCacheManager extends EventEmitter {
    */
   async warmup(
     key: string,
-    loader: () => Promise<any>,
+    loader: () => Promise<unknown>,
     options?: CacheOptions,
   ): Promise<void> {
     try {
@@ -433,7 +433,7 @@ export class RedisCacheManager extends EventEmitter {
   /**
    * 로컬 캐시 조회
    */
-  private getFromLocalCache(key: string): any | null {
+  private getFromLocalCache(key: string): unknown | null {
     const cached = this.localCache.get(key);
 
     if (cached) {
@@ -449,7 +449,7 @@ export class RedisCacheManager extends EventEmitter {
   /**
    * 로컬 캐시 저장
    */
-  private setLocalCache(key: string, value: any, ttlMs: number): void {
+  private setLocalCache(key: string, value: unknown, ttlMs: number): void {
     // 메모리 제한 (1000개 항목)
     if (this.localCache.size >= 1000) {
       const firstKey = this.localCache.keys().next().value;
@@ -545,7 +545,7 @@ export class RedisCacheManager extends EventEmitter {
   /**
    * 직렬화
    */
-  private serialize(value: any): string {
+  private serialize(value: unknown): string {
     return JSON.stringify(value);
   }
 

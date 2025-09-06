@@ -1,5 +1,6 @@
 import Redis from "ioredis";
 
+import { logger } from '../logger/production-logger';
 const globalForRedis = globalThis as unknown as {
   redis: Redis | null | undefined;
 };
@@ -67,7 +68,7 @@ class MockRedis {
 const createRedisClient = () => {
   // Disable Redis if explicitly disabled
   if (process.env.DISABLE_REDIS === "true") {
-    console.log("Redis is disabled - using mock Redis client");
+    logger.info("Redis is disabled - using mock Redis client");
     return new MockRedis() as unknown as Redis;
   }
 
@@ -86,7 +87,7 @@ const createRedisClient = () => {
           retryStrategy(times) {
             if (times > 1) {
               // Stop retrying after 1 attempt in production
-              console.log(
+              logger.info(
                 "Redis connection failed - using application without Redis cache",
               );
               return null;
@@ -99,22 +100,22 @@ const createRedisClient = () => {
         });
 
     client.on("error", (err) => {
-      console.error("Redis Client Error:", err.message);
+      logger.error("Redis Client Error:", err.message);
     });
 
     client.on("connect", () => {
-      console.log("Redis connected successfully");
+      logger.info("Redis connected successfully");
     });
 
     // Try to connect
     client.connect().catch((err) => {
-      console.error("Failed to connect to Redis:", err.message);
+      logger.error("Failed to connect to Redis:", err.message);
     });
 
     return client;
   } catch (error) {
-    console.error("Failed to create Redis client:", error);
-    console.log("Falling back to mock Redis client");
+    logger.error("Failed to create Redis client:", error);
+    logger.info("Falling back to mock Redis client");
     return new MockRedis() as unknown as Redis;
   }
 };

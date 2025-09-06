@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, memo } from "react";
 import { Check, User } from "lucide-react";
 
+import { logger } from '../../lib/logger/production-logger';
 interface ApplicationFormData {
   name: string;
   phone: string;
@@ -68,7 +69,7 @@ function ApplicationForm({
         setProfileData(data.profile);
       }
     } catch (error) {
-      console.error("Failed to load profile:", error);
+      logger.error("Failed to load profile:", error);
     }
   }, [userId]);
 

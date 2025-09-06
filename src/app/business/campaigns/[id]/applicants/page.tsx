@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { AuthService } from "@/lib/auth";
 import { apiGet, apiPost } from "@/lib/api/client";
+import { logger } from '../../../../../lib/logger/production-logger';
 import {
   ChevronLeft,
   User,
@@ -84,7 +85,7 @@ export default function ApplicantsPage() {
         setApplicants(data.applicants || []);
       }
     } catch (error) {
-      console.error("데이터 조회 실패:", error);
+      logger.error("데이터 조회 실패:", error);
     } finally {
       setLoading(false);
     }
@@ -109,7 +110,7 @@ export default function ApplicantsPage() {
         alert("상태 업데이트에 실패했습니다.");
       }
     } catch (error) {
-      console.error("상태 업데이트 실패:", error);
+      logger.error("상태 업데이트 실패:", error);
       alert("상태 업데이트에 실패했습니다.");
     }
   };

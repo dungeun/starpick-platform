@@ -19,6 +19,7 @@ import {
 import { SortableMenuItemImproved } from "./SortableMenuItemImproved";
 import { useLanguage } from "@/hooks/useLanguage";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface MenuItem {
   id: string;
   label: string;
@@ -62,10 +63,10 @@ export function HeaderConfigDB() {
         const data = await response.json();
         const formattedMenus = data.menus.map((menu: any) => ({
           id: menu.id,
-          label: menu.content?.label || menu.sectionId,
-          name: menu.content?.name || "",
-          href: menu.content?.href || "/",
-          icon: menu.content?.icon || undefined,
+          label: menu.label, // PostgreSQL DB의 label 필드 (한글)
+          name: menu.label,  // 표시용 이름도 동일하게
+          href: menu.href,
+          icon: menu.icon || "",
           visible: menu.visible,
           order: menu.order,
         }));
@@ -74,7 +75,7 @@ export function HeaderConfigDB() {
         setMenus(formattedMenus);
       }
     } catch (error) {
-      console.error("Failed to load menus:", error);
+      logger.error("Failed to load menus:", error);
     } finally {
       setLoading(false);
     }
@@ -139,7 +140,7 @@ export function HeaderConfigDB() {
         setMenus(newMenus);
       }
     } catch (error) {
-      console.error("Failed to update menu:", error);
+      logger.error("Failed to update menu:", error);
       alert("메뉴 업데이트 실패");
     }
   };
@@ -183,7 +184,7 @@ export function HeaderConfigDB() {
         throw new Error("메뉴 추가 실패");
       }
     } catch (error) {
-      console.error("Failed to add menu:", error);
+      logger.error("Failed to add menu:", error);
       alert("메뉴 추가 중 오류가 발생했습니다.");
     }
   };
@@ -208,7 +209,7 @@ export function HeaderConfigDB() {
         throw new Error("메뉴 삭제 실패");
       }
     } catch (error) {
-      console.error("Failed to delete menu:", error);
+      logger.error("Failed to delete menu:", error);
       alert("메뉴 삭제 중 오류가 발생했습니다.");
     }
   };

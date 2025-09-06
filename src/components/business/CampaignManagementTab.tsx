@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, memo } from "react";
 import Link from "next/link";
 import { apiGet } from "@/lib/api/client";
+import { logger } from '../../lib/logger/production-logger';
 import {
   Plus,
   Search,
@@ -66,7 +67,7 @@ function CampaignManagementTab() {
           alert(error.message || "캠페인 삭제에 실패했습니다.");
         }
       } catch (error) {
-        console.error("캠페인 삭제 중 오류:", error);
+        logger.error("캠페인 삭제 중 오류:", error);
         alert("캠페인 삭제 중 오류가 발생했습니다.");
       }
     },
@@ -77,30 +78,30 @@ function CampaignManagementTab() {
   const fetchCampaigns = useCallback(async () => {
     try {
       setLoading(true);
-      console.log("[CampaignManagementTab] Fetching campaigns...");
+      logger.info("[CampaignManagementTab] Fetching campaigns...");
 
       // 현재 사용자 정보 확인
       const currentUser = localStorage.getItem("user");
-      console.log("[CampaignManagementTab] Current user:", currentUser);
+      logger.info("[CampaignManagementTab] Current user:", currentUser);
 
       const response = await apiGet("/api/business/campaigns");
-      console.log("[CampaignManagementTab] Response status:", response.status);
-      console.log("[CampaignManagementTab] Response URL:", response.url);
+      logger.info("[CampaignManagementTab] Response status:", response.status);
+      logger.info("[CampaignManagementTab] Response URL:", response.url);
 
       if (response.ok) {
         const data = await response.json();
-        console.log("[CampaignManagementTab] Full response data:", data);
+        logger.info("[CampaignManagementTab] Full response data:", data);
 
         // 응답 구조 처리 (success 래퍼가 있을 수 있음)
         const campaignsData = data.data?.campaigns || data.campaigns || [];
-        console.log(
+        logger.info(
           "[CampaignManagementTab] Campaigns extracted:",
           campaignsData.length,
         );
 
         // 각 캠페인의 businessId 확인
         campaignsData.forEach((campaign: any, index: number) => {
-          console.log(
+          logger.info(
             `[Campaign ${index}] ID: ${campaign.id}, Title: ${campaign.title}, BusinessId: ${campaign.businessId}`,
           );
         });
@@ -124,7 +125,7 @@ function CampaignManagementTab() {
         });
       }
     } catch (error) {
-      console.error("캠페인 데이터 조회 실패:", error);
+      logger.error("캠페인 데이터 조회 실패:", error);
     } finally {
       setLoading(false);
     }

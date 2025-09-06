@@ -21,6 +21,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Eye, EyeOff } from "lucide-react";
 import { useUIConfigStore } from "@/lib/stores/ui-config.store";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface Section {
   id: string;
   name: string;
@@ -175,7 +176,7 @@ export function SectionOrderTab() {
     const uniqueIds = new Set(allIds);
 
     if (allIds.length !== uniqueIds.size) {
-      console.warn("Duplicate section IDs detected in stored configuration");
+      logger.warn("Duplicate section IDs detected in stored configuration");
     }
   }, [config]);
 
@@ -243,7 +244,7 @@ export function SectionOrderTab() {
       // ID가 이미 사용 중이면 새로운 ID 생성
       if (usedIds.has(finalId)) {
         finalId = `${finalId}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        console.warn(
+        logger.warn(
           `Duplicate custom section ID detected: ${cs.id}, using new ID: ${finalId}`,
         );
       }
@@ -276,7 +277,7 @@ export function SectionOrderTab() {
       } else {
         // 중복된 ID가 있으면 새로운 ID로 변경
         const newId = `${section.id}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        console.warn(
+        logger.warn(
           `Duplicate section ID found: ${section.id}, changing to ${newId}`,
         );
         sectionMap.set(newId, { ...section, id: newId });
@@ -289,8 +290,8 @@ export function SectionOrderTab() {
 
     // 디버깅용 로그
     if (process.env.NODE_ENV === "development") {
-      console.log("All sections:", allSections);
-      console.log(
+      logger.info("All sections:", allSections);
+      logger.info(
         "Section IDs:",
         allSections.map((s) => s.id),
       );
@@ -372,7 +373,7 @@ export function SectionOrderTab() {
           throw new Error("저장 실패");
         }
       } catch (error) {
-        console.error("섹션 순서 저장 실패:", error);
+        logger.error("섹션 순서 저장 실패:", error);
         setSaveMessage({
           type: "error",
           message: "섹션 순서 저장에 실패했습니다.",
@@ -431,7 +432,7 @@ export function SectionOrderTab() {
         throw new Error("저장 실패");
       }
     } catch (error) {
-      console.error("섹션 표시 상태 저장 실패:", error);
+      logger.error("섹션 표시 상태 저장 실패:", error);
       setSaveMessage({
         type: "error",
         message: "섹션 표시 상태 저장에 실패했습니다.",
@@ -472,7 +473,7 @@ export function SectionOrderTab() {
     const existingCustomSections = config.mainPage?.customSections || [];
     const seenCustomIds = new Set<string>();
     const cleanedCustomSections = existingCustomSections.filter(
-      (section: any) => {
+      (section: unknown) => {
         if (seenCustomIds.has(section.id)) {
           return false;
         }

@@ -5,6 +5,7 @@
 
 import { PrismaClient } from "@prisma/client";
 
+import { logger } from '../logger/production-logger';
 // Write Database (Primary)
 const prismaWrite = new PrismaClient({
   datasources: {
@@ -51,88 +52,88 @@ export class DatabaseQueryBuilder {
   // 읽기 작업
   static read = {
     // 단일 조회
-    async findUnique<T>(model: string, args: any): Promise<T | null> {
-      return (prismaRead as any)[model].findUnique(args);
+    async findUnique<T>(model: string, args: unknown): Promise<T | null> {
+      return (prismaRead as unknown)[model].findUnique(args);
     },
 
     // 첫 번째 조회
-    async findFirst<T>(model: string, args: any): Promise<T | null> {
-      return (prismaRead as any)[model].findFirst(args);
+    async findFirst<T>(model: string, args: unknown): Promise<T | null> {
+      return (prismaRead as unknown)[model].findFirst(args);
     },
 
     // 다중 조회
-    async findMany<T>(model: string, args: any): Promise<T[]> {
-      return (prismaRead as any)[model].findMany(args);
+    async findMany<T>(model: string, args: unknown): Promise<T[]> {
+      return (prismaRead as unknown)[model].findMany(args);
     },
 
     // 카운트
-    async count(model: string, args: any): Promise<number> {
-      return (prismaRead as any)[model].count(args);
+    async count(model: string, args: unknown): Promise<number> {
+      return (prismaRead as unknown)[model].count(args);
     },
 
     // 집계
-    async aggregate(model: string, args: any): Promise<any> {
-      return (prismaRead as any)[model].aggregate(args);
+    async aggregate(model: string, args: unknown): Promise<unknown> {
+      return (prismaRead as unknown)[model].aggregate(args);
     },
 
     // 그룹
-    async groupBy(model: string, args: any): Promise<any> {
-      return (prismaRead as any)[model].groupBy(args);
+    async groupBy(model: string, args: unknown): Promise<unknown> {
+      return (prismaRead as unknown)[model].groupBy(args);
     },
   };
 
   // 쓰기 작업
   static write = {
     // 생성
-    async create<T>(model: string, args: any): Promise<T> {
-      return (prismaWrite as any)[model].create(args);
+    async create<T>(model: string, args: unknown): Promise<T> {
+      return (prismaWrite as unknown)[model].create(args);
     },
 
     // 다중 생성
-    async createMany(model: string, args: any): Promise<any> {
-      return (prismaWrite as any)[model].createMany(args);
+    async createMany(model: string, args: unknown): Promise<unknown> {
+      return (prismaWrite as unknown)[model].createMany(args);
     },
 
     // 업데이트
-    async update<T>(model: string, args: any): Promise<T> {
-      return (prismaWrite as any)[model].update(args);
+    async update<T>(model: string, args: unknown): Promise<T> {
+      return (prismaWrite as unknown)[model].update(args);
     },
 
     // 다중 업데이트
-    async updateMany(model: string, args: any): Promise<any> {
-      return (prismaWrite as any)[model].updateMany(args);
+    async updateMany(model: string, args: unknown): Promise<unknown> {
+      return (prismaWrite as unknown)[model].updateMany(args);
     },
 
     // 삭제
-    async delete<T>(model: string, args: any): Promise<T> {
-      return (prismaWrite as any)[model].delete(args);
+    async delete<T>(model: string, args: unknown): Promise<T> {
+      return (prismaWrite as unknown)[model].delete(args);
     },
 
     // 다중 삭제
-    async deleteMany(model: string, args: any): Promise<any> {
-      return (prismaWrite as any)[model].deleteMany(args);
+    async deleteMany(model: string, args: unknown): Promise<unknown> {
+      return (prismaWrite as unknown)[model].deleteMany(args);
     },
 
     // Upsert
-    async upsert<T>(model: string, args: any): Promise<T> {
-      return (prismaWrite as any)[model].upsert(args);
+    async upsert<T>(model: string, args: unknown): Promise<T> {
+      return (prismaWrite as unknown)[model].upsert(args);
     },
   };
 
   // 트랜잭션 (쓰기 DB에서만)
-  static async transaction<T>(fn: (tx: any) => Promise<T>): Promise<T> {
+  static async transaction<T>(fn: (tx: unknown) => Promise<T>): Promise<T> {
     return prismaWrite.$transaction(fn);
   }
 
   // Raw Query
   static raw = {
     // 읽기 쿼리
-    async query<T = any>(sql: string, values?: any[]): Promise<T> {
+    async query<T = any>(sql: string, values?: unknown[]): Promise<T> {
       return prismaRead.$queryRawUnsafe(sql, ...(values || []));
     },
 
     // 쓰기 쿼리
-    async execute<T = any>(sql: string, values?: any[]): Promise<T> {
+    async execute<T = any>(sql: string, values?: unknown[]): Promise<T> {
       return prismaWrite.$executeRawUnsafe(sql, ...(values || []));
     },
   };
@@ -203,7 +204,7 @@ export class DatabaseHealthCheck {
       results.write = true;
       results.latency.write = Date.now() - writeStart;
     } catch (error) {
-      console.error("[DB] Write database health check failed:", error);
+      logger.error("[DB] Write database health check failed:", error);
     }
 
     // Read DB 체크
@@ -213,7 +214,7 @@ export class DatabaseHealthCheck {
       results.read = true;
       results.latency.read = Date.now() - readStart;
     } catch (error) {
-      console.error("[DB] Read database health check failed:", error);
+      logger.error("[DB] Read database health check failed:", error);
     }
 
     return results;

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useUIConfigStore } from "@/lib/stores/ui-config.store";
 
+import { logger } from '../../../lib/logger/production-logger';
 // Use the FooterColumn type from the store
 
 export function FooterConfigImproved() {
@@ -78,7 +79,7 @@ export function FooterConfigImproved() {
         `컬럼이 추가되었습니다.\n한국어: ${languagePackData.ko}\n영어: ${languagePackData.en}\n일본어: ${languagePackData.ja}`,
       );
     } catch (error) {
-      console.error("컬럼 추가 실패:", error);
+      logger.error("컬럼 추가 실패:", error);
       alert("컬럼 추가 중 오류가 발생했습니다.");
     }
   };
@@ -141,7 +142,7 @@ export function FooterConfigImproved() {
         `메뉴가 추가되었습니다.\n한국어: ${languagePackData.ko}\n영어: ${languagePackData.en}\n일본어: ${languagePackData.ja}`,
       );
     } catch (error) {
-      console.error("메뉴 추가 실패:", error);
+      logger.error("메뉴 추가 실패:", error);
       alert("메뉴 추가 중 오류가 발생했습니다.");
     }
   };
@@ -184,7 +185,7 @@ export function FooterConfigImproved() {
       );
       updateFooterColumns(updatedColumns);
     } catch (error) {
-      console.error("컬럼 삭제 실패:", error);
+      logger.error("컬럼 삭제 실패:", error);
       alert("컬럼 삭제 중 오류가 발생했습니다.");
     }
   };
@@ -216,7 +217,7 @@ export function FooterConfigImproved() {
       ].links.filter((_, index) => index !== itemIndex);
       updateFooterColumns(updatedColumns);
     } catch (error) {
-      console.error("메뉴 삭제 실패:", error);
+      logger.error("메뉴 삭제 실패:", error);
       alert("메뉴 삭제 중 오류가 발생했습니다.");
     }
   };

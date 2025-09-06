@@ -3,7 +3,7 @@
  * 어드민에서 섹션 변경 시 자동으로 JSON 파일 업데이트
  */
 
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 export interface AdminSyncConfig {
   autoSync: boolean;
@@ -22,7 +22,7 @@ const DEFAULT_CONFIG: AdminSyncConfig = {
  */
 export async function syncAdminToJson(
   type: "hero" | "categories" | "sections" | "ui-text",
-  data: any,
+  data: unknown,
   config: Partial<AdminSyncConfig> = {},
 ): Promise<boolean> {
   const finalConfig = { ...DEFAULT_CONFIG, ...config };
@@ -58,7 +58,7 @@ export async function syncAdminToJson(
 /**
  * 섹션 순서 변경 동기화
  */
-export async function syncSectionOrder(sections: any[]): Promise<boolean> {
+export async function syncSectionOrder(sections: unknown[]): Promise<boolean> {
   return syncAdminToJson("sections", {
     sections: sections.map((section) => ({
       id: section.id,
@@ -79,7 +79,7 @@ export async function syncSectionOrder(sections: any[]): Promise<boolean> {
 /**
  * Hero 슬라이드 변경 동기화
  */
-export async function syncHeroSlides(slides: any[]): Promise<boolean> {
+export async function syncHeroSlides(slides: unknown[]): Promise<boolean> {
   return syncAdminToJson("hero", {
     slides: slides.filter((slide) => slide.visible !== false),
   });
@@ -88,7 +88,7 @@ export async function syncHeroSlides(slides: any[]): Promise<boolean> {
 /**
  * 카테고리 메뉴 변경 동기화
  */
-export async function syncCategoryMenus(categories: any[]): Promise<boolean> {
+export async function syncCategoryMenus(categories: unknown[]): Promise<boolean> {
   return syncAdminToJson("categories", {
     categories: categories.filter((cat) => cat.visible !== false),
   });
@@ -99,7 +99,7 @@ export async function syncCategoryMenus(categories: any[]): Promise<boolean> {
  */
 export async function syncUITexts(
   language: "ko" | "en" | "ja",
-  texts: Record<string, any>,
+  texts: Record<string, unknown>,
 ): Promise<boolean> {
   return syncAdminToJson("ui-text", {
     language,
@@ -127,7 +127,7 @@ export class AdminJsonSync {
   /**
    * 변경사항 대기열에 추가 (디바운싱)
    */
-  queueUpdate(type: string, data: any): void {
+  queueUpdate(type: string, data: unknown): void {
     if (!this.config.autoSync) return;
 
     this.pendingUpdates.set(type, data);
@@ -152,7 +152,7 @@ export class AdminJsonSync {
 
     for (const [type, data] of updates) {
       try {
-        await syncAdminToJson(type as any, data, this.config);
+        await syncAdminToJson(type as unknown, data, this.config);
       } catch (error) {
         logger.error(
           `Failed to sync update: ${type} - ${error instanceof Error ? error.message : String(error)}`,

@@ -11,6 +11,7 @@ import { join } from "path";
 
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // POST /api/admin/upload - 파일 업로드
 export async function POST(request: NextRequest) {
   try {
@@ -98,7 +99,7 @@ export async function POST(request: NextRequest) {
       type: file.type,
     });
   } catch (error) {
-    console.error("File upload error:", error);
+    logger.error("File upload error:", error);
     return NextResponse.json(
       { error: "Failed to upload file" },
       { status: 500 },
@@ -138,7 +139,7 @@ export async function DELETE(request: NextRequest) {
       message: "File record deleted",
     });
   } catch (error) {
-    console.error("File delete error:", error);
+    logger.error("File delete error:", error);
     return NextResponse.json(
       { error: "Failed to delete file" },
       { status: 500 },

@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdminAuth } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export async function GET(request: NextRequest) {
   try {
     const authResult = await requireAdminAuth(request);
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest) {
     const skip = (page - 1) * limit;
 
     // 필터 조건 구성
-    const where: Record<string, any> = {};
+    const where: Record<string, unknown> = {};
 
     if (status) {
       where.status = status;
@@ -79,7 +80,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("정산 목록 조회 오류:", error);
+    logger.error("정산 목록 조회 오류:", error);
     return NextResponse.json(
       { error: "정산 목록 조회 중 오류가 발생했습니다." },
       { status: 500 },

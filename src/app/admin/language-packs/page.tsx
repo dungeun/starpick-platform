@@ -1,5 +1,7 @@
 "use client";
 
+
+import { logger } from '../../../lib/logger/production-logger';
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AdminLayout from "@/components/admin/AdminLayout";
@@ -166,7 +168,7 @@ export default function LanguagePacksPage() {
         });
       }
     } catch (error) {
-      console.error("Failed to load language pack stats:", error);
+      logger.error("Failed to load language pack stats:", error);
     }
   };
 

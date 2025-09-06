@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export async function POST(request: NextRequest) {
   try {
     const { text, targetLang, sourceLang = "ko" } = await request.json();
@@ -42,7 +43,7 @@ export async function POST(request: NextRequest) {
           });
         }
       } catch (error) {
-        console.error("Google Translate API 오류:", error);
+        logger.error("Google Translate API 오류:", error);
         // API 오류 시 기본 번역으로 폴백
       }
     }
@@ -142,7 +143,7 @@ export async function POST(request: NextRequest) {
       fallback: !translation ? false : true,
     });
   } catch (error) {
-    console.error("번역 API 오류:", error);
+    logger.error("번역 API 오류:", error);
     return NextResponse.json(
       { error: "번역 중 오류가 발생했습니다." },
       { status: 500 },

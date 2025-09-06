@@ -1,3 +1,5 @@
+import { logger } from '../logger/production-logger';
+
 // Google Translate API Service
 // 설치 필요: npm install @google-cloud/translate
 
@@ -26,7 +28,7 @@ export class TranslationService {
   constructor() {
     this.apiKey = process.env.GOOGLE_TRANSLATE_API_KEY || "";
     if (!this.apiKey) {
-      console.warn("Google Translate API key is not configured");
+      logger.warn("Google Translate API key is not configured");
     }
   }
 
@@ -79,7 +81,7 @@ export class TranslationService {
         targetLang: options.to,
       };
     } catch (error) {
-      console.error("Translation error:", error);
+      logger.error("Translation error:", error);
       throw error;
     }
   }
@@ -134,7 +136,7 @@ export class TranslationService {
         targetLang: options.to,
       }));
     } catch (error) {
-      console.error("Batch translation error:", error);
+      logger.error("Batch translation error:", error);
       throw error;
     }
   }
@@ -165,7 +167,7 @@ export class TranslationService {
         jp: japaneseResult.translatedText,
       };
     } catch (error) {
-      console.error("Multi-language translation error:", error);
+      logger.error("Multi-language translation error:", error);
       // 에러 발생 시 원본 텍스트 반환
       return {
         ko: koreanText,
@@ -193,9 +195,9 @@ export class TranslationService {
           translatedData[`${field}_ko`] = multilingualContent.ko;
           translatedData[`${field}_en`] = multilingualContent.en;
           translatedData[`${field}_ja`] =
-            (multilingualContent as any).ja || multilingualContent.ko;
+            (multilingualContent as unknown).ja || multilingualContent.ko;
         } catch (error) {
-          console.error(`Failed to translate ${field}:`, error);
+          logger.error(`Failed to translate ${field}:`, error);
           // 번역 실패 시 원본 텍스트 사용
           translatedData[`${field}_ko`] = campaignData[field];
           translatedData[`${field}_en`] = campaignData[field];
@@ -230,7 +232,7 @@ export class TranslationService {
           (t) => t.translatedText,
         );
       } catch (error) {
-        console.error("Failed to translate hashtags:", error);
+        logger.error("Failed to translate hashtags:", error);
         translatedData.hashtags_ko = hashtags;
         translatedData.hashtags_en = hashtags;
         translatedData.hashtags_ja = hashtags;
@@ -262,7 +264,7 @@ export class TranslationService {
         [`label_${targetLang}`]: translatedLabel.translatedText,
       };
     } catch (error) {
-      console.error("Failed to translate menu item:", error);
+      logger.error("Failed to translate menu item:", error);
       return {
         ...menuItem,
         [`label_${targetLang}`]: menuItem.label,
@@ -296,7 +298,7 @@ export class TranslationService {
       const data = await response.json();
       return data.data.detections[0][0].language;
     } catch (error) {
-      console.error("Language detection error:", error);
+      logger.error("Language detection error:", error);
       throw error;
     }
   }
@@ -316,7 +318,7 @@ export async function translateText(
     });
     return result.translatedText;
   } catch (error) {
-    console.warn(
+    logger.warn(
       `Translation failed for "${text}" to ${targetLanguage}:`,
       error,
     );

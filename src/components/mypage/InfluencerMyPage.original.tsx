@@ -33,6 +33,7 @@ import SNSConnection from "./SNSConnection";
 import BankingInfo from "./BankingInfo";
 import AddressInput, { AddressData } from "@/components/ui/AddressInput";
 import ProfileImageUpload from "@/components/ui/ProfileImageUpload";
+import { logger } from '../../lib/logger/production-logger';
 import {
   getCountryFlag,
   normalizeCountryName,
@@ -423,7 +424,7 @@ function InfluencerMyPage({
         );
       }
     } catch (error) {
-      console.error("프로필 저장 실패:", error);
+      logger.error("프로필 저장 실패:", error);
       alert(t("mypage.profile.saveFailed", "프로필 저장에 실패했습니다."));
     } finally {
       setSavingProfile(false);
@@ -483,7 +484,7 @@ function InfluencerMyPage({
         );
       }
     } catch (error) {
-      console.error("출금 신청 실패:", error);
+      logger.error("출금 신청 실패:", error);
       alert(t("mypage.withdrawal.failed", "출금 신청에 실패했습니다."));
     } finally {
       setSubmittingWithdrawal(false);
@@ -1276,7 +1277,7 @@ function InfluencerMyPage({
     return (
       <BankingInfo
         userId={user?.id || ""}
-        initialData={bankInfo as any}
+        initialData={bankInfo as unknown}
         onSave={(data) => {
           setBankInfo(data);
           setShowBankModal(false);

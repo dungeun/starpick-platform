@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -34,7 +35,7 @@ export async function GET(request: NextRequest) {
       lastUpdated: new Date().toISOString().split("T")[0],
     });
   } catch (error) {
-    console.error("Get terms API error:", error);
+    logger.error("Get terms API error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

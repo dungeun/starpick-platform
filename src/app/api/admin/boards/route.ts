@@ -1,3 +1,4 @@
+import { logger } from '../../../../lib/logger/production-logger';
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/lib/auth/middleware";
 
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
       { status: 501 },
     );
   } catch (error) {
-    console.error("Failed to get boards:", error);
+    logger.error("Failed to get boards:", error);
     return NextResponse.json(
       { success: false, error: "게시판 목록 조회 중 오류가 발생했습니다" },
       { status: 500 },
@@ -67,7 +68,7 @@ export async function POST(request: NextRequest) {
       { status: 501 },
     );
   } catch (error) {
-    console.error("Failed to create board:", error);
+    logger.error("Failed to create board:", error);
     return NextResponse.json(
       { success: false, error: "게시판 생성 중 오류가 발생했습니다" },
       { status: 500 },

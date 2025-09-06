@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { withAuth } from "@/lib/auth/middleware";
 
+import { logger } from '../../../../lib/logger/production-logger';
 import {
   createErrorResponse,
   createSuccessResponse,
@@ -173,10 +174,10 @@ export async function GET(request: NextRequest) {
     }
     user = authResult.user;
 
-    console.log("=== GET /api/business/campaigns ===");
-    console.log("User ID:", user.id);
-    console.log("User Type:", user.type);
-    console.log("User Email:", user.email);
+    logger.info("=== GET /api/business/campaigns ===");
+    logger.info("User ID:", user.id);
+    logger.info("User Type:", user.type);
+    logger.info("User Email:", user.email);
 
     // 비즈니스 계정의 캠페인 목록 조회
     const campaigns = await prisma.campaign.findMany({
@@ -200,11 +201,11 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    console.log("=== Campaign Query Result ===");
-    console.log("Found campaigns:", campaigns.length);
-    console.log("Query conditions: businessId =", user.id);
+    logger.info("=== Campaign Query Result ===");
+    logger.info("Found campaigns:", campaigns.length);
+    logger.info("Query conditions: businessId =", user.id);
     campaigns.forEach((c) => {
-      console.log(
+      logger.info(
         `- ${c.title} (ID: ${c.id}, Business: ${c.businessId}, Status: ${c.status})`,
       );
     });

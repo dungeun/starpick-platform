@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { withAuth } from "@/lib/auth/middleware";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -57,10 +58,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       penalties,
-      activePenaltyCount: parseInt((activePenalties as any)[0]?.count || 0),
+      activePenaltyCount: parseInt((activePenalties as unknown)[0]?.count || 0),
     });
   } catch (error) {
-    console.error("Failed to get penalties:", error);
+    logger.error("Failed to get penalties:", error);
     return NextResponse.json(
       {
         success: false,
@@ -138,7 +139,7 @@ export async function POST(request: NextRequest) {
       message: "페널티가 성공적으로 부과되었습니다",
     });
   } catch (error) {
-    console.error("Failed to create penalty:", error);
+    logger.error("Failed to create penalty:", error);
     return NextResponse.json(
       { success: false, error: "페널티 부과 중 오류가 발생했습니다" },
       { status: 500 },
@@ -193,7 +194,7 @@ export async function PATCH(request: NextRequest) {
       message: "페널티 상태가 업데이트되었습니다",
     });
   } catch (error) {
-    console.error("Failed to update penalty:", error);
+    logger.error("Failed to update penalty:", error);
     return NextResponse.json(
       { success: false, error: "페널티 업데이트 중 오류가 발생했습니다" },
       { status: 500 },

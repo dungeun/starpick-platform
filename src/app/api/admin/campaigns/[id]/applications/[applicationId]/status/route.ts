@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { requireAdminAuth } from "@/lib/admin-auth";
 
+import { logger } from '../../../../../../../../lib/logger/production-logger';
 export async function PUT(
   request: NextRequest,
   { params }: { params: { id: string; applicationId: string } },
@@ -36,7 +37,7 @@ export async function PUT(
       application: updatedApplication,
     });
   } catch (error) {
-    console.error("Application status update API error:", error);
+    logger.error("Application status update API error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

@@ -1,5 +1,6 @@
 import { getRedisClient, generateCacheKey, CACHE_TTL } from "./redis-client";
 
+import { logger } from '../logger/production-logger';
 export interface CacheOptions {
   ttl?: number;
   prefix?: string;
@@ -18,7 +19,7 @@ class CacheService {
 
       return JSON.parse(data) as T;
     } catch (error) {
-      console.error("Cache get error:", error);
+      logger.error("Cache get error:", error);
       return null;
     }
   }
@@ -36,7 +37,7 @@ class CacheService {
       await this.redis.setex(key, ttl, serialized);
       return true;
     } catch (error) {
-      console.error("Cache set error:", error);
+      logger.error("Cache set error:", error);
       return false;
     }
   }
@@ -49,7 +50,7 @@ class CacheService {
       await this.redis.del(key);
       return true;
     } catch (error) {
-      console.error("Cache delete error:", error);
+      logger.error("Cache delete error:", error);
       return false;
     }
   }
@@ -65,7 +66,7 @@ class CacheService {
       }
       return true;
     } catch (error) {
-      console.error("Cache delete pattern error:", error);
+      logger.error("Cache delete pattern error:", error);
       return false;
     }
   }
@@ -79,7 +80,7 @@ class CacheService {
         await this.redis.del(...keys);
       }
     } catch (error) {
-      console.error("Cache invalidate error:", error);
+      logger.error("Cache invalidate error:", error);
     }
   }
 
@@ -120,7 +121,7 @@ class CacheService {
         await this.deletePattern(pattern);
       }
     } catch (error) {
-      console.error("Cache invalidate by tags error:", error);
+      logger.error("Cache invalidate by tags error:", error);
     }
   }
 }

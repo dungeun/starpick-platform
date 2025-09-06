@@ -77,9 +77,9 @@ export class IntegratedQueryService {
 
     // 캐시에서 조회
     const cached = await UnifiedCache.campaigns.get<{
-      data: any;
+      data: unknown;
       generatedAt: string;
-      meta?: any;
+      meta?: unknown;
     }>(cacheIdentifier);
     if (cached) {
       return ApiResponseService.cached(
@@ -149,9 +149,9 @@ export class IntegratedQueryService {
     // 캐시에서 조회
     const cacheIdentifier = `detail:${campaignId}`;
     const cached = await UnifiedCache.campaigns.get<{
-      data: any;
+      data: unknown;
       generatedAt: string;
-      meta?: any;
+      meta?: unknown;
     }>(cacheIdentifier);
 
     if (cached) {
@@ -232,9 +232,9 @@ export class IntegratedQueryService {
 
     // 캐시에서 조회
     const cached = await UnifiedCache.users.get<{
-      data: any;
+      data: unknown;
       generatedAt: string;
-      meta?: any;
+      meta?: unknown;
     }>(cacheIdentifier);
     if (cached) {
       return ApiResponseService.cached(
@@ -294,9 +294,9 @@ export class IntegratedQueryService {
   static async searchCampaignsByHashtags(hashtags: string[], limit = 10) {
     const cacheIdentifier = `hashtag_search:${JSON.stringify({ hashtags, limit })}`;
     const cached = await UnifiedCache.campaigns.get<{
-      data: any;
+      data: unknown;
       generatedAt: string;
-      meta?: any;
+      meta?: unknown;
     }>(cacheIdentifier);
 
     if (cached) {
@@ -330,9 +330,9 @@ export class IntegratedQueryService {
   static async getAdminDashboardStats() {
     const cacheIdentifier = "dashboard_stats";
     const cached = await UnifiedCache.admin.get<{
-      data: any;
+      data: unknown;
       generatedAt: string;
-      meta?: any;
+      meta?: unknown;
     }>(cacheIdentifier);
 
     if (cached) {
@@ -363,7 +363,7 @@ export class IntegratedQueryService {
    * 캠페인 WHERE 절 빌더
    */
   private static buildCampaignWhereClause(params: CampaignListParams) {
-    const where: any = {
+    const where: unknown = {
       deletedAt: null,
     };
 
@@ -434,7 +434,7 @@ export class IntegratedQueryService {
    * 사용자 WHERE 절 빌더
    */
   private static buildUserWhereClause(params: UserListParams) {
-    const where: any = {
+    const where: unknown = {
       deletedAt: null,
     };
 
@@ -497,7 +497,7 @@ export class IntegratedQueryService {
   static async invalidateCache(
     entityType: "campaign" | "user",
     entityId?: string,
-    metadata?: Record<string, any>,
+    metadata?: Record<string, unknown>,
   ) {
     const { CacheInvalidationService } = await import(
       "./cache-invalidation.service"

@@ -9,6 +9,7 @@ import { AuthService } from "@/lib/auth";
 import { useLanguage } from "@/hooks/useLanguage";
 import { Campaign, Category } from "@/types/campaign";
 
+import { logger } from '../../../lib/logger/production-logger';
 export default function CategoryCampaignsPage() {
   const params = useParams();
   const categorySlug = params.slug as string;
@@ -55,7 +56,7 @@ export default function CategoryCampaignsPage() {
         }
       }
     } catch (error) {
-      console.error("Error fetching category info:", error);
+      logger.error("Error fetching category info:", error as Error);
     }
   }, [categorySlug]);
 
@@ -105,7 +106,7 @@ export default function CategoryCampaignsPage() {
         },
       );
     } catch (err) {
-      console.error("캠페인 데이터 조회 오류:", err);
+      logger.error("캠페인 데이터 조회 오류:", err as Error);
       setError(
         err instanceof Error
           ? err.message
@@ -148,7 +149,7 @@ export default function CategoryCampaignsPage() {
           }
         }
       } catch (error) {
-        console.error("Error toggling favorite:", error);
+        logger.error("Error toggling favorite:", error as Error);
       }
     },
     [t],

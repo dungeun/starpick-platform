@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { getServerSession } from "@/lib/auth/session";
 
+import { logger } from '../../../../../../../../lib/logger/production-logger';
 export async function POST(
   req: NextRequest,
   { params }: { params: { id: string; applicantId: string } },
@@ -82,7 +83,7 @@ export async function POST(
       message: "지원이 삭제되었습니다.",
     });
   } catch (error) {
-    console.error("Delete applicant error:", error);
+    logger.error("Delete applicant error:", error);
 
     if (error instanceof Error) {
       return NextResponse.json({ error: error.message }, { status: 400 });

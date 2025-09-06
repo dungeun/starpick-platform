@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
+import { logger } from '../../lib/logger/production-logger';
 interface Influencer {
   id: string;
   name: string;
@@ -105,7 +106,7 @@ export default function InfluencersPage() {
         setPagination(data.pagination);
       }
     } catch (error) {
-      console.error("Failed to load influencers:", error);
+      logger.error("Failed to load influencers:", error);
     } finally {
       setLoading(false);
     }

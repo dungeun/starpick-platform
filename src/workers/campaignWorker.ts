@@ -5,7 +5,7 @@ self.onmessage = function (e) {
   switch (type) {
     case "PROCESS_CAMPAIGNS":
       try {
-        const processedCampaigns = data.map((campaign: any) => ({
+        const processedCampaigns = data.map((campaign: unknown) => ({
           ...campaign,
           // Heavy processing moved to worker
           processedBudget: formatBudget(campaign.budget),
@@ -31,7 +31,7 @@ self.onmessage = function (e) {
     case "FILTER_CAMPAIGNS":
       try {
         const { campaigns, filters } = data;
-        const filtered = campaigns.filter((campaign: any) => {
+        const filtered = campaigns.filter((campaign: unknown) => {
           return Object.entries(filters).every(([key, value]) => {
             if (!value) return true;
             return campaign[key]

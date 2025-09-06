@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
+import { logger } from '../../../../lib/logger/production-logger';
 interface LanguagePack {
   id: string;
   key: string;
@@ -58,7 +59,7 @@ export default function HeroLanguagePacksPage() {
         setFilteredPacks(data);
       }
     } catch (error) {
-      console.error("Failed to load language packs:", error);
+      logger.error("Failed to load language packs:", error);
       toast({
         title: "오류",
         description: "언어팩을 불러오는데 실패했습니다.",
@@ -121,7 +122,7 @@ export default function HeroLanguagePacksPage() {
         });
       }
     } catch (error) {
-      console.error("Failed to save language pack:", error);
+      logger.error("Failed to save language pack:", error);
       toast({
         title: "오류",
         description: "저장에 실패했습니다.",
@@ -166,7 +167,7 @@ export default function HeroLanguagePacksPage() {
         }
       }
     } catch (error) {
-      console.error("Failed to auto translate:", error);
+      logger.error("Failed to auto translate:", error);
       toast({
         title: "오류",
         description: "자동 번역에 실패했습니다.",

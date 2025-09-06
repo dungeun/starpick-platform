@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import AdminLayout from "@/components/admin/AdminLayout";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface ApprovalItem {
   id: string;
   type: "business" | "influencer";
@@ -63,7 +64,7 @@ export default function AdminApprovalsPage() {
         setApprovals(data.approvals || []);
         setFilteredApprovals(data.approvals || []);
       } else {
-        console.error("승인 목록 조회 실패");
+        logger.error("승인 목록 조회 실패");
         // Mock 데이터 (API가 준비될 때까지)
         const mockData: ApprovalItem[] = [
           {
@@ -116,7 +117,7 @@ export default function AdminApprovalsPage() {
         setFilteredApprovals(mockData);
       }
     } catch (error) {
-      console.error("승인 목록 조회 오류:", error);
+      logger.error("승인 목록 조회 오류:", error);
     } finally {
       setLoading(false);
     }
@@ -164,7 +165,7 @@ export default function AdminApprovalsPage() {
         );
       }
     } catch (error) {
-      console.error("승인 처리 오류:", error);
+      logger.error("승인 처리 오류:", error);
       // 일단 로컬에서만 업데이트
       setApprovals((prev) =>
         prev.map((approval) =>
@@ -200,7 +201,7 @@ export default function AdminApprovalsPage() {
         );
       }
     } catch (error) {
-      console.error("거절 처리 오류:", error);
+      logger.error("거절 처리 오류:", error);
       // 일단 로컬에서만 업데이트
       setApprovals((prev) =>
         prev.map((approval) =>

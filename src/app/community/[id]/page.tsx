@@ -7,6 +7,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { AuthService } from "@/lib/auth";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface Author {
   id: string;
   name: string;
@@ -74,7 +75,7 @@ export default function PostDetailPage({ params }: { params: { id: string } }) {
         router.push("/community");
       }
     } catch (error) {
-      console.error("Error fetching post:", error);
+      logger.error("Error fetching post:", error);
     } finally {
       setLoading(false);
     }
@@ -121,7 +122,7 @@ export default function PostDetailPage({ params }: { params: { id: string } }) {
         alert(error.error || "댓글 작성에 실패했습니다.");
       }
     } catch (error) {
-      console.error("Error creating comment:", error);
+      logger.error("Error creating comment:", error);
       alert("댓글 작성 중 오류가 발생했습니다.");
     } finally {
       setSubmittingComment(false);
@@ -154,7 +155,7 @@ export default function PostDetailPage({ params }: { params: { id: string } }) {
         );
       }
     } catch (error) {
-      console.error("Error deleting post:", error);
+      logger.error("Error deleting post:", error);
       alert("삭제 중 오류가 발생했습니다.");
     }
   };
@@ -189,14 +190,14 @@ export default function PostDetailPage({ params }: { params: { id: string } }) {
         }
       } else {
         const error = await response.json();
-        console.error("Like error:", error);
-        console.error("Response status:", response.status);
+        logger.error("Like error:", error);
+        logger.error("Response status:", response.status);
         alert(
           `좋아요 처리 중 오류가 발생했습니다: ${error.error || "알 수 없는 오류"}`,
         );
       }
     } catch (error) {
-      console.error("Error toggling like:", error);
+      logger.error("Error toggling like:", error);
       alert("좋아요 처리 중 오류가 발생했습니다.");
     }
   };

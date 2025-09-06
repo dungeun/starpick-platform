@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import { Upload, X, Image as ImageIcon } from "lucide-react";
 
+import { logger } from '../../lib/logger/production-logger';
 interface ImageUploadProps {
   value?: string;
   onChange: (value: string) => void;
@@ -56,7 +57,7 @@ export default function ImageUpload({
       onChange(optimizedImage);
     } catch (err) {
       setError("이미지 업로드에 실패했습니다.");
-      console.error("Image upload error:", err);
+      logger.error("Image upload error:", err);
     } finally {
       setUploading(false);
     }

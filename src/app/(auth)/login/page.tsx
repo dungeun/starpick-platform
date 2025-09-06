@@ -3,7 +3,8 @@
 import React, { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-
+import { serviceConfig } from "@/config/service.config";
+import { logger } from "@/lib/logger/production-logger";
 export default function LoginPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
@@ -49,7 +50,7 @@ export default function LoginPage() {
         setDemoAccounts(data);
       }
     } catch (error) {
-      console.error("Failed to fetch demo accounts:", error);
+      logger.error("Failed to fetch demo accounts:", error as Error);
     }
   };
 
@@ -71,9 +72,9 @@ export default function LoginPage() {
       const data = await response.json();
 
       if (response.ok) {
-        console.log("=== handleSubmit 로그인 성공 ===");
-        console.log("User type:", data.user.type);
-        console.log("Response data:", data);
+        logger.info("=== handleSubmit 로그인 성공 ===");
+        logger.info("User type:", data.user.type);
+        logger.info("Response data:", data);
 
         // 토큰 저장 - accessToken 우선 사용
         const token = data.accessToken || data.token;
@@ -85,9 +86,9 @@ export default function LoginPage() {
           document.cookie = `accessToken=${token}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=lax`;
           document.cookie = `auth-token=${token}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=lax`;
 
-          console.log("토큰 저장됨:", { accessToken: !!token });
+          logger.info("토큰 저장됨:", { metadata: { accessToken: !!token } });
         } else {
-          console.error("토큰이 없습니다:", data);
+          logger.error("토큰이 없습니다:", data as Error);
           alert("로그인에 실패했습니다. 토큰이 없습니다.");
           return;
         }
@@ -97,20 +98,19 @@ export default function LoginPage() {
         const url =
           data.user.type === "ADMIN"
             ? "/admin"
-            : data.user.type === "BUSINESS"
-              ? "/business/dashboard"
+            : data.user.type === "BUSINESS" || data.user.type === "CLIENT"
+              ? "/client"
               : "/";
-        console.log("리다이렉트 실행:", url);
+        logger.info("리다이렉트 실행:", url);
 
         // 디버깅: 현재 위치 확인
-        console.log("현재 위치:", window.location.pathname);
-        console.log("리다이렉트 전 document.readyState:", document.readyState);
+        logger.info("현재 위치:", window.location.pathname);
+        logger.info("리다이렉트 전 document.readyState:", document.readyState);
 
-        // 모든 작업이 완료된 후 리다이렉트
-        setTimeout(() => {
-          console.log("setTimeout 내부 - 리다이렉트 실행");
-          window.location.href = url;
-        }, 0);
+        // Next.js router를 사용한 리다이렉트
+        logger.info("router.push 실행:", url);
+        router.push(url);
+        router.refresh(); // 페이지 새로고침하여 상태 업데이트
 
         return;
       } else {
@@ -122,7 +122,7 @@ export default function LoginPage() {
         setIsLoading(false);
       }
     } catch (err) {
-      console.error("Login error:", err);
+      logger.error("Login error:", err as Error);
       setError("로그인 중 오류가 발생했습니다.");
       setIsLoading(false);
     }
@@ -148,11 +148,11 @@ export default function LoginPage() {
       email = demoAccounts.admin.email;
       password = demoAccounts.admin.password;
     } else {
-      // 폴백: 기본 계정 사용
+      // 폴백: 기본 계정 사용 (StarPick 실제 데이터베이스 계정)
       const credentials = {
-        user: { email: "influencer@example.com", password: "influencer2024" },
-        business: { email: "business@company.com", password: "business2024" },
-        admin: { email: "admin@linkpick.com", password: "admin2024" },
+        user: { email: "kimstar@starpick.co.kr", password: "entertainer2024" },
+        business: { email: "event1@client.com", password: "client2024" },
+        admin: { email: "admin@starpick.co.kr", password: "admin2024" },
       };
       email = credentials[userType].email;
       password = credentials[userType].password;
@@ -162,7 +162,7 @@ export default function LoginPage() {
     setFormData(cred);
 
     try {
-      console.log("Quick login attempt:", cred);
+      logger.info("Quick login attempt:", cred);
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -170,12 +170,12 @@ export default function LoginPage() {
       });
 
       const data = await response.json();
-      console.log("Login response:", { status: response.status, data });
+      logger.info("Login response:", { metadata: { status: response.status, data } });
 
       if (response.ok) {
-        console.log("=== handleQuickLogin 로그인 성공 ===");
-        console.log("User type:", data.user.type);
-        console.log("Response data:", data);
+        logger.info("=== handleQuickLogin 로그인 성공 ===");
+        logger.info("User type:", data.user.type);
+        logger.info("Response data:", data);
 
         // 토큰 저장 - accessToken 우선 사용
         const token = data.accessToken || data.token;
@@ -187,11 +187,11 @@ export default function LoginPage() {
           document.cookie = `accessToken=${token}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=lax`;
           document.cookie = `auth-token=${token}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=lax`;
 
-          console.log("토큰 저장됨 (localStorage + 쿠키):", {
+          logger.info("토큰 저장됨 (localStorage + 쿠키):", { metadata: {
             accessToken: !!token,
-          });
+          } });
         } else {
-          console.error("토큰이 없습니다:", data);
+          logger.error("토큰이 없습니다:", data as Error);
           alert("로그인에 실패했습니다. 토큰이 없습니다.");
           return;
         }
@@ -201,20 +201,19 @@ export default function LoginPage() {
         const url =
           data.user.type === "ADMIN"
             ? "/admin"
-            : data.user.type === "BUSINESS"
-              ? "/business/dashboard"
+            : data.user.type === "BUSINESS" || data.user.type === "CLIENT"
+              ? "/client"
               : "/";
-        console.log("리다이렉트 실행:", url);
+        logger.info("리다이렉트 실행:", url);
 
         // 디버깅: 현재 위치 확인
-        console.log("현재 위치:", window.location.pathname);
-        console.log("리다이렉트 전 document.readyState:", document.readyState);
+        logger.info("현재 위치:", window.location.pathname);
+        logger.info("리다이렉트 전 document.readyState:", document.readyState);
 
-        // 모든 작업이 완료된 후 리다이렉트
-        setTimeout(() => {
-          console.log("setTimeout 내부 - 리다이렉트 실행");
-          window.location.href = url;
-        }, 0);
+        // Next.js router를 사용한 리다이렉트
+        logger.info("router.push 실행:", url);
+        router.push(url);
+        router.refresh(); // 페이지 새로고침하여 상태 업데이트
 
         return;
       } else {
@@ -222,7 +221,7 @@ export default function LoginPage() {
         setIsLoading(false);
       }
     } catch (error) {
-      console.error("Quick login error:", error);
+      logger.error("Quick login error:", error as Error);
       setError("로그인 중 오류가 발생했습니다.");
       setIsLoading(false);
     }
@@ -234,11 +233,12 @@ export default function LoginPage() {
         <div className="bg-white shadow-xl rounded-2xl px-8 py-10">
           <div className="text-center mb-8">
             <Link href="/" className="inline-block">
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-2">
-                LinkPick
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
+                {serviceConfig.text.shortTitle}
               </h1>
             </Link>
-            <h2 className="text-xl text-gray-600">다시 만나서 반가워요!</h2>
+            <h2 className="text-xl text-gray-600">환영합니다!</h2>
+            <p className="text-sm text-gray-500 mt-2">{serviceConfig.text.description}</p>
           </div>
 
           {/* 에러 메시지 표시 */}
@@ -388,19 +388,19 @@ export default function LoginPage() {
                   <p>테스트 계정 (랜덤 선택):</p>
                   {demoAccounts.influencer && (
                     <p className="mt-1">
-                      인플루언서: {demoAccounts.influencer.name}
+                      일반회원: {demoAccounts.influencer.name}
                     </p>
                   )}
                   {demoAccounts.business && (
-                    <p>클라이언트: {demoAccounts.business.name}</p>
+                    <p>기획사: {demoAccounts.business.name}</p>
                   )}
                   {demoAccounts.admin && (
                     <p>관리자: {demoAccounts.admin.name}</p>
                   )}
                   <div className="mt-2 text-gray-400 space-y-1">
                     <p>모든 계정 비밀번호:</p>
-                    <p>• 인플루언서: influencer2024</p>
-                    <p>• 클라이언트: business2024</p>
+                    <p>• 일반회원: entertainer2024</p>
+                    <p>• 기획사: client2024</p>
                     <p>• 관리자: admin2024</p>
                   </div>
                 </div>
@@ -425,7 +425,7 @@ export default function LoginPage() {
                     />
                   </svg>
                   <span className="text-xs text-emerald-600 font-medium">
-                    인플루언서
+                    일반회원
                   </span>
                 </button>
                 <button
@@ -447,7 +447,7 @@ export default function LoginPage() {
                     />
                   </svg>
                   <span className="text-xs text-blue-600 font-medium">
-                    클라이언트
+                    기획사
                   </span>
                 </button>
                 <button

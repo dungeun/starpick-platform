@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -58,7 +59,7 @@ export async function GET(request: NextRequest) {
       templates,
     });
   } catch (error) {
-    console.error("Failed to fetch campaign templates:", error);
+    logger.error("Failed to fetch campaign templates:", error);
     return NextResponse.json(
       {
         error: "Internal server error",
@@ -145,7 +146,7 @@ export async function POST(request: NextRequest) {
       template,
     });
   } catch (error) {
-    console.error("Failed to create campaign template:", error);
+    logger.error("Failed to create campaign template:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -240,7 +241,7 @@ export async function PUT(request: NextRequest) {
       template,
     });
   } catch (error) {
-    console.error("Failed to update campaign template:", error);
+    logger.error("Failed to update campaign template:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -313,7 +314,7 @@ export async function DELETE(request: NextRequest) {
       message: "Template deleted successfully",
     });
   } catch (error) {
-    console.error("Failed to delete campaign template:", error);
+    logger.error("Failed to delete campaign template:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

@@ -4,7 +4,7 @@
  */
 
 import { Redis } from "ioredis";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 // Redis 클라이언트 초기화
 const redis = new Redis(process.env.REDIS_URL || "", {

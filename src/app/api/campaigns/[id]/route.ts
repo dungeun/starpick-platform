@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 // Dynamic route configuration
 export const dynamic = "force-dynamic";
-import { prisma } from "@/lib/db/prisma";
+import { database } from "@/lib/db/index-new";
 
 // Dynamic route configuration
 import { verifyJWT } from "@/lib/auth/jwt";
@@ -14,7 +14,8 @@ import {
   standardizeCampaign,
   createStandardError,
 } from "@/lib/utils/api-standardizer";
-import { CampaignDetailResponse } from "@/types/api";
+import { logger } from '../../../../lib/logger/production-logger';
+// import { CampaignDetailResponse } from "@/types/api"; // Removed unused import
 
 // 인증 미들웨어
 async function authenticate(request: NextRequest) {
@@ -42,7 +43,7 @@ export async function GET(
     const campaignId = params.id;
     const user = await authenticate(request);
 
-    console.log("User authentication:", {
+    logger.info("User authentication:", {
       user: user ? { id: user.id, type: user.type } : null,
       campaignId,
     });
@@ -50,74 +51,33 @@ export async function GET(
     // 캠페인 기본 정보와 사용자별 상호작용을 병렬로 조회
     const [campaign, userInteractions] = await Promise.all([
       // 캠페인 기본 정보
-      prisma.campaign.findUnique({
+      database.campaign.findUnique({
         where: { id: campaignId },
-        select: {
-          id: true,
-          title: true,
-          description: true,
-          platform: true,
-          platforms: true,
-          budget: true,
-          budgetType: true,
-          targetFollowers: true,
-          maxApplicants: true,
-          startDate: true,
-          endDate: true,
-          requirements: true,
-          hashtags: true,
-          imageUrl: true,
-          headerImageUrl: true,
-          thumbnailImageUrl: true,
-          detailImages: true,
-          productImages: true,
-          status: true,
-          createdAt: true,
-          applicationStartDate: true,
-          applicationEndDate: true,
-          contentStartDate: true,
-          contentEndDate: true,
-          resultAnnouncementDate: true,
-          provisionDetails: true,
-          campaignMission: true,
-          keywords: true,
-          additionalNotes: true,
-          announcementDate: true,
-          youtubeUrl: true,
-          business: {
-            select: {
-              id: true,
-              name: true,
-              businessProfile: {
-                select: {
-                  companyName: true,
-                  businessCategory: true,
-                },
-              },
-            },
-          },
-          categories: {
-            select: {
-              id: true,
-              categoryId: true,
-              isPrimary: true,
-              category: {
-                select: {
-                  id: true,
-                  name: true,
-                  slug: true,
-                  level: true,
-                },
-              },
-            },
-          },
-          _count: {
-            select: {
-              applications: true,
-              campaignLikes: true,
-            },
-          },
-        },
+        select: [
+          "id",
+          "title",
+          "description",
+          "platforms",
+          "budget",
+          "feeRate",
+          "targetFollowers",
+          "applicationCount",
+          "startDate",
+          "endDate",
+          "applicationDeadline",
+          "requirements",
+          "hashtags",
+          "imageUrl",
+          "thumbnailUrl",
+          "status",
+          "businessId",
+          "categoryId",
+          "targetAudience",
+          "deliverables",
+          "keywords",
+          "createdAt",
+          "updatedAt",
+        ],
       }),
 
       // 사용자별 상호작용 정보 (로그인한 경우만)
@@ -125,31 +85,31 @@ export async function GET(
         ? Promise.all([
             // 지원 상태 확인
             user.type === "INFLUENCER"
-              ? prisma.campaignApplication.findFirst({
+              ? database.campaignApplication.findFirst({
                   where: {
                     campaignId: campaignId,
-                    influencerId: user.id,
+                    userId: user.id,
                   },
-                  select: { status: true },
+                  select: ["status"],
                 })
               : Promise.resolve(null),
 
             // 좋아요 상태 확인
-            prisma.campaignLike.findFirst({
+            database.campaignLike.findFirst({
               where: {
                 campaignId: campaignId,
                 userId: user.id,
               },
-              select: { id: true },
+              select: ["id"],
             }),
 
             // 저장 상태 확인
-            prisma.savedCampaign.findFirst({
+            database.savedCampaign.findFirst({
               where: {
                 campaignId: campaignId,
                 userId: user.id,
               },
-              select: { id: true },
+              select: ["id"],
             }),
           ])
         : Promise.resolve([null, null, null]),
@@ -191,9 +151,9 @@ export async function GET(
 
     return NextResponse.json(response);
   } catch (error) {
-    console.error("캠페인 조회 오류:", error);
-    console.error("Campaign ID:", params.id);
-    console.error(
+    logger.error("캠페인 조회 오류:", error);
+    logger.error("Campaign ID:", params.id);
+    logger.error(
       "Error stack:",
       error instanceof Error ? error.stack : "No stack",
     );
@@ -223,12 +183,9 @@ export async function PUT(
     const body = await request.json();
 
     // 권한 확인 (캠페인 소유자 또는 관리자)
-    const existingCampaign = await prisma.campaign.findUnique({
+    const existingCampaign = await database.campaign.findUnique({
       where: { id: campaignId },
-      select: {
-        businessId: true,
-        status: true,
-      },
+      select: ["businessId", "status"],
     });
 
     if (!existingCampaign) {
@@ -254,61 +211,37 @@ export async function PUT(
     };
 
     // 캠페인 업데이트
-    const updatedCampaign = await prisma.campaign.update({
+    const updateData: any = {
+      updatedAt: new Date(),
+    };
+
+    if (body.title) updateData.title = body.title;
+    if (body.description) updateData.description = body.description;
+    if (body.platform) updateData.platforms = [body.platform];
+    if (body.budget !== undefined) updateData.budget = Number(body.budget);
+    if (body.targetFollowers !== undefined)
+      updateData.targetFollowers = Number(body.targetFollowers);
+    if (body.maxApplicants !== undefined)
+      updateData.applicationCount = Number(body.maxApplicants);
+    if (body.requirements) updateData.requirements = body.requirements;
+    if (body.hashtags) {
+      updateData.hashtags = Array.isArray(body.hashtags)
+        ? body.hashtags
+        : [body.hashtags];
+      updateData.keywords = updateData.hashtags;
+    }
+    if (body.startDate) updateData.startDate = new Date(body.startDate);
+    if (body.endDate) updateData.endDate = new Date(body.endDate);
+    if (body.applicationEndDate)
+      updateData.applicationDeadline = new Date(body.applicationEndDate);
+    if (body.imageUrl) updateData.imageUrl = body.imageUrl;
+    if (body.thumbnailImageUrl)
+      updateData.thumbnailUrl = body.thumbnailImageUrl;
+    if (body.status) updateData.status = body.status;
+
+    const updatedCampaign = await database.campaign.update({
       where: { id: campaignId },
-      data: {
-        title: body.title,
-        description: body.description,
-        platform: body.platform,
-        budget: body.budget !== undefined ? Number(body.budget) : undefined,
-        budgetType: body.budgetType,
-        targetFollowers:
-          body.targetFollowers !== undefined
-            ? Number(body.targetFollowers)
-            : undefined,
-        maxApplicants:
-          body.maxApplicants !== undefined
-            ? Number(body.maxApplicants)
-            : undefined,
-        requirements: body.requirements,
-        hashtags: body.hashtags
-          ? Array.isArray(body.hashtags)
-            ? JSON.stringify(body.hashtags)
-            : body.hashtags
-          : null,
-        startDate: body.startDate ? new Date(body.startDate) : undefined,
-        endDate: body.endDate ? new Date(body.endDate) : undefined,
-        applicationStartDate: body.applicationStartDate
-          ? new Date(body.applicationStartDate)
-          : undefined,
-        applicationEndDate: body.applicationEndDate
-          ? new Date(body.applicationEndDate)
-          : undefined,
-        contentStartDate: body.contentStartDate
-          ? new Date(body.contentStartDate)
-          : undefined,
-        contentEndDate: body.contentEndDate
-          ? new Date(body.contentEndDate)
-          : undefined,
-        resultAnnouncementDate: body.resultAnnouncementDate
-          ? new Date(body.resultAnnouncementDate)
-          : undefined,
-        announcementDate: body.announcementDate
-          ? new Date(body.announcementDate)
-          : undefined,
-        provisionDetails: body.provisionDetails,
-        campaignMission: body.campaignMission,
-        keywords: body.keywords,
-        additionalNotes: body.additionalNotes,
-        youtubeUrl: body.youtubeUrl,
-        imageUrl: body.imageUrl,
-        headerImageUrl: body.headerImageUrl,
-        thumbnailImageUrl: body.thumbnailImageUrl,
-        detailImages: processImageArray(body.detailImages),
-        productImages: processImageArray(body.productImages),
-        status: body.status || existingCampaign.status,
-        updatedAt: new Date(),
-      },
+      data: updateData,
     });
 
     return NextResponse.json({
@@ -317,7 +250,7 @@ export async function PUT(
       campaign: updatedCampaign,
     });
   } catch (error) {
-    console.error("캠페인 수정 오류:", error);
+    logger.error("캠페인 수정 오류:", error);
     return NextResponse.json(
       { error: "캠페인 수정에 실패했습니다." },
       { status: 500 },
@@ -350,7 +283,7 @@ export async function DELETE(
       message: "캠페인이 성공적으로 삭제되었습니다.",
     });
   } catch (error) {
-    console.error("캠페인 삭제 오류:", error);
+    logger.error("캠페인 삭제 오류:", error);
     return NextResponse.json(
       { error: "캠페인 삭제에 실패했습니다." },
       { status: 500 },

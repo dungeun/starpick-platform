@@ -9,6 +9,7 @@ import { translateText } from "@/lib/services/translation.service";
 
 import { invalidateSectionsCache } from "@/lib/cache/sections";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // GET: 특정 섹션 가져오기
 export async function GET(
   request: NextRequest,
@@ -34,7 +35,7 @@ export async function GET(
       success: true,
     });
   } catch (error) {
-    console.error("Error fetching UI section:", error);
+    logger.error("Error fetching UI section:", error as Error);
     return NextResponse.json(
       {
         error: "Failed to fetch section",
@@ -81,7 +82,7 @@ export async function PUT(
           translations.jp = translations.jp || {};
 
           // 영어 번역
-          (translations.en as any).slides = await Promise.all(
+          (translations.en as unknown).slides = await Promise.all(
             content.slides.map(
               async (slide: {
                 title?: string;
@@ -110,7 +111,7 @@ export async function PUT(
           );
 
           // 일본어 번역
-          (translations.jp as any).slides = await Promise.all(
+          (translations.jp as unknown).slides = await Promise.all(
             content.slides.map(
               async (slide: {
                 title?: string;
@@ -144,7 +145,7 @@ export async function PUT(
           translations.en = translations.en || {};
           translations.jp = translations.jp || {};
 
-          (translations.en as any).categories = await Promise.all(
+          (translations.en as unknown).categories = await Promise.all(
             content.categories.map(
               async (cat: {
                 name?: string;
@@ -162,7 +163,7 @@ export async function PUT(
             ),
           );
 
-          (translations.jp as any).categories = await Promise.all(
+          (translations.jp as unknown).categories = await Promise.all(
             content.categories.map(
               async (cat: {
                 name?: string;
@@ -186,7 +187,7 @@ export async function PUT(
           translations.en = translations.en || {};
           translations.jp = translations.jp || {};
 
-          (translations.en as any).links = await Promise.all(
+          (translations.en as unknown).links = await Promise.all(
             content.links.map(
               async (link: { title?: string; [key: string]: unknown }) => ({
                 ...link,
@@ -199,7 +200,7 @@ export async function PUT(
             ),
           );
 
-          (translations.jp as any).links = await Promise.all(
+          (translations.jp as unknown).links = await Promise.all(
             content.links.map(
               async (link: { title?: string; [key: string]: unknown }) => ({
                 ...link,
@@ -217,11 +218,11 @@ export async function PUT(
         if (title) {
           translations.en = translations.en || {};
           translations.jp = translations.jp || {};
-          (translations.en as any).title = await translateText(
+          (translations.en as unknown).title = await translateText(
             title,
             "en",
           ).catch(() => title);
-          (translations.jp as any).title = await translateText(
+          (translations.jp as unknown).title = await translateText(
             title,
             "ja",
           ).catch(() => title);
@@ -230,19 +231,19 @@ export async function PUT(
         if (subtitle) {
           translations.en = translations.en || {};
           translations.jp = translations.jp || {};
-          (translations.en as any).subtitle = await translateText(
+          (translations.en as unknown).subtitle = await translateText(
             subtitle,
             "en",
           ).catch(() => subtitle);
-          (translations.jp as any).subtitle = await translateText(
+          (translations.jp as unknown).subtitle = await translateText(
             subtitle,
             "ja",
           ).catch(() => subtitle);
         }
       } catch (translationError) {
-        console.warn(
+        logger.warn(
           "Translation failed, continuing without translation:",
-          translationError,
+          translationError
         );
         // 번역 실패해도 저장은 계속 진행
       }
@@ -256,7 +257,7 @@ export async function PUT(
         ...(content !== undefined && { content }),
         ...(order !== undefined && { order }),
         ...(visible !== undefined && { visible }),
-        translations: translations as any,
+        translations: translations as unknown,
       },
     });
 
@@ -268,7 +269,7 @@ export async function PUT(
       success: true,
     });
   } catch (error) {
-    console.error("Error updating UI section:", error);
+    logger.error("Error updating UI section:", error as Error);
     return NextResponse.json(
       {
         error: "Failed to update section",
@@ -293,7 +294,7 @@ export async function DELETE(
       success: true,
     });
   } catch (error) {
-    console.error("Error deleting UI section:", error);
+    logger.error("Error deleting UI section:", error as Error);
     return NextResponse.json(
       {
         error: "Failed to delete section",

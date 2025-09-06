@@ -12,12 +12,12 @@ import {
   Menu,
   X,
 } from "lucide-react";
-import LanguageSelector from "./LanguageSelector";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import Image from "next/image";
-import { logger } from "@/lib/utils/structured-logger";
+import { logger } from "@/lib/logger/production-logger";
 import { HeaderMenuItem } from "@/lib/cache/header-manager";
+import { serviceConfig } from "@/config/service.config";
 
 interface HeaderProps {
   variant?: "default" | "transparent";
@@ -33,9 +33,9 @@ function Header({ variant = "default" }: HeaderProps) {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [headerMenus, setHeaderMenus] = useState<HeaderMenuItem[]>([]);
   const [menuLoading, setMenuLoading] = useState(true);
-  const [headerLogo, setHeaderLogo] = useState<string>("LinkPick");
+  const [headerLogo, setHeaderLogo] = useState<string>(serviceConfig.text.shortTitle);
   const { user, isAuthenticated, logout } = useAuth();
-  const { t, currentLanguage } = useLanguage();
+  const { t } = useLanguage();
   const { settings: siteSettings } = useSiteSettings();
 
   const isTransparent = useMemo(() => variant === "transparent", [variant]);
@@ -80,30 +80,34 @@ function Header({ variant = "default" }: HeaderProps) {
     }
   }, [user]);
 
-  // JSON에서 헤더 메뉴 로드 (즉시 한국어로 로드됨)
+  // Admin API에서 헤더 메뉴 로드 (PostgreSQL 연동)
   useEffect(() => {
     const loadHeaderMenus = async () => {
       try {
         setMenuLoading(true);
-        logger.debug("Loading header menus from JSON", {
+        logger.debug("Loading header menus from Admin API", {
           module: "Header",
           metadata: { language: currentLanguage },
         });
 
-        const response = await fetch("/cache/header.json");
+        const response = await fetch("/api/admin/ui-menus?type=header");
         if (response.ok) {
-          const headerData = await response.json();
-          if (headerData?.header?.menus) {
-            setHeaderMenus(headerData.header.menus);
-            logger.info("Header menus loaded from JSON successfully");
-          }
-          if (headerData?.header?.logo?.text) {
-            setHeaderLogo(headerData.header.logo.text);
-            logger.info("Header logo loaded from JSON successfully");
+          const data = await response.json();
+          if (data?.menus) {
+            // Admin API 형식을 Header 컴포넌트 형식으로 변환
+            const formattedMenus = data.menus.map((menu: any) => ({
+              id: menu.id,
+              label: { ko: menu.label }, // 단일 언어로 변환
+              href: menu.href,
+              order: menu.order,
+              visible: menu.visible
+            }));
+            setHeaderMenus(formattedMenus);
+            logger.info("Header menus loaded from Admin API successfully");
           }
         } else {
           logger.error(
-            "Failed to load header JSON",
+            "Failed to load header menus from API",
             new Error(`HTTP ${response.status}`),
             { module: "Header" },
           );
@@ -143,9 +147,9 @@ function Header({ variant = "default" }: HeaderProps) {
 
   const isActive = useCallback((path: string) => pathname === path, [pathname]);
 
-  // 다국어 텍스트 가져오기 - 현재 선택된 언어 우선
+  // 한국어 텍스트 가져오기
   const getLocalizedText = useCallback(
-    (textObj: any, fallback?: string): string => {
+    (textObj: unknown, fallback?: string): string => {
       if (!textObj) {
         return fallback || "";
       }
@@ -153,26 +157,10 @@ function Header({ variant = "default" }: HeaderProps) {
         return textObj;
       }
 
-      // 현재 언어 확인
-      const currentLang = currentLanguage || "ko";
-      const normalizedLang =
-        (currentLang as string) === "ja"
-          ? "jp"
-          : (currentLang as string) === "jp"
-            ? "jp"
-            : currentLang === "en"
-              ? "en"
-              : "ko";
-
-      // 현재 선택된 언어로 먼저 시도
-      if (textObj[normalizedLang]) {
-        return textObj[normalizedLang];
-      }
-
-      // 없으면 한국어 → 영어 → 일본어 순으로 폴백
-      return textObj.ko || textObj.en || textObj.jp || fallback || "";
+      // 한국어만 사용
+      return textObj.ko || fallback || "";
     },
-    [currentLanguage],
+    [],
   );
 
   // 사용자 타입별 대시보드 링크 - 메모이제이션 적용
@@ -238,7 +226,7 @@ function Header({ variant = "default" }: HeaderProps) {
                       href={menu.href}
                       className="hover:opacity-80 transition font-medium text-white"
                     >
-                      {getLocalizedText(menu.label, menu.label as any)}
+                      {getLocalizedText(menu.label, menu.label as unknown)}
                     </Link>
                   ))}
             </nav>
@@ -246,8 +234,7 @@ function Header({ variant = "default" }: HeaderProps) {
 
           {/* 사용자 메뉴와 권한별 메뉴 */}
           <nav className="flex items-center gap-3 sm:gap-6 flex-1 justify-end">
-            {/* 언어 선택 - 관리자 페이지가 아닐 때만 표시 */}
-            {!pathname.startsWith("/admin") && <LanguageSelector />}
+            {/* 언어 선택 제거 - 한국어만 사용 */}
 
             {/* 권한별 메뉴 - 데스크톱 */}
             <div className="hidden lg:flex items-center gap-4">
@@ -416,7 +403,7 @@ function Header({ variant = "default" }: HeaderProps) {
                           onClick={() => setShowMobileMenu(false)}
                         >
                           <span className="w-2 h-2 bg-blue-400 rounded-full mr-4"></span>
-                          {getLocalizedText(menu.label, menu.label as any)}
+                          {getLocalizedText(menu.label, menu.label as unknown)}
                         </Link>
                       ))}
 

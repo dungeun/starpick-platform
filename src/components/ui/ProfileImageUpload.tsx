@@ -9,6 +9,7 @@ import {
   ExternalLink,
   AlertCircle,
 } from "lucide-react";
+import { logger } from '../../lib/logger/production-logger';
 import {
   getCountryFlag,
   normalizeCountryName,
@@ -77,7 +78,7 @@ export default function ProfileImageUpload({
           setSocialAccounts(data.accounts || {});
         }
       } catch (error) {
-        console.error("Failed to fetch social accounts:", error);
+        logger.error("Failed to fetch social accounts:", error);
       }
     };
 
@@ -115,7 +116,7 @@ export default function ProfileImageUpload({
       };
       reader.readAsDataURL(file);
     } catch (error) {
-      console.error("Image upload failed:", error);
+      logger.error("Image upload failed:", error);
       alert("이미지 업로드에 실패했습니다.");
     } finally {
       setIsUploading(false);
@@ -166,7 +167,7 @@ export default function ProfileImageUpload({
         alert(data.error || `${provider} 프로필 이미지를 가져올 수 없습니다.`);
       }
     } catch (error) {
-      console.error("Social import failed:", error);
+      logger.error("Social import failed:", error);
       alert("소셜 프로필 이미지 가져오기에 실패했습니다.");
     } finally {
       setLoadingSocial(false);

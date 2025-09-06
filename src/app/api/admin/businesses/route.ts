@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyAdminAuth } from "@/lib/auth-utils";
 
+import { logger } from '../../../../lib/logger/production-logger';
 // GET /api/admin/businesses - 업체 목록 조회
 export async function GET(request: NextRequest) {
   try {
@@ -46,7 +47,7 @@ export async function GET(request: NextRequest) {
       businesses,
     });
   } catch (error) {
-    console.error("업체 목록 조회 오류:", error);
+    logger.error("업체 목록 조회 오류:", error);
     return NextResponse.json(
       { error: "업체 목록 조회에 실패했습니다." },
       { status: 500 },

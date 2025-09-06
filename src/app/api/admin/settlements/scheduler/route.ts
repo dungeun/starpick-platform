@@ -8,6 +8,7 @@ import { requireAdminAuth } from "@/lib/admin-auth";
 // Dynamic route configuration
 import { settlementScheduler } from "@/lib/scheduler/settlement-scheduler";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // 스케줄러 상태 조회
 export async function GET(request: NextRequest) {
   try {
@@ -23,7 +24,7 @@ export async function GET(request: NextRequest) {
       data: status,
     });
   } catch (error) {
-    console.error("스케줄러 상태 조회 오류:", error);
+    logger.error("스케줄러 상태 조회 오류:", error);
     return NextResponse.json(
       { error: "스케줄러 상태 조회 중 오류가 발생했습니다." },
       { status: 500 },
@@ -70,7 +71,7 @@ export async function POST(request: NextRequest) {
       data: result,
     });
   } catch (error) {
-    console.error("스케줄러 제어 오류:", error);
+    logger.error("스케줄러 제어 오류:", error);
     return NextResponse.json(
       { error: "스케줄러 제어 중 오류가 발생했습니다." },
       { status: 500 },

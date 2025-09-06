@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useLanguage } from "@/hooks/useLanguage";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface FooterSection {
   id: string;
   title: string;
@@ -54,7 +55,7 @@ export function FooterConfigDB() {
         setSections(formattedSections);
       }
     } catch (error) {
-      console.error("Failed to load footer sections:", error);
+      logger.error("Failed to load footer sections:", error);
     } finally {
       setLoading(false);
     }
@@ -99,7 +100,7 @@ export function FooterConfigDB() {
         alert("섹션이 추가되고 자동 번역되었습니다.");
       }
     } catch (error) {
-      console.error("Failed to add section:", error);
+      logger.error("Failed to add section:", error);
       alert("섹션 추가 중 오류가 발생했습니다.");
     }
   };
@@ -163,7 +164,7 @@ export function FooterConfigDB() {
         alert("링크가 추가되고 자동 번역되었습니다.");
       }
     } catch (error) {
-      console.error("Failed to add link:", error);
+      logger.error("Failed to add link:", error);
       alert("링크 추가 중 오류가 발생했습니다.");
     }
   };
@@ -186,7 +187,7 @@ export function FooterConfigDB() {
         alert("섹션이 삭제되었습니다.");
       }
     } catch (error) {
-      console.error("Failed to delete section:", error);
+      logger.error("Failed to delete section:", error);
       alert("섹션 삭제 중 오류가 발생했습니다.");
     }
   };
@@ -222,7 +223,7 @@ export function FooterConfigDB() {
         alert("링크가 삭제되었습니다.");
       }
     } catch (error) {
-      console.error("Failed to delete link:", error);
+      logger.error("Failed to delete link:", error);
       alert("링크 삭제 중 오류가 발생했습니다.");
     }
   };
@@ -245,7 +246,7 @@ export function FooterConfigDB() {
         await loadSections();
       }
     } catch (error) {
-      console.error("Failed to toggle visibility:", error);
+      logger.error("Failed to toggle visibility:", error);
     }
   };
 

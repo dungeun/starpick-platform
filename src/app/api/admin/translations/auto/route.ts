@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdminAuth } from "@/lib/admin-auth";
 import { googleTranslateService } from "@/lib/services/google-translate.service";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -11,7 +12,7 @@ export async function POST(request: NextRequest) {
   let testApiKey: string | undefined;
 
   try {
-    console.log("[API Auto] 요청 헤더:", {
+    logger.info("[API Auto] 요청 헤더:", {
       authorization: request.headers.get("authorization"),
       cookie: request.headers.get("cookie"),
       contentType: request.headers.get("content-type"),
@@ -28,11 +29,11 @@ export async function POST(request: NextRequest) {
 
     const authResult = await requireAdminAuth(request);
     if (authResult.error) {
-      console.log("[API Auto] 인증 실패:", authResult.error);
+      logger.info("[API Auto] 인증 실패:", authResult.error);
       return authResult.error;
     }
 
-    console.log("[API Auto] 인증 성공:", authResult.user?.email);
+    logger.info("[API Auto] 인증 성공:", authResult.user?.email);
 
     if (!text || typeof text !== "string") {
       return NextResponse.json(
@@ -53,7 +54,7 @@ export async function POST(request: NextRequest) {
     if (testMode && testApiKey) {
       originalApiKey = process.env.GOOGLE_TRANSLATE_API_KEY;
       process.env.GOOGLE_TRANSLATE_API_KEY = testApiKey;
-      console.log("[API Test] 테스트 모드로 임시 API 키 설정");
+      logger.info("[API Test] 테스트 모드로 임시 API 키 설정");
 
       // 테스트 모드에서는 간단한 API 키 형식만 검증 (실제 Google API 호출 없음)
       if (!testApiKey.trim() || testApiKey.length < 10) {
@@ -99,7 +100,7 @@ export async function POST(request: NextRequest) {
           let result;
 
           // 실제 번역 수행 (테스트 모드든 일반 모드든 실제 API 호출)
-          console.log(
+          logger.info(
             `[API ${testMode ? "Test" : "Normal"}] 번역 수행: ${text} -> ${targetLang}`,
           );
           result = await googleTranslateService.translateText(
@@ -117,7 +118,7 @@ export async function POST(request: NextRequest) {
             };
           }
         } catch (error) {
-          console.error(`번역 실패 (${targetLang}):`, error);
+          logger.error(`번역 실패 (${targetLang}):`, error);
           translations[targetLang] = {
             error: `${targetLang} 번역에 실패했습니다.`,
           };
@@ -127,12 +128,12 @@ export async function POST(request: NextRequest) {
       // 테스트 모드에서는 원래 키 복원
       if (testMode && originalApiKey !== undefined) {
         process.env.GOOGLE_TRANSLATE_API_KEY = originalApiKey;
-        console.log("[API Test] 원래 API 키 복원");
+        logger.info("[API Test] 원래 API 키 복원");
       }
 
       // 테스트 모드일 때는 특별한 응답 형식
       if (testMode) {
-        const englishTranslation = translations.en as any;
+        const englishTranslation = translations.en as unknown;
         if (englishTranslation && !englishTranslation.error) {
           return NextResponse.json({
             success: true,
@@ -164,12 +165,12 @@ export async function POST(request: NextRequest) {
       // 테스트 모드에서 오류 발생 시 원래 키 복원
       if (testMode && originalApiKey !== undefined) {
         process.env.GOOGLE_TRANSLATE_API_KEY = originalApiKey;
-        console.log("[API Test] 오류 발생으로 원래 API 키 복원");
+        logger.info("[API Test] 오류 발생으로 원래 API 키 복원");
       }
       throw testError;
     }
   } catch (error) {
-    console.error("자동 번역 처리 오류:", {
+    logger.error("자동 번역 처리 오류:", {
       message: error instanceof Error ? error.message : String(error),
       stack: error instanceof Error ? error.stack : undefined,
       testMode: testMode,
@@ -276,7 +277,7 @@ export async function PUT(request: NextRequest) {
             };
           }
         } catch (error) {
-          console.error(`일괄 번역 실패 (${text} -> ${targetLang}):`, error);
+          logger.error(`일괄 번역 실패 (${text} -> ${targetLang}):`, error);
           translations[targetLang] = {
             error: `${targetLang} 번역에 실패했습니다.`,
           };
@@ -296,7 +297,7 @@ export async function PUT(request: NextRequest) {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error("일괄 자동 번역 처리 오류:", error);
+    logger.error("일괄 자동 번역 처리 오류:", error);
     return NextResponse.json(
       { error: "일괄 자동 번역 처리 중 오류가 발생했습니다." },
       { status: 500 },

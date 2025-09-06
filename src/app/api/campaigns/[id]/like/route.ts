@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 
 // Dynamic route configuration
 export const dynamic = "force-dynamic";
-import { prisma } from "@/lib/db/prisma";
+import { database } from "@/lib/db/index-new";
 
 // Dynamic route configuration
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // POST /api/campaigns/[id]/like - 캠페인 좋아요/취소
 export async function POST(
   request: NextRequest,
@@ -31,11 +32,12 @@ export async function POST(
     }
 
     // 캠페인 존재 확인
-    console.log("Checking campaign:", params.id);
-    const campaign = await prisma.campaign.findUnique({
+    logger.info("Checking campaign:", params.id);
+    const campaign = await database.campaign.findUnique({
       where: { id: params.id },
+      select: ["id", "status"],
     });
-    console.log("Campaign found:", campaign);
+    logger.info("Campaign found:", campaign);
 
     if (!campaign) {
       return NextResponse.json(
@@ -50,7 +52,7 @@ export async function POST(
       campaign.status !== "APPROVED" &&
       campaign.status !== "PENDING"
     ) {
-      console.log("Campaign status:", campaign.status);
+      logger.info("Campaign status:", campaign.status);
       return NextResponse.json(
         { error: "Campaign is not available for likes" },
         { status: 400 },
@@ -58,40 +60,40 @@ export async function POST(
     }
 
     // 기존 좋아요 확인
-    console.log("Checking existing like for user:", userId);
+    logger.info("Checking existing like for user:", userId);
 
-    const existingLike = await prisma.campaignLike.findUnique({
+    const existingLike = await database.campaignLike.findFirst({
       where: {
-        campaignId_userId: {
-          campaignId: params.id,
-          userId: userId,
-        },
+        campaignId: params.id,
+        userId: userId,
       },
+      select: ["id"],
     });
-    console.log("Existing like:", existingLike);
+    logger.info("Existing like:", existingLike);
 
     let liked = false;
     let likeCount = 0;
 
     if (existingLike) {
       // 좋아요 취소
-      await prisma.campaignLike.delete({
+      await database.campaignLike.delete({
         where: { id: existingLike.id },
       });
       liked = false;
     } else {
       // 좋아요 추가
-      await prisma.campaignLike.create({
+      await database.campaignLike.create({
         data: {
           campaignId: params.id,
           userId: userId,
+          createdAt: new Date(),
         },
       });
       liked = true;
     }
 
     // 총 좋아요 수 조회
-    likeCount = await prisma.campaignLike.count({
+    likeCount = await database.campaignLike.count({
       where: { campaignId: params.id },
     });
 
@@ -100,7 +102,7 @@ export async function POST(
       likeCount,
     });
   } catch (error) {
-    console.error("Error toggling campaign like:", error);
+    logger.error("Error toggling campaign like:", error);
     return NextResponse.json(
       {
         error: "Internal server error",

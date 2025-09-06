@@ -7,6 +7,7 @@ import { apiGet, apiPut } from "@/lib/api/client";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export default function BusinessContentPage() {
   const router = useRouter();
   const params = useParams();
@@ -63,10 +64,10 @@ export default function BusinessContentPage() {
           return;
         }
 
-        setUser(currentUser as any);
+        setUser(currentUser as unknown);
         await fetchContent();
       } catch (error) {
-        console.error("Auth check error:", error);
+        logger.error("Auth check error:", error);
         router.push("/login");
       }
     };
@@ -84,10 +85,10 @@ export default function BusinessContentPage() {
         setApplication(data.application);
         setContent(data.content);
       } else {
-        console.error("Content API Error:", response.status);
+        logger.error("Content API Error:", response.status);
       }
     } catch (error) {
-      console.error("콘텐츠 조회 실패:", error);
+      logger.error("콘텐츠 조회 실패:", error);
     } finally {
       setIsLoading(false);
     }
@@ -112,7 +113,7 @@ export default function BusinessContentPage() {
         alert(error.error || "상태 변경에 실패했습니다.");
       }
     } catch (error) {
-      console.error("Status update error:", error);
+      logger.error("Status update error:", error);
       alert("상태 변경 중 오류가 발생했습니다.");
     } finally {
       setIsSubmitting(false);

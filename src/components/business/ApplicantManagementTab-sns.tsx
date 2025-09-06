@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 // 헬퍼 함수들
-export const calculateTotalFollowers = (applicant: any) => {
+export const calculateTotalFollowers = (applicant: unknown) => {
   const profile = applicant.influencer?.profile;
   if (!profile) return applicant.followers || 0;
 
@@ -22,7 +22,7 @@ export const calculateTotalFollowers = (applicant: any) => {
   );
 };
 
-export const calculateAverageEngagement = (applicant: any) => {
+export const calculateAverageEngagement = (applicant: unknown) => {
   const profile = applicant.influencer?.profile;
   if (!profile) return applicant.engagementRate || 0;
 
@@ -41,7 +41,7 @@ export const calculateAverageEngagement = (applicant: any) => {
   return Math.round(avg * 10) / 10;
 };
 
-export const countActivePlatforms = (applicant: any) => {
+export const countActivePlatforms = (applicant: unknown) => {
   const profile = applicant.influencer?.profile;
   if (!profile) return applicant.influencerHandle ? 1 : 0;
 
@@ -56,7 +56,7 @@ export const countActivePlatforms = (applicant: any) => {
   return count;
 };
 
-export const hasAnySNS = (applicant: any) => {
+export const hasAnySNS = (applicant: unknown) => {
   const profile = applicant.influencer?.profile;
   return !!(
     profile?.instagram ||
@@ -83,7 +83,7 @@ export const SNSCard = ({
   handle: string;
   followers: number;
   engagementRate?: number;
-  icon: any;
+  icon: unknown;
   color: string;
   url: string;
 }) => (

@@ -10,6 +10,7 @@ import { CampaignNormalizedService } from "@/lib/services/campaign-normalized.se
 import { prisma } from "@/lib/prisma";
 import { verifyJWT } from "@/lib/auth/jwt";
 
+import { logger } from '../../../../lib/logger/production-logger';
 export const dynamic = "force-dynamic";
 
 // 인증 미들웨어 (optional)
@@ -115,7 +116,7 @@ export async function GET(
             response.data.stats.applicationCount < response.data.maxApplicants,
         };
       } catch (userInfoError) {
-        console.warn("Failed to fetch user interaction data:", userInfoError);
+        logger.warn("Failed to fetch user interaction data:", userInfoError);
         // 사용자 정보 조회 실패는 무시하고 기본 캠페인 정보만 반환
       }
     }
@@ -133,19 +134,19 @@ export async function GET(
       applicationEndDate: response.data.applicationEndDate,
       requirements: response.data.requirements,
       hashtags: response.data.hashtags,
-      imageUrl: response.data.images.find((img: any) => img.type === "MAIN")
+      imageUrl: response.data.images.find((img: unknown) => img.type === "MAIN")
         ?.url,
       headerImageUrl: response.data.images.find(
-        (img: any) => img.type === "HEADER",
+        (img: unknown) => img.type === "HEADER",
       )?.url,
       thumbnailImageUrl: response.data.images.find(
-        (img: any) => img.type === "THUMBNAIL",
+        (img: unknown) => img.type === "THUMBNAIL",
       )?.url,
       detailImages: response.data.images.filter(
-        (img: any) => img.type === "DETAIL",
+        (img: unknown) => img.type === "DETAIL",
       ),
       productImages: response.data.images.filter(
-        (img: any) => img.type === "PRODUCT",
+        (img: unknown) => img.type === "PRODUCT",
       ),
       status: response.data.status,
       maxApplicants: response.data.maxApplicants,
@@ -189,7 +190,7 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error("Campaign detail API error:", error);
+    logger.error("Campaign detail API error:", error);
     const errorResponse = ApiResponseService.internalError();
     return new Response(JSON.stringify(errorResponse), {
       status: 500,
@@ -309,7 +310,7 @@ export async function PUT(
       headers: { "Content-Type": "application/json" },
     });
   } catch (error) {
-    console.error("Campaign update error:", error);
+    logger.error("Campaign update error:", error);
     const errorResponse = ApiResponseService.internalError();
     return new Response(JSON.stringify(errorResponse), {
       status: 500,
@@ -378,7 +379,7 @@ export async function DELETE(
       headers: { "Content-Type": "application/json" },
     });
   } catch (error) {
-    console.error("Campaign delete error:", error);
+    logger.error("Campaign delete error:", error);
     const errorResponse = ApiResponseService.internalError();
     return new Response(JSON.stringify(errorResponse), {
       status: 500,

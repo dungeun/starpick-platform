@@ -7,6 +7,7 @@ import { Button } from "./Button";
 import { Upload, X, ImageIcon, FileImage, AlertCircle } from "lucide-react";
 import imageCompression from "browser-image-compression";
 
+import { logger } from '../../lib/logger/production-logger';
 interface ImageUploadProps {
   value?: string | string[];
   onChange: (value: string | string[]) => void;
@@ -53,7 +54,7 @@ export function ImageUpload({
 
   const processFiles = async (files: File[]) => {
     setDragError(null);
-    console.log("Processing files:", files.length, "files");
+    logger.info("Processing files:", files.length, "files");
 
     // 파일 개수 검증
     if (multiple && currentImages.length + files.length > maxFiles) {
@@ -83,7 +84,7 @@ export function ImageUpload({
 
     setIsUploading(true);
     setUploadProgress(0);
-    console.log("Starting upload process...");
+    logger.info("Starting upload process...");
 
     try {
       const uploadedUrls: string[] = [];
@@ -93,13 +94,13 @@ export function ImageUpload({
 
         // 이미지 처리를 더 안전하게 수행
         if (file.type !== "image/gif") {
-          console.log(
+          logger.info(
             `Processing image: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)}MB) - Upload ${i + 1}/${files.length}`,
           );
 
           // 각 파일마다 고유한 처리 시간 간격 추가 (특히 세 번째 파일)
           if (i >= 2) {
-            console.log(
+            logger.info(
               "Adding delay for third+ image to prevent processing conflicts...",
             );
             await new Promise((resolve) => setTimeout(resolve, 500 * (i - 1)));
@@ -116,7 +117,7 @@ export function ImageUpload({
           };
 
           try {
-            console.log(`Starting compression for file ${i + 1}...`);
+            logger.info(`Starting compression for file ${i + 1}...`);
             const compressedFile = await imageCompression(file, options);
 
             // 압축된 파일을 JPEG로 변환
@@ -125,7 +126,7 @@ export function ImageUpload({
               file.name.replace(/\.[^/.]+$/, ".jpg"),
               { type: "image/jpeg" },
             );
-            console.log(
+            logger.info(
               `Compression complete: ${file.name} → ${processedFile.name} (${(processedFile.size / 1024 / 1024).toFixed(2)}MB)`,
             );
 
@@ -136,7 +137,7 @@ export function ImageUpload({
 
             file = processedFile;
           } catch (compressionError) {
-            console.error(
+            logger.error(
               `Image compression failed for file ${i + 1}:`,
               compressionError,
             );
@@ -147,12 +148,12 @@ export function ImageUpload({
               );
               return;
             }
-            console.log(
+            logger.info(
               "Using original file format due to compression failure",
             );
           }
         } else {
-          console.log(`Skipping compression for GIF: ${file.name}`);
+          logger.info(`Skipping compression for GIF: ${file.name}`);
         }
 
         const formData = new FormData();
@@ -179,7 +180,7 @@ export function ImageUpload({
 
         if (!response.ok) {
           const errorText = await response.text();
-          console.error("Upload API error:", {
+          logger.error("Upload API error:", {
             status: response.status,
             errorText,
           });
@@ -187,7 +188,7 @@ export function ImageUpload({
         }
 
         const result = await response.json();
-        console.log("Upload API response:", result);
+        logger.info("Upload API response:", result);
 
         // 다양한 응답 형식 처리
         let imageUrl: string | null = null;
@@ -206,7 +207,7 @@ export function ImageUpload({
         if (imageUrl) {
           uploadedUrls.push(imageUrl);
         } else {
-          console.error("Invalid upload response:", result);
+          logger.error("Invalid upload response:", result);
           throw new Error(
             result.error ||
               result.message ||
@@ -225,7 +226,7 @@ export function ImageUpload({
         onChange(uploadedUrls[0]);
       }
     } catch (error) {
-      console.error("Upload error:", error);
+      logger.error("Upload error:", error);
       setDragError(
         error instanceof Error
           ? error.message
@@ -250,7 +251,7 @@ export function ImageUpload({
 
   // Drag and drop functionality
   const onDrop = useCallback(
-    async (acceptedFiles: File[], fileRejections: any[]) => {
+    async (acceptedFiles: File[], fileRejections: unknown[]) => {
       if (fileRejections.length > 0) {
         const rejection = fileRejections[0];
         if (rejection.errors[0]?.code === "file-too-large") {

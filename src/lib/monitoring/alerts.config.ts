@@ -15,7 +15,7 @@ export interface AlertRule {
   channels: ("slack" | "email" | "pagerduty" | "webhook")[];
   cooldown: number; // seconds before re-alerting
   enabled: boolean;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 /**

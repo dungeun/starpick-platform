@@ -7,6 +7,7 @@ import { requireAdminAuth } from "@/lib/admin-auth";
 import { translateText } from "@/lib/services/google-translate.service";
 import { invalidateSectionsCache } from "@/lib/cache/sections";
 
+import { logger } from '../../../../../lib/logger/production-logger';
 // GET: 카테고리 섹션 가져오기
 export async function GET(request: NextRequest) {
   try {
@@ -33,7 +34,7 @@ export async function GET(request: NextRequest) {
       success: true,
     });
   } catch (error) {
-    console.error("Error fetching category section:", error);
+    logger.error("Error fetching category section:", error as Error);
     return NextResponse.json(
       {
         error: "Failed to fetch section",
@@ -68,7 +69,7 @@ export async function PUT(request: NextRequest) {
       try {
         translations.en = {
           categories: await Promise.all(
-            content.categories.map(async (cat: any) => ({
+            content.categories.map(async (cat: unknown) => ({
               ...cat,
               name: cat.name
                 ? await translateText(cat.name, "ko", "en").catch(
@@ -86,7 +87,7 @@ export async function PUT(request: NextRequest) {
 
         translations.jp = {
           categories: await Promise.all(
-            content.categories.map(async (cat: any) => ({
+            content.categories.map(async (cat: unknown) => ({
               ...cat,
               name: cat.name
                 ? await translateText(cat.name, "ko", "ja").catch(
@@ -102,10 +103,9 @@ export async function PUT(request: NextRequest) {
           ),
         };
       } catch (translationError) {
-        console.warn(
+        logger.warn(
           "Translation failed, continuing without translation:",
-          translationError,
-        );
+          translationError,);
       }
     }
 
@@ -120,7 +120,7 @@ export async function PUT(request: NextRequest) {
           title: "카테고리 메뉴",
           subtitle: "다양한 카테고리를 둘러보세요",
           content: content || {},
-          translations: translations as any,
+          translations: translations as unknown,
           visible: visible !== undefined ? visible : true,
           order: existingSection.order || 2,
           updatedAt: new Date(),
@@ -135,7 +135,7 @@ export async function PUT(request: NextRequest) {
           title: "카테고리 메뉴",
           subtitle: "다양한 카테고리를 둘러보세요",
           content: content || {},
-          translations: translations as any,
+          translations: translations as unknown,
           visible: visible !== undefined ? visible : true,
           order: 2,
         },
@@ -145,14 +145,14 @@ export async function PUT(request: NextRequest) {
     // 캐시 무효화
     await invalidateSectionsCache();
 
-    console.log("Category section saved:", section);
+    logger.info("Category section saved:", section);
 
     return NextResponse.json({
       section,
       success: true,
     });
   } catch (error) {
-    console.error("Error saving category section:", error);
+    logger.error("Error saving category section:", error as Error);
     return NextResponse.json(
       {
         error: "Failed to save section",

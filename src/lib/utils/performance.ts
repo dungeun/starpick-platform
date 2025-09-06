@@ -2,8 +2,7 @@
  * 성능 모니터링 유틸리티
  */
 
-import { logger } from "./logger";
-
+import { logger } from '../logger/production-logger';
 // 성능 메트릭 인터페이스
 interface PerformanceMetric {
   name: string;
@@ -220,7 +219,7 @@ export class QueryPerformance {
     const model = prismaClient[modelName];
     const originalMethod = model[operation];
 
-    (model as any)[operation] = async function (...args: unknown[]) {
+    (model as unknown)[operation] = async function (...args: unknown[]) {
       return QueryPerformance.measure(
         `${String(modelName)}.${operation}`,
         () => originalMethod.apply(this, args),
@@ -240,7 +239,7 @@ export class MemoryMonitor {
    * 메모리 사용량 로깅 시작 (더 이상 사용하지 않음 - memory-monitor.ts 사용)
    */
   static startMonitoring(intervalMs: number = 30000): void {
-    console.log("[DEPRECATED] Use memory-monitor.ts instead");
+    logger.info("[DEPRECATED] Use memory-monitor.ts instead");
   }
 
   /**

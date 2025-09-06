@@ -22,8 +22,8 @@ import {
 } from "lucide-react";
 
 interface CampaignDetailProps {
-  campaign: any;
-  relatedCampaigns?: any[];
+  campaign: unknown;
+  relatedCampaigns?: unknown[];
   onApply?: () => void;
   onLike?: () => void;
   onShare?: () => void;

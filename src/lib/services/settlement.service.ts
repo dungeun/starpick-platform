@@ -3,6 +3,7 @@
 
 import { prisma } from "@/lib/db/prisma";
 
+import { logger } from '../logger/production-logger';
 export interface SettlementResult {
   success: boolean;
   settlementId?: string;
@@ -178,7 +179,7 @@ export class SettlementService {
         amount: totalAmount,
       };
     } catch (error) {
-      console.error("정산 생성 오류:", error);
+      logger.error("정산 생성 오류:", error);
       return {
         success: false,
         error: "정산 생성 중 오류가 발생했습니다.",
@@ -234,12 +235,12 @@ export class SettlementService {
 
         if (result.success) {
           processed++;
-          console.log(
+          logger.info(
             `✅ 정산 생성 성공: ${influencer.name} (${result.amount?.toLocaleString()}원)`,
           );
         } else {
           failed++;
-          console.log(
+          logger.info(
             `❌ 정산 생성 실패: ${influencer.name} - ${result.error}`,
           );
         }
@@ -247,7 +248,7 @@ export class SettlementService {
         results.push(result);
       }
 
-      console.log(
+      logger.info(
         `\n📊 자동 정산 처리 완료: 성공 ${processed}건, 실패 ${failed}건`,
       );
 
@@ -257,7 +258,7 @@ export class SettlementService {
         results,
       };
     } catch (error) {
-      console.error("자동 정산 처리 오류:", error);
+      logger.error("자동 정산 처리 오류:", error);
       throw error;
     }
   }
@@ -323,8 +324,8 @@ export class SettlementService {
 
     if (startDate || endDate) {
       where.createdAt = {};
-      if (startDate) (where.createdAt as any).gte = startDate;
-      if (endDate) (where.createdAt as any).lte = endDate;
+      if (startDate) (where.createdAt as unknown).gte = startDate;
+      if (endDate) (where.createdAt as unknown).lte = endDate;
     }
 
     const [

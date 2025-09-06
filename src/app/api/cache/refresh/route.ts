@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { exec } from "child_process";
 import { promisify } from "util";
-import { logger } from "@/lib/logger";
+import { logger } from "@/lib/logger/production-logger";
 
 const execAsync = promisify(exec);
 
@@ -37,8 +37,7 @@ export async function POST(request: NextRequest) {
     logger.info(`Cache refreshed in ${duration}ms`);
 
     return NextResponse.json({
-      success: true,
-      message: "Cache refreshed successfully",
+      success: true, message: "Cache refreshed successfully",
       output: stdout,
       duration,
     });

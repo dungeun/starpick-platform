@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 // Dynamic route configuration
 import { requireAdminAuth } from "@/lib/admin-auth";
 
+import { logger } from '../../../../../../lib/logger/production-logger';
 export async function PUT(
   request: NextRequest,
   { params }: { params: { id: string } },
@@ -49,7 +50,7 @@ export async function PUT(
       campaign: updatedCampaign,
     });
   } catch (error) {
-    console.error("Fee rate update error:", error);
+    logger.error("Fee rate update error:", error);
 
     if (
       error instanceof Error &&

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import Link from "next/link";
 
+import { logger } from '../../../lib/logger/production-logger';
 interface Report {
   id: string;
   type: "content" | "user" | "campaign" | "payment";
@@ -122,7 +123,7 @@ export default function AdminReportsPage() {
         ]);
       }
     } catch (error) {
-      console.error("신고 데이터 로드 실패:", error);
+      logger.error("신고 데이터 로드 실패:", error as Error);
     } finally {
       setLoading(false);
     }
@@ -173,7 +174,7 @@ export default function AdminReportsPage() {
         );
       }
     } catch (error) {
-      console.error("상태 변경 실패:", error);
+      logger.error("상태 변경 실패:", error as Error);
     }
   };
 
